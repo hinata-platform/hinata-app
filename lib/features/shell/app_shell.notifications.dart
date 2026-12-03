@@ -172,6 +172,8 @@ class _NotificationBellState extends State<_NotificationBellBody> {
         // (blurRampDuration) instead of paying its full raster cost from
         // frame one — the perf fix that used to live in MorphBlurPopover.
         return GlassPopover(
+          // At once under Reduce Motion, as the menus do.
+          morphSpeed: glassMorphSpeed(context),
           popoverWidth: (screenWidth - 24).clamp(0.0, 340.0),
           popoverBorderRadius: AppTheme.radiusPopover,
           settings: liquidGlassPanelSettings(

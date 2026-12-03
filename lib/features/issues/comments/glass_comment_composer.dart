@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/glass_chrome.dart' show glassMorphSpeed;
 import '../../../core/theme/app_theme.dart';
 import 'package:lexical_editor_flutter/lexical_editor_flutter.dart'
     show TextFormat;
@@ -456,6 +457,8 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
     }
     final dark = AppColors.brightness == Brightness.dark;
     return GlassPopover(
+      // At once under Reduce Motion, as the menus do.
+      morphSpeed: glassMorphSpeed(context),
       alignment: GlassMenuAlignment.bottomLeft,
       popoverWidth: 268,
       popoverBorderRadius: AppTheme.radiusPopover,
