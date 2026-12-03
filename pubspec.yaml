@@ -224,9 +224,11 @@ dependencies:
   # references a `FirebasePlugin` base type absent from its platform interface →
   # "Type 'FirebasePlugin' not found" on web compile). The pin stops a stray
   # `pub upgrade` from reintroducing it. Bump both together only after a
-  # `flutter build web --wasm --release` succeeds.
-  firebase_core: 4.11.0
-  firebase_messaging: 16.4.1
+  # `flutter build web --wasm --release` succeeds (last done for 5.2.0/17.1.0).
+  # 17 deprecates getToken for the Firebase Installation ID; the app keeps the
+  # registration token until the gateway can send to an installation.
+  firebase_core: 5.2.0
+  firebase_messaging: 17.1.0
   # BlurHash *decoding* only (the ~100-line reference algorithm, plus an
   # ImageProvider that turns a hash into a picture). Encoding happens on the
   # server, which is the only place that has the original bytes — see

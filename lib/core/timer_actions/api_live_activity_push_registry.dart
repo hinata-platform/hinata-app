@@ -10,6 +10,9 @@ import '../timer_surfaces/live_activity_push_registry.dart';
 /// a Live Activity update to the app it belongs to by that token.
 class ApiLiveActivityPushRegistry implements LiveActivityPushRegistry {
   ApiLiveActivityPushRegistry(this._api, {Future<String?> Function()? fcmToken})
+    // The registration token, not the installation ID firebase_messaging 17
+    // would rather hand out: see FcmService.start.
+    // ignore: deprecated_member_use
     : _fcmToken = fcmToken ?? (() => FirebaseMessaging.instance.getToken());
 
   final ApiClient _api;
