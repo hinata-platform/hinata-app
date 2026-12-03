@@ -31,7 +31,7 @@ RUN flutter pub get
 RUN flutter build web --wasm --release
 
 # ---- Runtime stage: serve the static build via nginx ----
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build/web /usr/share/nginx/html
 # Deep-link association files (Option B). Served from the web root so
