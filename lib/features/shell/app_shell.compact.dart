@@ -241,7 +241,7 @@ class _CompactShellState extends State<_CompactShell> {
         overlay: Positioned.fill(
           child: Stack(
             children: [
-              // Floating liquid-glass nav (package GlassBottomBar). Kept in the
+              // Floating liquid-glass nav (the package's GlassTabBar.bottom). Kept in the
               // Stack (not Scaffold.bottomNavigationBar) so it floats over the
               // content it refracts — which also means nothing lifts it off the
               // bottom of the window for us. FloatingNavPadding does that, off the
@@ -259,15 +259,9 @@ class _CompactShellState extends State<_CompactShell> {
                     // moves. TimerBar collapses itself to nothing when no timer is
                     // running, which is what keeps the footprint above honest.
                     above: timerMounted ? const TimerBar(compact: true) : null,
-                    // iOS-26 layout: the tab pill and a detached global-search
-                    // button. The button is the package's own `extraButton` rather
-                    // than a GlassButton we place beside the bar in a Row — that
-                    // gave it a glass layer of its own, so it refracted
-                    // independently of the pill and read as a separate material
-                    // sitting next to the navigation instead of part of it. The
-                    // padding that used to live inside GlassBottomBar is hoisted
-                    // out to the wrapper above so both elements share one inset and
-                    // the footprint agrees with both.
+                    // The bar's padding lives in this wrapper rather than in
+                    // GlassTabBar.bottom, so the pill and its search button
+                    // share one inset and the footprint agrees with both.
                     child: CompactNavPill(
                       selectedIndex: _selectedIndex,
                       onTabSelected: _onTap,
@@ -298,6 +292,7 @@ class _CompactShellState extends State<_CompactShell> {
 
 /// The compact shell's floating navigation: the tab pill and the detached
 /// search button beside it, in the neutral chrome or the person's tint.
+@visibleForTesting
 class CompactNavPill extends StatelessWidget {
   const CompactNavPill({
     super.key,
@@ -326,6 +321,11 @@ class CompactNavPill extends StatelessWidget {
       // The gap between the pill and the search button. Was a
       // SizedBox in the Row this replaces; same 12.
       spacing: 12,
+      // iOS-26 layout: the tab pill and a detached global-search button. The
+      // button is the package's own `extraButton` rather than a GlassButton
+      // placed beside the bar in a Row: that gave it a glass layer of its own,
+      // so it refracted independently of the pill and read as a separate
+      // material sitting next to the navigation instead of part of it.
       extraButton: GlassTabBarExtraButton(
         icon: const Icon(LucideIcons.search),
         onTap: () => openGlobalSearch(context),
@@ -632,6 +632,7 @@ class _TopBarBackdrop extends StatelessWidget {
 
 /// The compact shell's title row: leading control, title and actions, laid
 /// out by the package's [GlassAppBar] over the shell's own progressive blur.
+@visibleForTesting
 class CompactBarRow extends StatelessWidget {
   const CompactBarRow({
     super.key,
