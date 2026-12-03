@@ -148,7 +148,6 @@ class _ModerationPageState extends State<_ModerationPage> {
     final choice = await showGlassMenu<String>(
       context: context,
       anchorRect: anchor,
-      value: '',
       items: [
         GlassMenuItem(
           value: 'suspensions',

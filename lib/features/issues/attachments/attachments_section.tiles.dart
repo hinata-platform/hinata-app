@@ -588,7 +588,6 @@ class _BulkMenuButton extends StatelessWidget {
     return Tooltip(
       message: context.t('issues.attachments.bulkActions'),
       child: GlassPopupMenu<_BulkAction?>(
-        value: null,
         width: 260,
         onSelected: (action) => switch (action) {
           _BulkAction.downloadAll => onDownloadAll(),

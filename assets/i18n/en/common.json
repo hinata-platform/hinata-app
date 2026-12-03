@@ -57,7 +57,6 @@
       "next": "Next page",
       "page": "Page {{page}}"
     },
-    "selectedOption": "Selected",
     "menu": "Menu",
     "charCount": "{{count}} of {{max}}"
   },

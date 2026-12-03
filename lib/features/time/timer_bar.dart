@@ -259,14 +259,15 @@ class _TimerBarBody extends StatelessWidget {
       context: context,
       anchorRect: anchor,
       width: 220,
-      // The stopwatch carries the tick because it is what the button beside
-      // this menu already does — the menu is here for the other two.
-      value: TimerMode.stopwatch,
       items: [
         for (final mode in TimerMode.values)
           GlassMenuItem(
             value: mode,
             label: context.t(mode.labelKey),
+            // The stopwatch carries the tick because it is what the button
+            // beside this menu already does — the menu is here for the other
+            // two.
+            checked: mode == TimerMode.stopwatch,
             leading: Icon(mode.icon, size: 16, color: AppColors.inkSoft),
           ),
       ],

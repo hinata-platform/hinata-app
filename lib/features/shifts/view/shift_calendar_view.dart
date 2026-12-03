@@ -615,7 +615,6 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
       final choice = await showGlassMenu<String>(
         context: context,
         anchorRect: anchor,
-        value: 'current',
         items: [
           GlassMenuItem(
             value: 'all',
@@ -705,33 +704,30 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
     if (anchor == null) return;
     final state = _cubit.state;
     Icon glyph(IconData icon) => Icon(icon, size: 16, color: AppColors.inkSoft);
-    Widget? tick(bool on) => on
-        ? Icon(LucideIcons.check, size: 16, color: AppColors.accentInk)
-        : null;
     final picked = await showGlassMenu<String>(
       context: context,
       anchorRect: anchor,
       width: 260,
-      value: ShiftsView.calendar.name,
       items: [
         for (final view in ShiftsView.values)
           GlassMenuItem(
             value: view.name,
             label: context.t(view.labelKey),
             leading: glyph(view.icon),
+            checked: view == ShiftsView.calendar,
           ),
         GlassMenuItem(
           value: 'week',
           label: context.t('shifts.calendar.week'),
           leading: glyph(LucideIcons.calendarDays),
-          trailing: tick(state.span == ShiftCalendarSpan.week),
+          checked: state.span == ShiftCalendarSpan.week,
           dividerAbove: true,
         ),
         GlassMenuItem(
           value: 'month',
           label: context.t('shifts.calendar.month'),
           leading: glyph(LucideIcons.calendar),
-          trailing: tick(state.span == ShiftCalendarSpan.month),
+          checked: state.span == ShiftCalendarSpan.month,
         ),
         GlassMenuItem(
           value: 'today',
@@ -755,7 +751,7 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
           value: 'short',
           label: context.t('shifts.event.onlyUnderstaffed'),
           leading: glyph(LucideIcons.triangleAlert),
-          trailing: tick(state.understaffedOnly),
+          checked: state.understaffedOnly,
         ),
       ],
     );

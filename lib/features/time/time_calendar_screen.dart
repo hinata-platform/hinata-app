@@ -743,14 +743,14 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
           value: _MenuAction.week,
           label: context.t('time.calendar.week'),
           icon: LucideIcons.calendarRange,
-          selected: _span == _Span.week,
+          checked: _span == _Span.week,
           first: true,
         ),
         TimeMenuExtra(
           value: _MenuAction.month,
           label: context.t('time.calendar.month'),
           icon: LucideIcons.calendarDays,
-          selected: _span == _Span.month,
+          checked: _span == _Span.month,
         ),
         TimeMenuExtra(
           value: _MenuAction.today,
@@ -765,7 +765,7 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
             value: _MenuAction.events,
             label: context.t('time.calendarEvents.showLayer'),
             icon: LucideIcons.calendarSync,
-            selected: _showEvents,
+            checked: _showEvents,
             first: true,
           ),
       ],
@@ -816,7 +816,6 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
       context: context,
       anchorRect: anchor,
       width: 250,
-      value: '',
       items: [
         GlassMenuItem(
           value: 'entry',

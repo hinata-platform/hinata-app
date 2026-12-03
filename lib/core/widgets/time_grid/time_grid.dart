@@ -1307,7 +1307,6 @@ class _MoreChip extends StatelessWidget {
       anchorRect: box.localToGlobal(Offset.zero) & box.size,
       width: 260,
       // A list of things, not a choice with one in force — nothing is ticked.
-      value: '',
       items: [
         for (final item in onDay)
           GlassMenuItem(

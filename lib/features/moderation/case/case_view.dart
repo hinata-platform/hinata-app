@@ -494,7 +494,6 @@ class _Actions extends StatelessWidget {
     final buttons = <Widget>[
       if (menu.isNotEmpty)
         GlassPopupMenu<CaseMenuAction?>(
-          value: null,
           width: 260,
           items: menu,
           onSelected: (action) {

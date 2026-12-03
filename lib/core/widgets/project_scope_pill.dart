@@ -33,9 +33,13 @@ class ProjectScopePill extends StatelessWidget {
     final chosen = await showGlassMenu<String>(
       context: context,
       anchorRect: anchor,
-      value: _current.id,
       items: [
-        for (final p in projects) GlassMenuItem(value: p.id, label: p.name),
+        for (final p in projects)
+          GlassMenuItem(
+            value: p.id,
+            label: p.name,
+            checked: p.id == _current.id,
+          ),
       ],
     );
     if (chosen != null && chosen != _current.id) onChanged(chosen);

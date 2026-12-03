@@ -201,11 +201,11 @@ class _CategoryFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = value != AuditCategory.unknown;
     return GlassPopupMenu<AuditCategory>(
-      value: value,
       onSelected: onSelected,
       items: [
         GlassMenuItem(
           value: AuditCategory.unknown,
+          checked: AuditCategory.unknown == value,
           label: context.t('audit.filter.allCategories'),
           leading: Icon(LucideIcons.layers, size: 16, color: AppColors.inkSoft),
         ),
@@ -220,6 +220,7 @@ class _CategoryFilterChip extends StatelessWidget {
         ])
           GlassMenuItem(
             value: c,
+            checked: c == value,
             label: context.t('audit.category.${c.name}'),
             leading: Icon(_categoryIcon(c), size: 16, color: AppColors.inkSoft),
           ),
@@ -244,11 +245,11 @@ class _SeverityFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = value != AuditSeverity.unknown;
     return GlassPopupMenu<AuditSeverity>(
-      value: value,
       onSelected: onSelected,
       items: [
         GlassMenuItem(
           value: AuditSeverity.unknown,
+          checked: AuditSeverity.unknown == value,
           label: context.t('audit.filter.allSeverities'),
           leading: Icon(LucideIcons.signal, size: 16, color: AppColors.inkSoft),
         ),
@@ -259,6 +260,7 @@ class _SeverityFilterChip extends StatelessWidget {
         ])
           GlassMenuItem(
             value: s,
+            checked: s == value,
             label: context.t('audit.severity.${s.name}'),
             leading: Icon(
               LucideIcons.circle,
@@ -287,16 +289,17 @@ class _OutcomeFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = value != AuditOutcome.unknown;
     return GlassPopupMenu<AuditOutcome>(
-      value: value,
       onSelected: onSelected,
       items: [
         GlassMenuItem(
           value: AuditOutcome.unknown,
+          checked: AuditOutcome.unknown == value,
           label: context.t('audit.filter.allOutcomes'),
           leading: Icon(LucideIcons.equal, size: 16, color: AppColors.inkSoft),
         ),
         GlassMenuItem(
           value: AuditOutcome.success,
+          checked: AuditOutcome.success == value,
           label: context.t('audit.outcome.success'),
           leading: const Icon(
             LucideIcons.circleCheck,
@@ -306,6 +309,7 @@ class _OutcomeFilterChip extends StatelessWidget {
         ),
         GlassMenuItem(
           value: AuditOutcome.failure,
+          checked: AuditOutcome.failure == value,
           label: context.t('audit.outcome.failure'),
           leading: const Icon(
             LucideIcons.circleX,

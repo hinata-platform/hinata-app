@@ -57,7 +57,6 @@
       "next": "Следующая страница",
       "page": "Страница {{page}}"
     },
-    "selectedOption": "Выбрано",
     "menu": "Меню",
     "charCount": "{{count}} из {{max}}"
   },

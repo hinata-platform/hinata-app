@@ -791,16 +791,18 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
             ),
             const SizedBox(width: 8),
             GlassPopupMenu<int>(
-              value: _perPage,
               width: 120,
               onSelected: (v) {
                 setState(() => _perPage = v);
                 _resetAndReload();
               },
-              items: const [
-                GlassMenuItem<int>(value: 10, label: '10'),
-                GlassMenuItem<int>(value: 25, label: '25'),
-                GlassMenuItem<int>(value: 50, label: '50'),
+              items: [
+                for (final n in const [10, 25, 50])
+                  GlassMenuItem<int>(
+                    value: n,
+                    label: '$n',
+                    checked: n == _perPage,
+                  ),
               ],
               child: Container(
                 padding: const EdgeInsets.symmetric(

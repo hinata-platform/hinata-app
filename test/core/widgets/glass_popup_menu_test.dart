@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/widgets/glass_popup_menu.dart';
 import 'package:hinata/features/search/search_tokens.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   Future<void> pumpMenu(
@@ -26,12 +27,19 @@ void main() {
         home: Scaffold(
           body: Center(
             child: GlassPopupMenu<String>(
-              value: 'eins',
               onSelected: onSelected,
               onOpenChanged: onOpenChanged,
               items: const [
-                GlassMenuItem<String>(value: 'eins', label: 'Eins'),
-                GlassMenuItem<String>(value: 'zwei', label: 'Zwei'),
+                GlassMenuItem<String>(
+                  value: 'eins',
+                  label: 'Eins',
+                  checked: true,
+                ),
+                GlassMenuItem<String>(
+                  value: 'zwei',
+                  label: 'Zwei',
+                  checked: false,
+                ),
               ],
               child: const Text('trigger'),
             ),
@@ -88,7 +96,6 @@ void main() {
         home: Scaffold(
           body: Center(
             child: GlassPopupMenu<String>(
-              value: '',
               onSelected: (value) => picked = value,
               itemsBuilder: (_) => const [
                 GlassMenuItem<String>(
@@ -148,7 +155,6 @@ void main() {
                 right: 20,
                 top: 20,
                 child: GlassPopupMenu<String>(
-                  value: '',
                   onSelected: (_) {},
                   items: const [
                     GlassMenuItem<String>(value: 'a', label: 'Eins'),
@@ -195,7 +201,6 @@ void main() {
                 right: 20,
                 top: 74,
                 child: GlassPopupMenu<String>(
-                  value: '',
                   onSelected: (_) {},
                   items: const [
                     GlassMenuItem<String>(value: 'a', label: 'Eins'),
@@ -297,7 +302,6 @@ void main() {
         home: Scaffold(
           body: Center(
             child: GlassPopupMenu<String?>(
-              value: null,
               onSelected: (_) {},
               items: const [
                 GlassMenuItem<String?>(value: 'edit', label: 'Bearbeiten'),
@@ -317,6 +321,106 @@ void main() {
       expect(row.semanticsChecked, isNull);
       expect(row.semanticsSelected, isNull);
     }
+  });
+
+  testWidgets('a choice mixed with actions keeps the actions buttons', (
+    tester,
+  ) async {
+    // The time menu: three views to choose from, a span that is on or off,
+    // and a row that leaves for the focus view. Only the first two are
+    // choices; the last must not read as an unchecked radio.
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: GlassPopupMenu<String>(
+              onSelected: (_) {},
+              items: const [
+                GlassMenuItem<String>(
+                  value: 'list',
+                  label: 'Liste',
+                  checked: true,
+                ),
+                GlassMenuItem<String>(
+                  value: 'calendar',
+                  label: 'Kalender',
+                  checked: false,
+                ),
+                GlassMenuItem<String>(
+                  value: 'week',
+                  label: 'Woche',
+                  checked: true,
+                  dividerAbove: true,
+                ),
+                GlassMenuItem<String>(
+                  value: 'focus',
+                  label: 'Fokus',
+                  dividerAbove: true,
+                ),
+              ],
+              child: const Text('trigger'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('trigger'));
+    await tester.pumpAndSettle();
+
+    final rows = {
+      for (final e in find.byType(lg.GlassMenuItem).evaluate())
+        (e.widget as lg.GlassMenuItem).title: e.widget as lg.GlassMenuItem,
+    };
+    expect(rows['Liste']!.semanticsChecked, isTrue);
+    expect(rows['Kalender']!.semanticsChecked, isFalse);
+    expect(rows['Woche']!.semanticsChecked, isTrue);
+    expect(rows['Fokus']!.semanticsChecked, isNull);
+    expect(rows['Fokus']!.semanticsSelected, isNull);
+    // Both chosen rows carry the one check mark, and nothing else does.
+    expect(find.byIcon(LucideIcons.check), findsNWidgets(2));
+    handle.dispose();
+  });
+
+  testWidgets('a disabled option says why in its name', (tester) async {
+    // A radio's value is its checked state, so the reason a row is greyed
+    // out would go unread as a value; it joins the label instead.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: GlassPopupMenu<String>(
+              onSelected: (_) {},
+              items: const [
+                GlassMenuItem<String>(
+                  value: 'team',
+                  label: 'Team',
+                  checked: true,
+                ),
+                GlassMenuItem<String>(
+                  value: 'private',
+                  label: 'Privat',
+                  checked: false,
+                  enabled: false,
+                  disabledReason: 'Nur für den Autor',
+                ),
+              ],
+              child: const Text('trigger'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('trigger'));
+    await tester.pumpAndSettle();
+
+    final private = find
+        .byType(lg.GlassMenuItem)
+        .evaluate()
+        .map((e) => e.widget as lg.GlassMenuItem)
+        .singleWhere((row) => row.title == 'Privat');
+    expect(private.semanticsChecked, isFalse);
+    expect(private.semanticLabel, 'Privat, Nur für den Autor');
   });
 
   testWidgets('opens at once when animations are off', (tester) async {

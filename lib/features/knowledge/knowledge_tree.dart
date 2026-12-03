@@ -357,7 +357,6 @@ class _TreeBranchState extends State<_TreeBranch> {
     final canMoveUnder = widget.inSpace.length > 1;
     const underPrefix = 'under:';
     return GlassPopupMenu<String>(
-      value: '',
       width: 260,
       onSelected: (v) {
         if (v.startsWith(underPrefix)) {

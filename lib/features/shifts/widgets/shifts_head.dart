@@ -156,12 +156,12 @@ class ShiftsDock extends StatelessWidget {
       context: context,
       anchorRect: anchor,
       width: 240,
-      value: current.name,
       items: [
         for (final scope in _scopes(context))
           GlassMenuItem(
             value: scope.key,
             label: scope.label,
+            checked: scope.key == current.name,
             leading: Icon(scope.icon, size: 16, color: AppColors.inkSoft),
           ),
       ],

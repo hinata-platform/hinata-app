@@ -1877,12 +1877,15 @@ class _AccountScreenState extends State<_AccountBody> {
           icon: LucideIcons.globe,
           stack: context.isCompact,
           trailing: GlassPopupMenu<String>(
-            value: locale.languageCode,
             width: 220,
             onSelected: _setLanguage,
             items: [
               for (final entry in I18n.localeNames.entries)
-                GlassMenuItem(value: entry.key, label: entry.value),
+                GlassMenuItem(
+                  value: entry.key,
+                  label: entry.value,
+                  checked: entry.key == locale.languageCode,
+                ),
             ],
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

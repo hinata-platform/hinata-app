@@ -36,6 +36,7 @@ class GlassMenuItem<T> extends GlassMenuEntry<T> {
     this.enabled = true,
     this.disabledReason,
     this.submenu,
+    this.checked,
   });
 
   /// The value reported back through [GlassPopupMenu.onSelected] when tapped.
@@ -69,6 +70,15 @@ class GlassMenuItem<T> extends GlassMenuEntry<T> {
   /// glyph and label and takes the card back down; a row chosen inside it
   /// reports its value through the same [GlassPopupMenu.onSelected].
   final List<GlassMenuEntry<T>>? submenu;
+
+  /// Whether this row is the one chosen, for a row that is one of a choice
+  /// (a view, a filter, a mode) or an option that is on or off; null for a row
+  /// that does something (an action, a link).
+  ///
+  /// A row with a value carries the check mark when true and reads as a radio
+  /// button, checked or not, to a screen reader; a row without one is a
+  /// button. Set per row, so a menu can mix a choice with actions under it.
+  final bool? checked;
 }
 
 /// A line that says something and does nothing when tapped: a hint, a section
@@ -94,15 +104,14 @@ class GlassMenuNote<T> extends GlassMenuEntry<T> {
 ///
 /// Renders [child] as the tappable anchor and, on tap, opens the package's
 /// [lg.GlassMenu] at it: the glass grows out of the anchor and rows with a
-/// [GlassMenuItem.submenu] open as layered cards over their parent. The
-/// currently [value]-matched row carries a check; choosing a row reports it
-/// through [onSelected] and closes the menu.
+/// [GlassMenuItem.submenu] open as layered cards over their parent. A row
+/// whose [GlassMenuItem.checked] is true carries a check; choosing a row
+/// reports it through [onSelected] and closes the menu.
 class GlassPopupMenu<T> extends StatefulWidget {
   const GlassPopupMenu({
     super.key,
     this.items = const [],
     this.itemsBuilder,
-    required this.value,
     required this.onSelected,
     required this.child,
     this.width = 240,
@@ -116,9 +125,6 @@ class GlassPopupMenu<T> extends StatefulWidget {
   /// whose rows cost something to work out and that every row of a list
   /// carries, most of which are never opened.
   final List<GlassMenuEntry<T>> Function(BuildContext context)? itemsBuilder;
-
-  /// The currently selected value (highlighted in the list). May be `null`.
-  final T value;
 
   /// Called with the chosen row's value.
   final ValueChanged<T> onSelected;
@@ -157,14 +163,12 @@ Future<T?> showGlassMenu<T extends Object>({
   required BuildContext context,
   required Rect anchorRect,
   required List<GlassMenuEntry<T>> items,
-  required T value,
   double width = 240,
 }) async {
   final selected = await _showMenu<T>(
     context: context,
     anchorRect: anchorRect,
     items: items,
-    value: value,
     width: width,
   );
   return selected?.value;
@@ -180,7 +184,6 @@ Future<_MenuResult<T>?> _showMenu<T>({
   required BuildContext context,
   required Rect anchorRect,
   required List<GlassMenuEntry<T>> items,
-  required T value,
   required double width,
 }) {
   final result = Completer<_MenuResult<T>?>();
@@ -190,7 +193,6 @@ Future<_MenuResult<T>?> _showMenu<T>({
         builder: (_) => _GlassMenuHost<T>(
           anchorRect: anchorRect,
           items: items,
-          value: value,
           width: width,
           result: result,
         ),
@@ -285,7 +287,6 @@ class _GlassPopupMenuState<T> extends State<GlassPopupMenu<T>> {
         context: context,
         anchorRect: anchorRect,
         items: widget.itemsBuilder?.call(context) ?? widget.items,
-        value: widget.value,
         width: widget.width,
       );
     } finally {
@@ -328,14 +329,12 @@ class _GlassMenuHost<T> extends StatefulWidget {
   const _GlassMenuHost({
     required this.anchorRect,
     required this.items,
-    required this.value,
     required this.width,
     required this.result,
   });
 
   final Rect anchorRect;
   final List<GlassMenuEntry<T>> items;
-  final T value;
   final double width;
   final Completer<_MenuResult<T>?> result;
 
@@ -405,7 +404,6 @@ class _GlassMenuHostState<T> extends State<_GlassMenuHost<T>> {
     final rows = _MenuRows<T>(
       context: context,
       tokens: tokens,
-      value: widget.value,
       width: width,
       onPick: (value) => _finish(_MenuResult<T>(value)),
     );
@@ -460,30 +458,22 @@ class _MenuRows<T> {
   _MenuRows({
     required this.context,
     required this.tokens,
-    required this.value,
     required this.width,
     required this.onPick,
   });
 
   final BuildContext context;
   final SearchTokens tokens;
-  final T value;
   final double width;
   final ValueChanged<T> onPick;
 
   List<Widget> build(List<GlassMenuEntry<T>> entries) {
-    // A list one of whose rows is the current value is a choice of one:
-    // every row in it reads as a radio button, checked or not. A list of
-    // actions keeps its buttons.
-    final choice = entries.any(
-      (e) => e is GlassMenuItem<T> && e.submenu == null && e.value == value,
-    );
     return [
       for (final (i, entry) in entries.indexed) ...[
         if (entry.dividerAbove && i > 0)
           lg.GlassMenuDivider(color: tokens.hairline, indent: 12),
         switch (entry) {
-          GlassMenuItem<T>() => _item(entry, choice: choice),
+          GlassMenuItem<T>() => _item(entry),
           GlassMenuNote<T>() => _GlassMenuNoteRow(
             note: entry,
             tokens: tokens,
@@ -497,12 +487,11 @@ class _MenuRows<T> {
     ];
   }
 
-  Widget _item(GlassMenuItem<T> item, {required bool choice}) {
+  Widget _item(GlassMenuItem<T> item) {
     final submenu = item.submenu;
-    // The value is only a value on a row that is chosen: a submenu row's
-    // placeholder must not tick it as the current one.
-    final selected = submenu == null && item.value == value;
-    final radio = choice && submenu == null;
+    // A row that opens a submenu is never chosen itself.
+    final radio = submenu == null && item.checked != null;
+    final selected = radio && item.checked!;
     final reason = !item.enabled ? item.disabledReason : null;
     final ink = item.color ?? tokens.ink;
     return lg.GlassMenuItem(

@@ -294,9 +294,8 @@ Future<void> showTimeAddMenu(
     context: context,
     anchorRect: anchor,
     width: 230,
-    // Two actions, not a choice with a current value: nothing is ticked, the
-    // way the row menus do it.
-    value: '',
+    // Two actions, not a choice: no row is checked, the way the row menus do
+    // it.
     items: [
       GlassMenuItem(
         value: 'entry',
@@ -471,7 +470,6 @@ Future<void> showAbsenceMenu(
     context: anchorContext,
     anchorRect: box.localToGlobal(Offset.zero) & box.size,
     width: 240,
-    value: '',
     items: absenceMenuItems(
       anchorContext,
       managed: absencesManaged(anchorContext),
@@ -523,7 +521,7 @@ class TimeMenuExtra<T extends Object> {
     required this.value,
     required this.label,
     required this.icon,
-    this.selected = false,
+    this.checked,
     this.first = false,
   });
 
@@ -531,13 +529,14 @@ class TimeMenuExtra<T extends Object> {
   final String label;
   final IconData icon;
 
-  /// Whether this row is the one in force — the span the calendar is on.
+  /// Whether this row is the one in force — the span the calendar is on, or
+  /// a layer that is shown — or null for a row that does something, like
+  /// going to today. See [GlassMenuItem.checked].
   ///
-  /// Its own flag rather than the menu's selected [value], because the menu
-  /// ticks one row and this menu answers two questions: which view you are on,
-  /// and how wide it is. The view keeps the tick; a live extra shows the same
-  /// glyph in its trailing slot, so both read as chosen.
-  final bool selected;
+  /// This menu answers more than one question (which view you are on, how
+  /// wide it is, what it shows), so each row says for itself whether it is
+  /// chosen.
+  final bool? checked;
 
   /// Whether a divider is drawn above this row — set on the first of a group.
   final bool first;
@@ -569,7 +568,6 @@ Future<T?> showTimeViewMenu<T extends Object>(
     context: context,
     anchorRect: anchor,
     width: 240,
-    value: TimeMenuChoice<T>.view(current),
     items: [
       // The same list the wide pill shows, through the same function: two
       // filters would be two chances for the phone to offer a page the desktop
@@ -579,20 +577,14 @@ Future<T?> showTimeViewMenu<T extends Object>(
           value: TimeMenuChoice<T>.view(view),
           label: context.t(view.labelKey),
           leading: Icon(view.icon, size: 16, color: AppColors.inkSoft),
+          checked: view == current,
         ),
       for (final extra in extras)
         GlassMenuItem(
           value: TimeMenuChoice<T>.extra(extra.value),
           label: extra.label,
           leading: Icon(extra.icon, size: 16, color: AppColors.inkSoft),
-          trailing: extra.selected
-              ? Icon(
-                  LucideIcons.check,
-                  size: 17,
-                  color: AppColors.accentInk,
-                  semanticLabel: context.t('common.selectedOption'),
-                )
-              : null,
+          checked: extra.checked,
           dividerAbove: extra.first,
         ),
       // Last, and below a divider: it is not one of the three views and not one

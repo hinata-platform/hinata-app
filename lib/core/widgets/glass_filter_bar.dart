@@ -892,7 +892,6 @@ class GlassFilterChip<T> extends StatelessWidget {
     final fg = active ? AppColors.accentStrong : AppColors.inkSoft;
 
     return GlassPopupMenu<int>(
-      value: -1,
       width: menuWidth,
       onSelected: (i) => onChanged(options[i].$1),
       items: [

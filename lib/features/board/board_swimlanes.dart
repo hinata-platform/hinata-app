@@ -100,12 +100,15 @@ class BoardGroupByButton extends StatelessWidget {
       ),
     );
     return GlassPopupMenu<BoardGrouping>(
-      value: value,
       width: 220,
       onSelected: onChanged,
       items: [
         for (final g in options ?? BoardGrouping.values)
-          GlassMenuItem(value: g, label: boardGroupingLabel(context, g)),
+          GlassMenuItem(
+            value: g,
+            label: boardGroupingLabel(context, g),
+            checked: g == value,
+          ),
       ],
       // Only where the word is gone; a tooltip repeating visible text is noise.
       child: narrow ? Tooltip(message: label, child: pill) : pill,

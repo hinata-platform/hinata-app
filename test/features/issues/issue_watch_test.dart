@@ -484,7 +484,6 @@ Widget _menuHost(IssueWatchCubit cubit, Issue issue) {
         child: BlocBuilder<IssueWatchCubit, IssueWatchState>(
           bloc: cubit,
           builder: (context, state) => GlassPopupMenu<String?>(
-            value: null,
             items: [
               issueWatchMenuItem<String?>(
                 context,

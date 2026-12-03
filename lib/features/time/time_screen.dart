@@ -1297,7 +1297,6 @@ class _RowMenu extends StatelessWidget {
     return GlassPopupMenu<String>(
       // Material's PopupMenuButton paints its own opaque surface, which is the
       // one menu in the product that would not be glass.
-      value: '',
       width: 200,
       items: [
         GlassMenuItem(

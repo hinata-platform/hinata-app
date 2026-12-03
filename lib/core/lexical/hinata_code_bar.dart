@@ -139,15 +139,15 @@ class _LanguageTrigger extends StatelessWidget {
       child: GlassPopupMenu<String>(
         width: 220,
         onOpenChanged: onMenu,
-        value: current ?? '',
         onSelected: (id) => onSelected(id.isEmpty ? null : id),
         items: [
           GlassMenuItem<String>(
             value: '',
             label: context.t('md.codeLanguagePlain'),
+            checked: (current ?? '') == '',
           ),
           for (final id in _languages)
-            GlassMenuItem<String>(value: id, label: id),
+            GlassMenuItem<String>(value: id, label: id, checked: id == current),
         ],
         child: Tooltip(
           message: context.t('md.codeLanguage'),
