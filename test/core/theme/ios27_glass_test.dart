@@ -86,10 +86,12 @@ void main() {
       expect(panel.lightIntensity, greaterThan(0));
     });
 
-    test('surfaces pinned to standard keep a lit edge', () {
+    test('the chrome and the honey keep the preset rim light, panels the '
+        'specular', () {
       for (final dark in const [false, true]) {
         // The standard shader draws the iOS 27 rim since 1.17.1, so the
-        // chrome and the honey light their edge with it on both tiers.
+        // chrome and the honey light their edge with it on both tiers. This
+        // checks the settings, not the shader that ends up drawing them.
         expect(navGlass(dark).rimLight, greaterThan(0));
         expect(accentFrost(dark).rimLight, greaterThan(0));
         // Panels keep the white specular: their standard recipe stays.
