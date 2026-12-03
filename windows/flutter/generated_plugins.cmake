@@ -16,11 +16,11 @@ list(APPEND FLUTTER_PLUGIN_LIST
   printing
   record_windows
   screen_retriever_windows
-  share_plus
   super_native_extensions
   system_hotkeys_windows
   tray_manager
   url_launcher_windows
+  share_plus
   window_manager
   windows_push
 )

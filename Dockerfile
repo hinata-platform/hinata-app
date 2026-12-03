@@ -5,7 +5,7 @@
 # ghcr.io/cirruslabs/flutter:stable stopped at 3.44.0 in May 2026, so the
 # production image quietly built with an older SDK than the one CI had tested.
 FROM debian:trixie-slim AS build
-ARG FLUTTER_VERSION=3.47.7
+ARG FLUTTER_VERSION=3.50.1
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils \
  && rm -rf /var/lib/apt/lists/*
