@@ -6,8 +6,8 @@ plugins {
     // START: FlutterFire Configuration
     id("com.google.gms.google-services")
     // END: FlutterFire Configuration
-    id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // No kotlin-android: AGP 9 compiles Kotlin itself (android.builtInKotlin).
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -34,10 +34,6 @@ android {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -94,6 +90,12 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
 flutter {
     source = "../.."
 }
@@ -113,6 +115,6 @@ if (withoutForegroundService) {
 }
 
 dependencies {
-    // Version from the flutter_local_notifications README (v22).
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // At least the version the flutter_local_notifications README asks for.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
