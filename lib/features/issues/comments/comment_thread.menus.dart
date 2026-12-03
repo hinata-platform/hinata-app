@@ -248,7 +248,7 @@ class _GlassEmojiPanel extends StatelessWidget {
       height: height,
       useOwnLayer: true,
       quality: GlassQuality.standard,
-      settings: _navGlass(dark),
+      settings: _menuGlass(dark),
       clipBehavior: Clip.antiAlias,
       shape: const LiquidRoundedSuperellipse(
         borderRadius: AppTheme.radiusPopover,

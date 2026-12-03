@@ -15,7 +15,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/models/work_models.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/glass_chrome.dart' show glassMorphSpeed;
+import '../../../core/theme/glass_chrome.dart' show glassMorphSpeed, solidGlass;
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/hive_widgets.dart';
 import '../../../core/widgets/moderation_placeholder.dart';
@@ -38,35 +38,9 @@ part 'comment_thread.voice.dart';
 /// opens the full device picker). Mirrors WhatsApp/iMessage.
 const List<String> kQuickReactions = ['❤️', '👍', '😂', '😮', '😢', '🙏'];
 
-/// Opaque glass for the reaction/menu popovers: they float over the feed, so —
-/// like the composer — they need a strong tint (transparent nav glass would be
-/// unreadable) and, on native, the standard lightweight shader (the default
-/// premium pipeline corrupts on rotation). Same lighting as [kNavGlassDark].
-const _menuGlassDark = LiquidGlassSettings(
-  thickness: 30,
-  blur: 3,
-  chromaticAberration: 0.3,
-  lightIntensity: 0.6,
-  refractiveIndex: 1.59,
-  saturation: 0.7,
-  ambientStrength: 1,
-  lightAngle: 2.356194490192345,
-  glassColor: Color(0xD91A1A22), // ~0.85 opaque dark slate
-);
-const _menuGlassLight = LiquidGlassSettings(
-  thickness: 30,
-  blur: 3,
-  chromaticAberration: 0.3,
-  lightIntensity: 0.6,
-  refractiveIndex: 1.59,
-  saturation: 0.7,
-  ambientStrength: 1,
-  lightAngle: 2.356194490192345,
-  glassColor: Color(0xF2FFFFFF), // ~0.95 near-solid frost
-);
-
-LiquidGlassSettings _navGlass(bool dark) =>
-    dark ? _menuGlassDark : _menuGlassLight;
+/// Glass for the reaction and message popovers: they float over the feed, so
+/// they take the near-solid [solidGlass] the composer wears.
+LiquidGlassSettings _menuGlass(bool dark) => solidGlass(dark);
 
 /// How top-level comments are ordered. Reply threads are *always* oldest-first,
 /// independent of this.
@@ -105,7 +79,7 @@ class CommentSortButton extends StatelessWidget {
       alignment: GlassMenuAlignment.bottomRight,
       popoverWidth: 200,
       popoverBorderRadius: AppTheme.radiusPopover,
-      settings: _navGlass(dark),
+      settings: _menuGlass(dark),
       quality: GlassQuality.standard,
       triggerBuilder: (context, toggle) => Semantics(
         button: true,
