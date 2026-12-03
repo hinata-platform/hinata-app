@@ -3,12 +3,12 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  app_links_linux
   desktop_drop
   emoji_picker_flutter
   file_selector_linux
   flutter_secure_storage_linux
   flutter_timezone
-  gtk
   irondash_engine_context
   just_audio_linux
   printing
