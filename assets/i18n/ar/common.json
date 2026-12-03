@@ -58,6 +58,7 @@
       "page": "الصفحة {{page}}"
     },
     "selectedOption": "محدد",
+    "menu": "القائمة",
     "charCount": "{{count}} من {{max}}"
   },
   "delete": {

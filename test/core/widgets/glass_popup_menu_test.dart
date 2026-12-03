@@ -6,15 +6,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/widgets/glass_popup_menu.dart';
 import 'package:hinata/features/search/search_tokens.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 
 void main() {
   Future<void> pumpMenu(
     WidgetTester tester, {
     required ValueChanged<bool> onOpenChanged,
     required ValueChanged<String> onSelected,
+    MediaQueryData Function(MediaQueryData)? media,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: media == null
+            ? null
+            : (context, child) => MediaQuery(
+                data: media(MediaQuery.of(context)),
+                child: child!,
+              ),
         home: Scaffold(
           body: Center(
             child: GlassPopupMenu<String>(
@@ -241,5 +249,120 @@ void main() {
     final row = tester.getRect(find.text('Zwei'));
     expect(tester.getRect(lit).top, lessThanOrEqualTo(row.top));
     expect(tester.getRect(lit).bottom, greaterThanOrEqualTo(row.bottom));
+  });
+
+  testWidgets(
+    'a choice of one reads as radio buttons, the current one checked',
+    (tester) async {
+      // The check mark is drawn for sighted people. macOS VoiceOver reads no
+      // selected state on any role, so the rows say it as checked radios, and
+      // iOS, which reads a radio's selected trait, hears it as selected too.
+      final handle = tester.ensureSemantics();
+      await pumpMenu(tester, onOpenChanged: (_) {}, onSelected: (_) {});
+      await tester.tap(find.text('trigger'));
+      await tester.pumpAndSettle();
+
+      final rows = {
+        for (final e in find.byType(lg.GlassMenuItem).evaluate())
+          (e.widget as lg.GlassMenuItem).title: e.widget as lg.GlassMenuItem,
+      };
+      expect(rows['Eins']!.semanticsChecked, isTrue);
+      expect(rows['Eins']!.semanticsSelected, isTrue);
+      expect(rows['Zwei']!.semanticsChecked, isFalse);
+      expect(rows['Zwei']!.semanticsSelected, isFalse);
+
+      expect(
+        tester.getSemantics(find.text('Eins')),
+        matchesSemantics(
+          label: 'Eins',
+          isChecked: true,
+          hasCheckedState: true,
+          isInMutuallyExclusiveGroup: true,
+          isSelected: true,
+          hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      handle.dispose();
+    },
+  );
+
+  testWidgets('a menu of actions keeps its buttons', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: GlassPopupMenu<String?>(
+              value: null,
+              onSelected: (_) {},
+              items: const [
+                GlassMenuItem<String?>(value: 'edit', label: 'Bearbeiten'),
+                GlassMenuItem<String?>(value: 'delete', label: 'Löschen'),
+              ],
+              child: const Text('trigger'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('trigger'));
+    await tester.pumpAndSettle();
+
+    for (final e in find.byType(lg.GlassMenuItem).evaluate()) {
+      final row = e.widget as lg.GlassMenuItem;
+      expect(row.semanticsChecked, isNull);
+      expect(row.semanticsSelected, isNull);
+    }
+  });
+
+  testWidgets('opens at once when animations are off', (tester) async {
+    await pumpMenu(
+      tester,
+      onOpenChanged: (_) {},
+      onSelected: (_) {},
+      media: (m) => m.copyWith(disableAnimations: true),
+    );
+    await tester.tap(find.text('trigger'));
+    await tester.pump();
+
+    final menu = tester.widget<lg.GlassMenu>(find.byType(lg.GlassMenu));
+    expect(menu.morphSpeed, lg.MorphSpeed.instant);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('morphs open otherwise, named and without an outline', (
+    tester,
+  ) async {
+    await pumpMenu(tester, onOpenChanged: (_) {}, onSelected: (_) {});
+    await tester.tap(find.text('trigger'));
+    await tester.pumpAndSettle();
+
+    final menu = tester.widget<lg.GlassMenu>(find.byType(lg.GlassMenu));
+    expect(menu.morphSpeed, lg.MorphSpeed.normal);
+    expect(menu.menuSemanticLabel, 'common.menu');
+    expect(menu.border, isNull);
+    expect(menu.opaqueColor, isNull);
+  });
+
+  testWidgets('Increase Contrast outlines the menu and makes it opaque', (
+    tester,
+  ) async {
+    await pumpMenu(
+      tester,
+      onOpenChanged: (_) {},
+      onSelected: (_) {},
+      media: (m) => m.copyWith(highContrast: true),
+    );
+    await tester.tap(find.text('trigger'));
+    await tester.pumpAndSettle();
+
+    final menu = tester.widget<lg.GlassMenu>(find.byType(lg.GlassMenu));
+    final tokens = SearchTokens.of(Brightness.light);
+    expect(menu.border?.color, tokens.inkSoft);
+    expect(menu.opaqueColor?.a, 1);
   });
 }
