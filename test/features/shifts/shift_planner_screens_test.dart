@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/widgets/glass_filter_bar.dart' show GlassFilterPill;
@@ -23,6 +23,7 @@ import 'package:hinata/features/shifts/widgets/shift_sheet.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'shift_fakes.dart';
+import '../../support/tooltip_finder.dart';
 
 /// The planner's surfaces (HIN-160) and the feed section (HIN-47), drawn.
 void main() {
@@ -193,7 +194,7 @@ void main() {
       expect(find.text('Woche'), findsOneWidget);
       expect(find.text('Monat'), findsOneWidget);
       // One line: the arrows, the switcher and the filter share a row.
-      final arrow = tester.getCenter(find.byTooltip('Vorige Woche'));
+      final arrow = tester.getCenter(findTooltip('Vorige Woche'));
       final month = tester.getCenter(find.text('Monat'));
       final filter = tester.getCenter(find.text('Nur unterbesetzt'));
       expect((arrow.dy - month.dy).abs(), lessThan(4));
@@ -214,8 +215,8 @@ void main() {
       expect(tester.takeException(), isNull);
       // Named as tooltips and to a screen reader, no longer written out.
       expect(find.text('Nur unterbesetzt'), findsNothing);
-      expect(find.byTooltip('Nur unterbesetzt'), findsOneWidget);
-      expect(find.byTooltip('Alle Projekte'), findsOneWidget);
+      expect(findTooltip('Nur unterbesetzt'), findsOneWidget);
+      expect(findTooltip('Alle Projekte'), findsOneWidget);
       // A screen reader meets one button with the name, the state and the tap.
       final semantics = tester.ensureSemantics();
       expect(
@@ -228,7 +229,7 @@ void main() {
         ),
       );
       semantics.dispose();
-      await tester.tap(find.byTooltip('Nur unterbesetzt'));
+      await tester.tap(findTooltip('Nur unterbesetzt'));
       await settle(tester);
       expect(cubit.state.understaffedOnly, isTrue);
       // Glyphs rather than a scrolling row: the fallback that scrolls is for
@@ -259,7 +260,7 @@ void main() {
       expect(find.text('November 2026'), findsOneWidget);
       expect(find.text('Oktober 2026'), findsNothing);
       expect(find.text('Heute'), findsOneWidget);
-      await tester.tap(find.byTooltip('Nächster Monat'));
+      await tester.tap(findTooltip('Nächster Monat'));
       await settle(tester);
       expect(find.text('Dezember 2026'), findsOneWidget);
       expect(cubit.state.focused.month, 12);
@@ -326,7 +327,7 @@ void main() {
 
     testWidgets('the minus of the limit stops at the need', (tester) async {
       final cubit = await pumpEditor(tester);
-      await tester.tap(find.byTooltip('Obergrenze erhöhen'));
+      await tester.tap(findTooltip('Obergrenze erhöhen'));
       await tester.pump();
       expect(cubit.state.maxHelpers, 1);
       final minus = tester.widget<IconButton>(
@@ -509,7 +510,7 @@ void main() {
       );
       await settle(tester);
       expect(find.text('Austragen'), findsOneWidget);
-      expect(find.byTooltip('Jonas Weber herausnehmen'), findsOneWidget);
+      expect(findTooltip('Jonas Weber herausnehmen'), findsOneWidget);
       expect(find.text('Bearbeiten'), findsOneWidget);
       expect(find.text('Löschen'), findsOneWidget);
     });

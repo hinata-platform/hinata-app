@@ -1,7 +1,7 @@
 /// Typing `@` produces one of hinata's chips, not the bundle's mention.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/lexical/hinata_editor.dart';
 import 'package:hinata/core/lexical/hinata_editor_controller.dart';

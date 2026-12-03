@@ -1,7 +1,7 @@
 // The standard brand must not move a pixel when the tokens become getters on
 // a tint palette (HIN-150): these goldens were recorded before the change.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/theme/app_colors.dart';
 import 'package:hinata/core/theme/app_theme.dart';

@@ -2,7 +2,7 @@
 /// page itself on a wide window.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +24,7 @@ import 'package:hinata/features/board/board_screen.dart';
 import 'package:hinata/features/board/wall/board_reads.dart';
 import 'package:hinata/features/shell/page_chrome.dart';
 import 'package:hinata/features/sprint/sprint_planning_surface.dart';
+import '../../support/tooltip_finder.dart';
 
 const _phone = Size(390, 844);
 const _wide = Size(1400, 1000);
@@ -222,7 +223,7 @@ void main() {
     ) async {
       await open(tester, type: BoardType.scrum, size: _phone);
 
-      await tester.tap(find.byTooltip('sprint.tab.insights'));
+      await tester.tap(findTooltip('sprint.tab.insights'));
       await tester.pumpAndSettle();
 
       expect(inBar(find.byType(GlassSearchButton)), findsNothing);

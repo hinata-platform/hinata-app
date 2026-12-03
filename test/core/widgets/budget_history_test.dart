@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/models/time_usage_models.dart';
 import 'package:hinata/core/widgets/budget/budget.dart';

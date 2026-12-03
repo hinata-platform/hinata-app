@@ -1,7 +1,7 @@
 /// A glass modal mounts its body once, however its glass changes on the way in.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/features/sprint/modals/glass_modal.dart';
 

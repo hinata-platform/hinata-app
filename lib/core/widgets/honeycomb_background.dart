@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Faint honeycomb texture used behind the nav rail (and reusable elsewhere).
 ///

@@ -5,7 +5,7 @@
 // restores a persisted session. The connection comes in through
 // --dart-define (HINATA_SERVER_URL, HINATA_USER, HINATA_PASSWORD) and is only
 // needed when the device has no session yet.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

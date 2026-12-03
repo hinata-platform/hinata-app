@@ -6,10 +6,13 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/i18n/i18n.dart';
 import 'package:hinata/core/models/shift_models.dart';
@@ -25,6 +28,7 @@ import 'package:i18next/i18next.dart';
 
 import '../features/shifts/shift_fakes.dart';
 import 'golden_platform.dart';
+import 'package:hinata/core/theme/legacy_design_bridge.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, Iterable<String> files) async {
@@ -104,7 +108,7 @@ void main() {
                     textScaler: TextScaler.linear(scale),
                     disableAnimations: true,
                   ),
-                  child: child!,
+                  child: LegacyDesignBridge(child: child!),
                 ),
                 home: const _Sheet(),
               ),

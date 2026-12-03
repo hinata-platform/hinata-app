@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app's field rim: a rounded rectangle that carries its label *inside* the
 /// field rather than astride the rim.

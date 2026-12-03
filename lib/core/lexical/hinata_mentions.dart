@@ -7,7 +7,7 @@
 /// node it inserts is swapped for hinata's before the writer sees it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lexical_editor_flutter/lexical_editor_flutter.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassContainer, LiquidRoundedSuperellipse;

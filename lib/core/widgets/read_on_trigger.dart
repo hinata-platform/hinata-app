@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The small spinner at the end of a list while its next page is on its way.
 class LoadingMoreIndicator extends StatelessWidget {

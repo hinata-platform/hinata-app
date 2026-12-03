@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kDoubleTapMinTime, kDoubleTapTimeout;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -21,6 +21,7 @@ import 'package:hinata/features/shifts/widgets/shift_editor.dart';
 import 'package:hinata/features/shifts/widgets/shift_event_editor.dart';
 
 import 'shift_fakes.dart';
+import '../../support/tooltip_finder.dart';
 
 /// The calendar as a place to plan (HIN-166): sweeping a span, the "+" in
 /// the week, the day and the month, and which event a new shift goes into.
@@ -656,7 +657,7 @@ void main() {
       expect(grid(tester).onCreate, isNull);
       await sweep();
       expect(find.byType(ShiftEditorBody), findsNothing);
-      expect(find.byTooltip('Hinzufügen'), findsNothing);
+      expect(findTooltip('Hinzufügen'), findsNothing);
 
       await pumpCalendar(tester, events: const []);
       await sweep();
@@ -779,7 +780,7 @@ void main() {
       );
       cubit.focus(DateTime(2026, 10, 20));
       await settle(tester);
-      await tester.tap(find.byTooltip('Hinzufügen'));
+      await tester.tap(findTooltip('Hinzufügen'));
       await settle(tester);
       await tester.tap(find.text('Schicht anlegen'));
       await settle(tester);
@@ -805,7 +806,7 @@ void main() {
           ),
         ],
       );
-      await tester.tap(find.byTooltip('Hinzufügen'));
+      await tester.tap(findTooltip('Hinzufügen'));
       await settle(tester);
       expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Neues Event'), findsOneWidget);
@@ -820,7 +821,7 @@ void main() {
 
       // Narrower than a popover has room for: a sheet.
       await pumpCalendar(tester, width: 700);
-      await tester.tap(find.byTooltip('Hinzufügen'));
+      await tester.tap(findTooltip('Hinzufügen'));
       await settle(tester);
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.text('Schicht anlegen'), findsOneWidget);
@@ -832,7 +833,7 @@ void main() {
       // it from the page's chrome), not a button in the date row; its menu is
       // a sheet too.
       await pumpCalendar(tester, width: 390);
-      expect(find.byTooltip('Hinzufügen'), findsNothing);
+      expect(findTooltip('Hinzufügen'), findsNothing);
       final add = phoneAction(tester);
       expect(add.icon, LucideIcons.plus);
       expect(add.label, 'Hinzufügen');
@@ -876,7 +877,7 @@ void main() {
           if (width < 600) {
             expect(phoneAction(tester).label, 'Hinzufügen');
           } else {
-            expect(find.byTooltip('Hinzufügen'), findsOneWidget);
+            expect(findTooltip('Hinzufügen'), findsOneWidget);
           }
         }
       }

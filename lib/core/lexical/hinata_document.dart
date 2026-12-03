@@ -2,7 +2,7 @@
 library;
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
-import 'package:flutter/material.dart' show InkWell, Material;
+import 'package:material_ui/material_ui.dart' show InkWell, Material;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart' show ReadContext;
 import 'package:lexical_editor_flutter/lexical_editor_flutter.dart';

@@ -1,7 +1,7 @@
 /// The editable surface: a Lexical field with hinata's toolbar around it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lexical_editor_flutter/lexical_editor_flutter.dart';

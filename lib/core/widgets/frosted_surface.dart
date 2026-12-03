@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A translucent "frosted glass" surface for controls that sit ON TOP of an
 /// existing single blur — e.g. the compact app bar's one `ProgressiveBlur`. It

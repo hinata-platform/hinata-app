@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// iOS-style edge swipe-back for the shell's content area, on every platform.
 ///

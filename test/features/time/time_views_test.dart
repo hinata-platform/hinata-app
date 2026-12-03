@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/widgets/glass_split_button.dart';
@@ -10,6 +10,7 @@ import 'package:hinata/core/widgets/glass_switch_chip.dart';
 import 'package:hinata/features/time/time_views.dart';
 
 import 'fake_time_policy_cubit.dart';
+import '../../support/tooltip_finder.dart';
 
 /// The menu under the app bar's title — where a phone keeps the switching that
 /// a wide window shows as chips.
@@ -228,7 +229,7 @@ void main() {
     expect(find.text('time.view.calendar'), findsOneWidget);
     // The others are glyphs, named by their tooltips rather than on screen.
     expect(find.text('time.view.timesheet'), findsNothing);
-    expect(find.byTooltip('time.view.timesheet'), findsOneWidget);
+    expect(findTooltip('time.view.timesheet'), findsOneWidget);
   });
 
   // --- the wide head's one line (HIN-110) ------------------------------------

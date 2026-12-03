@@ -6,7 +6,7 @@
 /// and the next Save wrote the blankness back.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/api/api_client.dart';
 import 'package:hinata/core/repositories/article_repository.dart';
