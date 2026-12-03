@@ -43,6 +43,15 @@ const GlassAdaptiveScopeConfig kGlassCeiling = GlassAdaptiveScopeConfig(
   // First step down from premium drops only the iOS 27 frost
   // (liquid_glass_widgets PR #359).
   frostStep: true,
+  // At minimal the glass is a plain blur with no shader to draw a rim or
+  // bend the light, and the clear chrome would be a blur of 3 over whatever
+  // scrolls by: the tab labels read through the rows under them. Half a
+  // brightness-matched frost (the package's #F8F8F8 / #1C1C1E base) keeps
+  // them legible and keeps the surface glass; iOS 27's own minimal tint in
+  // light is 53 %. Menus, popovers and sheets carry text and get the
+  // package's higher legibility floor on their own (liquid_glass_widgets
+  // 1.24).
+  minimalOpacity: 0.5,
   onQualityChanged: _logQualityChange,
 );
 

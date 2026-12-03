@@ -23,14 +23,9 @@ void main() {
           expect(chrome.lensModel, GlassLensModel.paraxial);
           // No white tint: clear glass, not a milky film.
           expect(chrome.glassColor.a, 0);
-        }
-        for (final standard in [
-          navGlass(false, standard: true),
-          navGlass(true, standard: true),
-        ]) {
-          expect(standard.glassColor.a, 0);
-          expect(standard.saturation, 1);
-          expect(standard.ambientStrength, 0);
+          // The presets' size-adaptive optics come along (1.23).
+          expect(chrome.sizeAdaptive, apple.sizeAdaptive);
+          expect(chrome.sizeAdaptive, isTrue);
         }
         expect(navGlass(false), same(kNavGlassLight));
         expect(navGlass(true), same(kNavGlassDark));
@@ -65,6 +60,8 @@ void main() {
         expect(frost.frost, 0);
         expect(frost.saturation, 1);
         expect(frost.glassColor.a, greaterThan(0));
+        // The face transform would map the honey ground behind the glass.
+        expect(frost.sizeAdaptive, isFalse);
       });
 
       test('panels frost on premium and leave the shadow to themselves '
@@ -91,13 +88,11 @@ void main() {
 
     test('surfaces pinned to standard keep a lit edge', () {
       for (final dark in const [false, true]) {
-        // The standard shader cannot draw the iOS 27 rim, so the older white
-        // specular stays on there.
-        expect(navGlass(dark, standard: true).lightIntensity, greaterThan(0));
-        expect(
-          accentFrost(dark, standard: true).lightIntensity,
-          greaterThan(0),
-        );
+        // The standard shader draws the iOS 27 rim since 1.17.1, so the
+        // chrome and the honey light their edge with it on both tiers.
+        expect(navGlass(dark).rimLight, greaterThan(0));
+        expect(accentFrost(dark).rimLight, greaterThan(0));
+        // Panels keep the white specular: their standard recipe stays.
         expect(
           liquidGlassPanelSettings(
             glassFill: Colors.white,
@@ -115,6 +110,10 @@ void main() {
       expect(theme.dark.quality, GlassQuality.premium);
     });
 
+    test('the style is set, not left to the package default', () {
+      expect(ios27GlassTheme().style, GlassStyle.ios27);
+    });
+
     test('widgets without settings wear the same material', () {
       final theme = ios27GlassTheme();
       final light = theme.light.settings!.applyTo(const LiquidGlassSettings());
@@ -123,6 +122,8 @@ void main() {
       expect(light.frost, 0);
       expect(dark.rimShade, LiquidGlassSettings.ios27Dark.rimShade);
       expect(dark.lensModel, GlassLensModel.paraxial);
+      expect(light.sizeAdaptive, isTrue);
+      expect(dark.sizeAdaptive, isTrue);
     });
   });
 
@@ -151,12 +152,7 @@ void main() {
         expect(chrome.lensModel, base.lensModel);
         expect(chrome.thickness, base.thickness);
         expect(chrome.saturation, base.saturation);
-        final standard = navGlass(dark, standard: true);
-        expect(standard.glassColor, chrome.glassColor);
-        expect(
-          standard.thickness,
-          (dark ? kNavGlassStandardDark : kNavGlassStandardLight).thickness,
-        );
+        expect(chrome.sizeAdaptive, base.sizeAdaptive);
       }
     });
 
@@ -170,7 +166,6 @@ void main() {
           AppColors.palette = TintPalette.of(prefs);
           expect(navGlass(false), same(kNavGlassLight));
           expect(navGlass(true), same(kNavGlassDark));
-          expect(navGlass(true, standard: true), same(kNavGlassStandardDark));
         }
       },
     );
@@ -188,4 +183,24 @@ void main() {
       expect(ios27GlassTheme().light.settings!.glassColor!.a, 0);
     });
   });
+
+  for (final off in const [false, true]) {
+    testWidgets('menus and popovers morph unless animations are off ($off)', (
+      tester,
+    ) async {
+      late MorphSpeed speed;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: off),
+          child: Builder(
+            builder: (context) {
+              speed = glassMorphSpeed(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(speed, off ? MorphSpeed.instant : MorphSpeed.normal);
+    });
+  }
 }

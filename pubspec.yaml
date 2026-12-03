@@ -78,8 +78,17 @@ dependencies:
   # repaint under moving ancestors (#444) and live submenu cards (#443).
   # 1.16.0 adds GlassSurfaceStyle.solid (fields inside a card inherit it),
   # 1.16.1 per-menu glass (#450) and capsule swipe actions (#449).
+  # 1.17 makes GlassStyle.ios27 the default (we set it explicitly) and adds
+  # the press light colour, menu semantics and Reduce Transparency / Increase
+  # Contrast hooks; 1.17.1 brings the iOS 27 rim to the standard tier and
+  # checked menu rows. 1.18–1.20 add popover morph speed and controller and
+  # the native tab bar jelly; 1.21 the app bar's scroll-under surface (off in
+  # our shell, which has its own blur); 1.22 the tab bar lens; 1.23 the
+  # CoreAnimation face optics (sizeAdaptive) and hoisted backdrop groups;
+  # 1.24 the minimal-quality opacity floor; 1.25 menus in the root overlay
+  # and hardware bilinear sampling on Flutter 3.50.
   # Pinned exactly: a glass release changes how every screen looks.
-  liquid_glass_widgets: 1.16.1
+  liquid_glass_widgets: 1.25.0
 
   # Rich text. Documents are stored as Lexical JSON, so this is both the editor
   # and the renderer; there is no second markdown path any more. The bundle

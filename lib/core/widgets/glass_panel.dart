@@ -41,8 +41,10 @@ LiquidGlassSettings liquidGlassPanelSettings({
   bool standard = kPanelGlassQuality == GlassQuality.standard,
 }) => standard
     ? LiquidGlassSettings(
-        // The standard tier cannot draw the iOS 27 rim; this is the recipe it
-        // was tuned with.
+        // The recipe the standard tier was tuned with. It draws the iOS 27
+        // rim since liquid_glass_widgets 1.17.1, but not the frost, and the
+        // preset's blur of 0.6 counts on the frost: a panel carries text, and
+        // without a real blur the rows behind it would read through its own.
         glassColor: glassFill,
         blur: 6,
         thickness: 22,
