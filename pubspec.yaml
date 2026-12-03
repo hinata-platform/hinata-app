@@ -24,10 +24,10 @@ dependencies:
   # State management (Bloc family)
   bloc: ^9.2.2
   flutter_bloc: ^9.1.2
-  hydrated_bloc: ^10.1.1
+  hydrated_bloc: ^11.0.1
   bloc_concurrency: ^0.3.1
   replay_bloc: ^0.3.1
-  equatable: ^2.1.0
+  equatable: ^3.0.0
 
   # Routing
   go_router: ^18.1.5
@@ -100,13 +100,13 @@ dependencies:
 
   # Platform integration
   url_launcher: ^6.3.3
-  app_links: ^6.4.1
+  app_links: ^7.2.2
   # High-refresh-rate (90/120 Hz) on Android. Android renders the Flutter surface
   # at the panel's *default* mode (usually 60 Hz) unless the app explicitly opts
   # into the highest supported mode, which is why static screens sit at 60 Hz
   # while continuous animations opportunistically boost to 120. iOS/macOS are
   # already covered by CADisableMinimumFrameDurationOnPhone in Info.plist.
-  flutter_displaymode: ^0.6.0
+  flutter_displaymode: ^0.7.0
   package_info_plus: ^10.2.2
   # Browser download (Blob + anchor) for authenticated file downloads on web.
   web: ^1.1.2
@@ -143,11 +143,11 @@ dependencies:
   # ImageSource.camera on their own — they delegate it to an
   # ImagePickerCameraDelegate, which we implement on top of this plugin
   # (see lib/core/platform/desktop_camera_delegate.dart).
-  camera: ^0.11.4
+  camera: ^0.12.2
   # camera does NOT endorse its Windows implementation (its own pubspec lists
   # android/ios/web only), so the platform package has to be depended on
   # explicitly — otherwise availableCameras() finds nothing on Windows.
-  camera_windows: ^0.2.6+5
+  camera_windows: ^0.3.1
   # Direct dependency because desktop_camera_delegate.dart implements
   # ImagePickerCameraDelegate from it (implementation-imports lint).
   image_picker_platform_interface: ^2.11.2
@@ -156,9 +156,10 @@ dependencies:
   # where another header happens to pull it in. 22.04 does, core24 does not, so
   # this surfaced the first time the snap was built and not before. Upstream
   # fixed it in 0.6.1 — literally "fix Linux snap build failure due to missing
-  # stdlib.h include". 0.8.0 is deliberately not taken: it requires Android
-  # Gradle Plugin 9.
-  desktop_drop: ^0.7.1
+  # stdlib.h include". 0.8 needs Android Gradle Plugin 9, which the app is
+  # on now. 0.9 moves to cross_file 0.4, which file_picker, share_plus and
+  # file_selector do not accept yet.
+  desktop_drop: ^0.8.4
   # The timer outside the app on the desktop (HIN-101), each behind its own
   # adapter in lib/core/timer_surfaces/adapters/. tray_manager stays on 0.5.x,
   # the last plain plugin: 0.6 and later (0.9.2 too, on cnativeapi 0.6.3)
@@ -197,7 +198,7 @@ dependencies:
 
   # Voice comments: mic capture + live amplitude (record) and playback (just_audio).
   # Cross-platform (mobile/desktop/web); web plays the audio via a Blob URL.
-  record: ^6.2.1
+  record: ^7.2.0
   just_audio: ^0.10.6
   # just_audio itself declares android/ios/macos/web only — without this the
   # Windows build registers no playback implementation and every voice comment
@@ -217,7 +218,7 @@ dependencies:
   # built-in Clipboard is text-only). Text comments still copy as text.
   super_clipboard: ^0.9.1
 
-  cupertino_icons: ^1.0.9
+  cupertino_icons: ^2.0.0
 
   # Icons — Lucide (lucide.dev). Frontend convention: use ONLY these icons,
   # never Material (Icons.*) or Cupertino (CupertinoIcons.*).
@@ -261,7 +262,7 @@ dependencies:
       ref: 84b75cc912664120eccc41d19d9c9fbf17343609
   # Home and lock-screen widgets (HIN-102): App Group store on iOS, the
   # plugin's preferences on Android, and the reload of both.
-  home_widget: ^0.9.4
+  home_widget: ^0.10.0
   # Our own (hinata-platform/widgetkit_macos, HIN-108): the same record for
   # the Mac's widgets, which home_widget cannot reach.
   widgetkit_macos: ^0.1.2
