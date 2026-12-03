@@ -3,7 +3,7 @@
 // the standard style once.
 // Widget tests render raw i18n keys; the goldens are about layout and colour.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/blocs/theme_cubit.dart';

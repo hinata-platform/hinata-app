@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart' show CancelToken;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/repositories/search_repository.dart';

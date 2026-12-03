@@ -16,7 +16,7 @@
 ///   `toLocal()` would be a bug (it could move the date to the previous day).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 /// Parses an absolute timestamp into a **local** [DateTime]. Accepts an

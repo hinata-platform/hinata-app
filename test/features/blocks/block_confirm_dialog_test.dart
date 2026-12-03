@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart' show CupertinoSwitch;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/theme/app_colors.dart';
 import 'package:hinata/features/blocks/block_confirm_dialog.dart';

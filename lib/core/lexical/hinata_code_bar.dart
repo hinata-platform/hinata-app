@@ -5,7 +5,7 @@
 /// runs re-colour themselves on the next commit.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lexical_editor_flutter/lexical_editor_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

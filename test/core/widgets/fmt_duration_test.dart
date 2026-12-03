@@ -8,7 +8,7 @@
 /// would render an empty tree and assert nothing.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/i18n/i18n.dart';
 import 'package:hinata/core/widgets/hive_widgets.dart';

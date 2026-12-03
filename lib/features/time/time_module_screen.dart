@@ -16,7 +16,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/linked_target.dart';
 import '../shell/page_chrome.dart';

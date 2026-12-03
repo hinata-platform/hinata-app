@@ -3,9 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/api/api_client.dart';
 import 'package:hinata/core/blocs/auth_bloc.dart';
@@ -18,6 +21,7 @@ import 'package:hinata/core/models/shift_series.dart';
 import 'package:hinata/core/repositories/shift_repository.dart';
 import 'package:hinata/core/theme/app_theme.dart';
 import 'package:i18next/i18next.dart';
+import 'package:hinata/core/theme/legacy_design_bridge.dart';
 
 /// A [ShiftRepository] answering from fields the test sets, recording every
 /// call by name.
@@ -542,7 +546,7 @@ Future<void> pumpShiftsUi(
               textScaler: TextScaler.linear(scale),
               disableAnimations: true,
             ),
-            child: child!,
+            child: LegacyDesignBridge(child: child!),
           ),
           home: Scaffold(body: child),
         ),

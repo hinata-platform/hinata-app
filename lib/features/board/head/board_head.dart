@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/board_page_models.dart';
 import '../../../core/models/core_models.dart';

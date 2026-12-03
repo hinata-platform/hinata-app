@@ -11,7 +11,7 @@
 // the mechanical failures out of CI so that pass can spend its time on
 // phrasing and flow.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dart:ui' show Tristate;
 

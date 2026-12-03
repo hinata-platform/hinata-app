@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Reusable Markdown editing primitives bound to a [TextEditingController] +
 /// [FocusNode]. Centralises the `surround` / `linePrefix` / `insertBlock`

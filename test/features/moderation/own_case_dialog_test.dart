@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/models/moderation_models.dart';
 import 'package:hinata/features/moderation/person/own_case_dialog.dart';

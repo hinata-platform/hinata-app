@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/models/git_dev_info.dart';
 import 'package:hinata/features/git/widgets/copy_field.dart';

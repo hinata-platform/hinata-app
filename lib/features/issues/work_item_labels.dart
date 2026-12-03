@@ -2,7 +2,7 @@
 /// the issue's work log draw the same entry and must not disagree about it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/i18n/i18n.dart';
 import '../../core/models/work_models.dart';

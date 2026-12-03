@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hinata/core/theme/glass_ceiling.dart';
 import 'package:hinata/core/theme/glass_chrome.dart' show ios27GlassTheme;
 import 'package:flutter/services.dart';
@@ -33,6 +33,7 @@ import 'core/storage/app_storage.dart';
 import 'core/util/server_link.dart' show knownServers, normalizeServerLink;
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_colors_refresh.dart';
+import 'core/theme/legacy_design_bridge.dart';
 import 'core/blocs/my_absences_cubit.dart';
 import 'core/blocs/time_policy_cubit.dart';
 import 'core/blocs/time_privacy_cubit.dart';
@@ -1011,46 +1012,48 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
                           context,
                         ),
                       };
-                      return LiquidGlassWidgets.wrap(
-                        adaptiveQuality: true,
-                        // iOS 27 glass for every widget without its own
-                        // settings, and the app's theme mode rather than the
-                        // device's deciding which of the two it wears.
-                        theme: ios27GlassTheme(),
-                        brightnessResolver: Theme.maybeBrightnessOf,
-                        // Deliberately using the package's experimental adaptive
-                        // quality API — it is the intended, supported way to gate
-                        // glass cost per device.
-                        // ignore: experimental_member_use
-                        adaptiveConfig: kGlassCeiling,
-                        // Repairs ⌘V into text fields as macOS delivers it
-                        // from a launcher; see MacPasteShim.
-                        child: MacPasteShim(
-                          // Above the router's navigator, so the keys and the
-                          // end-of-interval signal reach every route — the
-                          // focus screen included, which is deliberately not
-                          // in the shell. A shortcut needs a context *below*
-                          // the navigator to push or open anything, which is
-                          // what the key is for.
-                          child: ShortcutHost(
-                            registry: _shortcuts,
-                            navigatorKey: rootNavigatorKey,
-                            child: _SignedInShortcuts(
-                              // Beside the signals, above the router: the surfaces
-                              // outside the app follow the same timer and have to
-                              // be cleared on frames no route is on screen for.
-                              child: TimerSurfacesHost(
-                                appTitle:
-                                    (organization == null ||
-                                        organization.isEmpty)
-                                    ? 'Hinata'
-                                    : organization,
-                                openRoute: _router.go,
-                                clearSignal: _surfaceClear,
-                                hotkeys: _hotkeys,
-                                liveActivityRegistry: _liveActivityRegistry,
-                                child: TimerSignals(
-                                  child: child ?? const SizedBox.shrink(),
+                      return LegacyDesignBridge(
+                        child: LiquidGlassWidgets.wrap(
+                          adaptiveQuality: true,
+                          // iOS 27 glass for every widget without its own
+                          // settings, and the app's theme mode rather than the
+                          // device's deciding which of the two it wears.
+                          theme: ios27GlassTheme(),
+                          brightnessResolver: Theme.maybeBrightnessOf,
+                          // Deliberately using the package's experimental adaptive
+                          // quality API — it is the intended, supported way to gate
+                          // glass cost per device.
+                          // ignore: experimental_member_use
+                          adaptiveConfig: kGlassCeiling,
+                          // Repairs ⌘V into text fields as macOS delivers it
+                          // from a launcher; see MacPasteShim.
+                          child: MacPasteShim(
+                            // Above the router's navigator, so the keys and the
+                            // end-of-interval signal reach every route — the
+                            // focus screen included, which is deliberately not
+                            // in the shell. A shortcut needs a context *below*
+                            // the navigator to push or open anything, which is
+                            // what the key is for.
+                            child: ShortcutHost(
+                              registry: _shortcuts,
+                              navigatorKey: rootNavigatorKey,
+                              child: _SignedInShortcuts(
+                                // Beside the signals, above the router: the surfaces
+                                // outside the app follow the same timer and have to
+                                // be cleared on frames no route is on screen for.
+                                child: TimerSurfacesHost(
+                                  appTitle:
+                                      (organization == null ||
+                                          organization.isEmpty)
+                                      ? 'Hinata'
+                                      : organization,
+                                  openRoute: _router.go,
+                                  clearSignal: _surfaceClear,
+                                  hotkeys: _hotkeys,
+                                  liveActivityRegistry: _liveActivityRegistry,
+                                  child: TimerSignals(
+                                    child: child ?? const SizedBox.shrink(),
+                                  ),
                                 ),
                               ),
                             ),

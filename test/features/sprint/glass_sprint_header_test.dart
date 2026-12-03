@@ -1,7 +1,7 @@
 /// The active sprint's header lays itself out in the width it gets.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/models/work_models.dart';
 import 'package:hinata/core/widgets/hive_widgets.dart' show HiveProgress;

@@ -12,8 +12,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:i18next/i18next.dart';
@@ -25,6 +28,7 @@ import 'package:hinata/core/widgets/budget/budget.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'golden_platform.dart';
+import 'package:hinata/core/theme/legacy_design_bridge.dart';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, Iterable<String> files) async {
@@ -121,7 +125,7 @@ void main() {
                   textScaler: TextScaler.linear(scale),
                   disableAnimations: true,
                 ),
-                child: child!,
+                child: LegacyDesignBridge(child: child!),
               ),
               home: const _Mockup(),
             ),

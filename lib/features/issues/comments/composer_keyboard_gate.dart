@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Keeps the docked comment composer mounted only while the keyboard on screen
 /// is the composer's *own*.

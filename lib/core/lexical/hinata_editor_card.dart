@@ -8,7 +8,7 @@
 /// surface in the app is framed identically.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../theme/app_colors.dart';
