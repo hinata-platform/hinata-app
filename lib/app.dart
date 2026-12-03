@@ -25,6 +25,7 @@ import 'core/notifications/fcm_service.dart';
 import 'core/notifications/wns_channel.dart';
 import 'core/repositories/repositories.dart';
 import 'core/router/app_router.dart';
+import 'core/router/deep_link_gate.dart';
 import 'core/router/relay_link.dart';
 import 'core/shortcuts/app_shortcuts.dart';
 import 'core/shortcuts/global_shortcuts.dart';
@@ -607,56 +608,49 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
     });
   }
 
-  /// Subscribes to the two doors a deep link can come through: the link the app
-  /// was *launched* from, and the ones that arrive while it is already running.
+  /// Subscribes to the doors a deep link can come through: the link the app
+  /// was *launched* from, the ones that arrive while it is already running,
+  /// and the latest one the plugin kept.
   ///
-  /// Both feed [_handleUri], which understands the app's `hinata://` links (the
+  /// All of them feed [_handleUri], which understands the app's `hinata://` links (the
   /// SSO callback and the token-carrying invite / reset / verify flows) and the
   /// https Universal / App Links the Connect gateway sends in every e-mail.
   Future<void> _listenForDeepLinks() async {
     final appLinks = AppLinks();
-    // Cold start: the link that launched the app (e.g. tapping an email link).
-    // Read *before* subscribing, because subscribing replays that very link as
-    // the stream's first event (app_links' `onListen` hands out an initial link
-    // it has not sent yet). Following one link twice re-submits the server and
-    // bounces the app back out through /connecting — right out of the screen it
-    // had just opened.
-    Uri? fromPlugin;
+    // The same link can come through more than one door at startup; the gate
+    // lets each one through once. See [DeepLinkGate].
+    final gate = DeepLinkGate();
+    // Cold start: the link that launched the app (e.g. tapping an email link),
+    // or the one a desktop build was handed on its command line.
+    Uri? initial;
     try {
-      fromPlugin = await appLinks.getInitialLink();
+      initial = await appLinks.getInitialLink();
     } catch (e) {
       debugPrint('Initial deep link lookup failed: $e');
     }
     if (!mounted) return;
-    // Only the plugin's own initial link is the one the stream replays; a link
-    // that came in on the command line was never in that stream to begin with.
-    Uri? replay = fromPlugin;
-    final initial = fromPlugin ?? widget.initialLink;
-    Uri? streamed;
+    initial ??= widget.initialLink;
+    // Admitted before subscribing: the stream replays the launch link along
+    // with everything else that arrived before anyone listened.
+    final first = initial != null && gate.admit(initial) ? initial : null;
     _linkSubscription = appLinks.uriLinkStream.listen((uri) {
-      // Only the *first* stream event can be that replay; from then on an
-      // identical link is a second, deliberate tap and is followed again.
-      final isReplay = uri == replay;
-      replay = null;
-      if (isReplay) return;
-      streamed = uri;
-      unawaited(_handleUri(uri));
+      if (gate.admit(uri)) unawaited(_handleUri(uri));
     });
-    if (initial != null) await _handleUri(initial);
-    // A link that arrives while the app is still starting — after the one it
-    // was launched with, before anything listened — is kept by app_links as its
-    // latest link and never streamed. An SSO sign-in can hand the app two links
-    // in quick succession, and the second one, the one that carried the
-    // success, was lost that way.
     try {
-      final latest = await appLinks.getLatestLink();
-      if (!mounted || latest == null) return;
-      if (latest == initial || latest == fromPlugin || latest == streamed) {
-        return;
+      if (first != null) await _handleUri(first);
+      // The plugin's latest link, in case it was kept rather than streamed: an
+      // SSO sign-in can hand the app two links in quick succession, and the
+      // second one, the one that carried the success, was once lost that way.
+      try {
+        final latest = await appLinks.getLatestLink();
+        if (mounted && latest != null && gate.admit(latest)) {
+          await _handleUri(latest);
+        }
+      } catch (e) {
+        debugPrint('Latest deep link lookup failed: $e');
       }
-      await _handleUri(latest);
-    } catch (e) {
-      debugPrint('Latest deep link lookup failed: $e');
+    } finally {
+      gate.started();
     }
   }
 
