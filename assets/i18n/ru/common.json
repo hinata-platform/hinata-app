@@ -58,6 +58,7 @@
       "page": "Страница {{page}}"
     },
     "selectedOption": "Выбрано",
+    "menu": "Меню",
     "charCount": "{{count}} из {{max}}"
   },
   "delete": {

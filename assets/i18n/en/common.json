@@ -58,6 +58,7 @@
       "page": "Page {{page}}"
     },
     "selectedOption": "Selected",
+    "menu": "Menu",
     "charCount": "{{count}} of {{max}}"
   },
   "delete": {

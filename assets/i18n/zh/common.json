@@ -58,6 +58,7 @@
       "page": "第 {{page}} 页"
     },
     "selectedOption": "已选择",
+    "menu": "菜单",
     "charCount": "{{count}} / {{max}}"
   },
   "delete": {

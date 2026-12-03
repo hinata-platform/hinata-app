@@ -8,6 +8,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 import '../i18n/i18n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/glass_chrome.dart';
 import '../../features/search/search_tokens.dart';
 import 'glass_panel.dart';
 import 'hive_widgets.dart' show forwardChevron;
@@ -393,6 +394,14 @@ class _GlassMenuHostState<T> extends State<_GlassMenuHost<T>> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final size = MediaQuery.sizeOf(context);
     final width = math.min(widget.width, size.width - _margin * 2);
+    // Reduce Transparency, by the package's proxy for it (Flutter reports no
+    // such setting; the package reads Increase Contrast): the panel turns
+    // opaque in the colour its glass is tinted with. Increase Contrast also
+    // outlines it, as iOS outlines its menus.
+    final reduceTransparency = lg.GlassAccessibilityData.of(
+      context,
+    ).reduceTransparency;
+    final highContrast = MediaQuery.highContrastOf(context);
     final rows = _MenuRows<T>(
       context: context,
       tokens: tokens,
@@ -427,12 +436,16 @@ class _GlassMenuHostState<T> extends State<_GlassMenuHost<T>> {
                 dark: dark,
               ),
               quality: kPanelGlassQuality,
+              opaqueColor: reduceTransparency
+                  ? tokens.tint.withValues(alpha: 1)
+                  : null,
+              border: highContrast ? BorderSide(color: tokens.inkSoft) : null,
+              // Read when the menu opens; the package's own default is English.
+              menuSemanticLabel: context.t('common.menu'),
               selectionColor: tokens.rowHover,
               glowColor: tokens.glare.withValues(alpha: dark ? 0.12 : 0.3),
               morphFromZero: widget.anchorRect.isEmpty,
-              morphSpeed: MediaQuery.disableAnimationsOf(context)
-                  ? lg.MorphSpeed.instant
-                  : lg.MorphSpeed.normal,
+              morphSpeed: glassMorphSpeed(context),
               onClose: _onClose,
             ),
           ),
@@ -458,37 +471,55 @@ class _MenuRows<T> {
   final double width;
   final ValueChanged<T> onPick;
 
-  List<Widget> build(List<GlassMenuEntry<T>> entries) => [
-    for (final (i, entry) in entries.indexed) ...[
-      if (entry.dividerAbove && i > 0)
-        lg.GlassMenuDivider(color: tokens.hairline, indent: 12),
-      switch (entry) {
-        GlassMenuItem<T>() => _item(entry),
-        GlassMenuNote<T>() => _GlassMenuNoteRow(
-          note: entry,
-          tokens: tokens,
-          width: width,
-          textScaler: MediaQuery.textScalerOf(context),
-          baseStyle: DefaultTextStyle.of(context).style,
-          textDirection: Directionality.of(context),
-        ),
-      },
-    ],
-  ];
+  List<Widget> build(List<GlassMenuEntry<T>> entries) {
+    // A list one of whose rows is the current value is a choice of one:
+    // every row in it reads as a radio button, checked or not. A list of
+    // actions keeps its buttons.
+    final choice = entries.any(
+      (e) => e is GlassMenuItem<T> && e.submenu == null && e.value == value,
+    );
+    return [
+      for (final (i, entry) in entries.indexed) ...[
+        if (entry.dividerAbove && i > 0)
+          lg.GlassMenuDivider(color: tokens.hairline, indent: 12),
+        switch (entry) {
+          GlassMenuItem<T>() => _item(entry, choice: choice),
+          GlassMenuNote<T>() => _GlassMenuNoteRow(
+            note: entry,
+            tokens: tokens,
+            width: width,
+            textScaler: MediaQuery.textScalerOf(context),
+            baseStyle: DefaultTextStyle.of(context).style,
+            textDirection: Directionality.of(context),
+          ),
+        },
+      ],
+    ];
+  }
 
-  Widget _item(GlassMenuItem<T> item) {
+  Widget _item(GlassMenuItem<T> item, {required bool choice}) {
     final submenu = item.submenu;
     // The value is only a value on a row that is chosen: a submenu row's
     // placeholder must not tick it as the current one.
     final selected = submenu == null && item.value == value;
+    final radio = choice && submenu == null;
+    final reason = !item.enabled ? item.disabledReason : null;
     final ink = item.color ?? tokens.ink;
     return lg.GlassMenuItem(
       // Labels can repeat (two teams of one name), and the package keys rows
       // by label when they have no key of their own.
       key: ObjectKey(item),
       title: item.label,
+      // A radio's value is its checked state, so a disabled row's reason
+      // would go unread there; it joins the name instead.
+      semanticLabel: radio && reason != null ? '${item.label}, $reason' : null,
+      // The check mark tells sighted people which row is current. A screen
+      // reader hears it as a checked radio (macOS reads no selected state on
+      // any role) that is also selected, which is what iOS reads.
+      semanticsChecked: radio ? selected : null,
+      semanticsSelected: radio ? selected : null,
       icon: item.leading,
-      subtitle: !item.enabled ? item.disabledReason : null,
+      subtitle: reason,
       enabled: item.enabled,
       height: _GlassMenuHostState._rowHeight,
       titleStyle: TextStyle(
@@ -503,12 +534,7 @@ class _MenuRows<T> {
       iconColor: ink,
       iconSize: 17,
       trailing: selected
-          ? Icon(
-              LucideIcons.check,
-              size: 17,
-              color: AppColors.accentInk,
-              semanticLabel: context.t('common.selectedOption'),
-            )
+          ? Icon(LucideIcons.check, size: 17, color: AppColors.accentInk)
           : submenu != null
           // The package draws a chevron that points right in every reading
           // direction.
