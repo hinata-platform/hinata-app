@@ -751,7 +751,7 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
           value: 'short',
           label: context.t('shifts.event.onlyUnderstaffed'),
           leading: glyph(LucideIcons.triangleAlert),
-          checked: state.understaffedOnly,
+          toggled: state.understaffedOnly,
         ),
       ],
     );

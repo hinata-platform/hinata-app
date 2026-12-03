@@ -522,6 +522,7 @@ class TimeMenuExtra<T extends Object> {
     required this.label,
     required this.icon,
     this.checked,
+    this.toggled,
     this.first = false,
   });
 
@@ -529,14 +530,18 @@ class TimeMenuExtra<T extends Object> {
   final String label;
   final IconData icon;
 
-  /// Whether this row is the one in force — the span the calendar is on, or
-  /// a layer that is shown — or null for a row that does something, like
+  /// Whether this row is the one in force — the span the calendar is on — or
+  /// null for a row that does something, like
   /// going to today. See [GlassMenuItem.checked].
   ///
   /// This menu answers more than one question (which view you are on, how
   /// wide it is, what it shows), so each row says for itself whether it is
   /// chosen.
   final bool? checked;
+
+  /// Whether a layer this row shows or hides is on; see
+  /// [GlassMenuItem.toggled].
+  final bool? toggled;
 
   /// Whether a divider is drawn above this row — set on the first of a group.
   final bool first;
@@ -585,6 +590,7 @@ Future<T?> showTimeViewMenu<T extends Object>(
           label: extra.label,
           leading: Icon(extra.icon, size: 16, color: AppColors.inkSoft),
           checked: extra.checked,
+          toggled: extra.toggled,
           dividerAbove: extra.first,
         ),
       // Last, and below a divider: it is not one of the three views and not one
