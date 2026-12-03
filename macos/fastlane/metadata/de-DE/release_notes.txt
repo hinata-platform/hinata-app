@@ -1,4 +1,5 @@
-• Zeiteinträge nachträglich einem Projekt und Vorgang zuordnen, auch Einträge aus dem Timer
-• Bilder von Absendern mit bestätigter Mail-Signatur immer laden
-• Emojis und Symbole aus Launchern und der Zeichenübersicht lassen sich in jedes Textfeld einfügen
+• Aufgefrischtes Glas-Design mit flüssigeren Menüs, Leisten und Übergängen
+• Menüs und Optionen werden von Screenreadern richtig angesagt
+• Push-Benachrichtigungen werden beim ersten Start zuverlässig eingerichtet
+• Auf manchen älteren Installationen musst du dich nach dem Update einmal neu anmelden
 • Viele kleinere Korrekturen und Verbesserungen

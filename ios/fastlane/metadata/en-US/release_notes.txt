@@ -1,4 +1,5 @@
-• Assign time entries to a project and issue afterwards, including entries from the timer
-• Always load images from senders whose mail signature checks out
-• Emoji and symbols from launchers and the character picker now paste into every text field
+• Refreshed glass design with smoother menus, bars and transitions
+• Menus and options are announced correctly by screen readers
+• Push notifications register reliably on the first launch
+• On some older installations you need to sign in once more after the update
 • Many smaller fixes and improvements

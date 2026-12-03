@@ -1,0 +1,5 @@
+• Aufgefrischtes Glas-Design mit flüssigeren Menüs, Leisten und Übergängen
+• Menüs und Optionen werden von Screenreadern richtig angesagt
+• Push-Benachrichtigungen werden beim ersten Start zuverlässig eingerichtet
+• Auf manchen älteren Installationen musst du dich nach dem Update einmal neu anmelden
+• Viele kleinere Korrekturen und Verbesserungen
