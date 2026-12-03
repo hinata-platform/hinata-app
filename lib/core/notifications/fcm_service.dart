@@ -95,8 +95,14 @@ class FcmService {
         badge: true,
         sound: true,
       );
+      // firebase_messaging 17 deprecates the registration token for the
+      // Firebase Installation ID (register() and onRegistered). The gateway
+      // sends to registration tokens, so the move waits for it to address an
+      // installation; an FID handed to it today would deliver nothing.
+      // ignore: deprecated_member_use
       final token = await messaging.getToken();
       if (token != null) await _register(token);
+      // ignore: deprecated_member_use
       _tokenRefreshSub = messaging.onTokenRefresh.listen(_register);
     } catch (e) {
       debugPrint('FCM start failed: $e');
