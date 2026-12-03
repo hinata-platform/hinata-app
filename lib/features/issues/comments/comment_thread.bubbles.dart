@@ -254,7 +254,7 @@ class _CommentActionsState extends State<_CommentActions> {
           alignment: GlassMenuAlignment.topLeft,
           popoverWidth: (kQuickReactions.length + 1) * 40 + 12,
           popoverBorderRadius: 27,
-          settings: _navGlass(dark),
+          settings: _menuGlass(dark),
           quality: GlassQuality.standard,
           triggerBuilder: (context, toggle) => _ActionButton(
             icon: LucideIcons.smilePlus,
@@ -297,7 +297,7 @@ class _CommentActionsState extends State<_CommentActions> {
           alignment: GlassMenuAlignment.topLeft,
           popoverWidth: 236,
           popoverBorderRadius: AppTheme.radiusPopover,
-          settings: _navGlass(dark),
+          settings: _menuGlass(dark),
           quality: GlassQuality.standard,
           triggerBuilder: (context, toggle) => _ActionButton(
             icon: LucideIcons.chevronDown,

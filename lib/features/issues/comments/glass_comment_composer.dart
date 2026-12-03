@@ -16,7 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/glass_chrome.dart' show glassMorphSpeed;
+import '../../../core/theme/glass_chrome.dart' show glassMorphSpeed, solidGlass;
 import '../../../core/theme/app_theme.dart';
 import 'package:lexical_editor_flutter/lexical_editor_flutter.dart'
     show TextFormat;
@@ -36,34 +36,8 @@ part 'glass_comment_composer.widgets.dart';
 /// The composer floats over the scrolling comment feed (phone sticky bar /
 /// desktop panel footer), so — unlike the bottom nav, which sits over the solid
 /// canvas — its glass must be far more **opaque** or the feed bleeds through and
-/// the input becomes unreadable. Same refraction/lighting as the nav preset, but
-/// a strong tint (dark slate / near-solid frost) so the field + buttons read
-/// clearly in both themes. See `kNavGlassDark/Light` for the transparent siblings.
-const _composerGlassDark = LiquidGlassSettings(
-  thickness: 30,
-  blur: 3,
-  chromaticAberration: 0.3,
-  lightIntensity: 0.6,
-  refractiveIndex: 1.59,
-  saturation: 0.7,
-  ambientStrength: 1,
-  lightAngle: 2.356194490192345, // 0.75π — Apple key light
-  glassColor: Color(0xD91A1A22), // ~0.85 opaque dark slate
-);
-const _composerGlassLight = LiquidGlassSettings(
-  thickness: 30,
-  blur: 3,
-  chromaticAberration: 0.3,
-  lightIntensity: 0.6,
-  refractiveIndex: 1.59,
-  saturation: 0.7,
-  ambientStrength: 1,
-  lightAngle: 2.356194490192345, // 0.75π — Apple key light
-  glassColor: Color(0xF2FFFFFF), // ~0.95 near-solid frost
-);
-
-LiquidGlassSettings _composerGlass(bool dark) =>
-    dark ? _composerGlassDark : _composerGlassLight;
+/// the input becomes unreadable: [solidGlass].
+LiquidGlassSettings _composerGlass(bool dark) => solidGlass(dark);
 
 /// A rounded composer surface (field pill, popup, recording bar, format editor).
 ///

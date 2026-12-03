@@ -173,6 +173,29 @@ LiquidGlassSettings accentFrost(bool dark) => ios27Glass(
   sizeAdaptive: false,
 );
 
+/// Near-solid glass for surfaces that float over *scrolling text*: the comment
+/// composer and the comment thread's reaction and message menus.
+///
+/// The neutral chrome is clear, which works over a still canvas; over a feed
+/// of comments the text behind would run through the text in front. So these
+/// keep the chrome's optics through [ios27Glass] but a tint that hides almost
+/// everything behind it: dark slate at 85 % in dark, white at 95 % in light.
+/// No frost: a surface that opaque gains nothing from the pass but its cost.
+LiquidGlassSettings solidGlass(bool dark) =>
+    dark ? _solidGlassDark : _solidGlassLight;
+
+// Built once, so the renderer's `identical` short cut holds across frames.
+final _solidGlassDark = ios27Glass(
+  dark: true,
+  glassColor: const Color(0xD91A1A22),
+  saturation: 0.7,
+);
+final _solidGlassLight = ios27Glass(
+  dark: false,
+  glassColor: const Color(0xF2FFFFFF),
+  saturation: 0.7,
+);
+
 /// The neutral chrome for [dark], on either quality tier.
 ///
 /// Since HIN-150 the chrome carries the person's tint: the palette's
