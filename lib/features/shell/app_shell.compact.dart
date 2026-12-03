@@ -105,7 +105,6 @@ class _CompactShellState extends State<_CompactShell> {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final tintedChrome = AppColors.chromeTint(dark).a > 0;
     // Whether the timer bar is on screen — a scalar, so the shell rebuilds when
     // a timer starts or stops and not once a second as it counts.
     final timerRunning = context.select<TimerCubit, bool>(
@@ -124,211 +123,245 @@ class _CompactShellState extends State<_CompactShell> {
       // glass app bar and the floating glass nav. We inject both bars'
       // footprints into MediaQuery.padding so screens clear them via
       // context.topGutter / context.bottomGutter while still blurring through.
-      body: Stack(
-        children: [
-          // App-wide ambient backdrop (same as the wide shell) so every screen
-          // — including the mobile dashboard — sits on the v2 canvas.
-          Positioned.fill(child: AmbientBackground(dark: dark)),
-          Positioned.fill(
-            child: Builder(
-              builder: (context) {
-                final mq = MediaQuery.of(context);
-                // A page may dock a toolbar into the app bar (below the title);
-                // its height extends the bar and this gutter so content still
-                // clears the whole bar. Listening here re-runs the footprint
-                // when the page publishes/updates its docked toolbar.
-                final bottomH = widget.immersive
-                    ? 0.0
-                    : PageChromeScope.of(
-                        context,
-                      ).bottomHeightFor(widget.location);
-                // Glass app bar: status-bar inset + bar content height (+ any
-                // docked toolbar). Immersive routes hide the bar, so only the
-                // status-bar inset remains.
-                final topFootprint = widget.immersive
-                    ? mq.viewPadding.top
-                    : _kCompactBarHeight + bottomH + mq.viewPadding.top;
-                // Same footprint, minus the status-bar inset, for widgets in
-                // the root overlay: they float above this shell and get no
-                // MediaQuery of ours to read it from.
-                ShellInsets.publishTop(this, topFootprint - mq.viewPadding.top);
-                // Floating nav: up to the pill's top edge — which on Android
-                // includes the lift out of the navigation bar — plus the device
-                // safe-area on top of it. That second term reads like
-                // double-counting on Android, where the lift spans the same
-                // inset, but it is the convention the pages read back: content
-                // ends one safe-area above the pill instead of flush against
-                // it on every platform, and gantt_screen recovers the pill's
-                // own clearance as `bottomGutter - viewPadding.bottom`. `mq` is
-                // the Scaffold body's, keyboard-adjusted — the pill reads the
-                // same one, so the two can never disagree.
-                // Immersive routes hide the nav, so only the safe-area remains.
-                // A running timer puts a bar above the pill, so the space
-                // reserved for the navigation has to grow by exactly what the
-                // bar occupies — otherwise the last entry of a list sits under
-                // it, which is the one row a reader is most likely to want.
-                final timerFootprint = !timerMounted || !timerRunning
-                    ? 0.0
-                    : kCompactTimerBarHeight;
-                final navFootprint = widget.immersive
-                    ? mq.viewPadding.bottom
-                    : floatingNavTopEdge(mq.viewPadding.bottom) +
-                          mq.viewPadding.bottom +
-                          timerFootprint;
-                // Likewise for the root overlay — so a toast rides above the
-                // nav where there is one, and drops to the bottom edge on the
-                // routes that hide it.
-                ShellInsets.publishBottom(
-                  this,
-                  navFootprint - mq.viewPadding.bottom,
-                );
-                return MediaQuery(
-                  data: mq.copyWith(
-                    padding: mq.padding.copyWith(
-                      top: topFootprint,
-                      bottom: navFootprint,
-                    ),
-                    viewPadding: mq.viewPadding.copyWith(
-                      top: topFootprint,
-                      bottom: navFootprint,
-                    ),
-                  ),
-                  // Keep left/right safe-area handling; top/bottom flow through as
-                  // gutters so content can scroll behind the bars.
-                  child: SafeArea(
-                    top: false,
-                    bottom: false,
-                    child: widget.child,
-                  ),
-                );
-              },
-            ),
-          ),
-          // Black gradient scrim rising from the bottom up to the nav so content
-          // dissolves beneath the floating glass pill. (Hidden when immersive.)
-          if (!widget.immersive)
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: IgnorePointer(child: _BottomNavScrim()),
-            ),
-          // Floating liquid-glass nav (package GlassBottomBar). Kept in the
-          // Stack (not Scaffold.bottomNavigationBar) so it floats over the
-          // content it refracts — which also means nothing lifts it off the
-          // bottom of the window for us. FloatingNavPadding does that, off the
-          // Scaffold body's MediaQuery, i.e. the same one navFootprint above is
-          // computed from, so the pill and the space reserved for it cannot
-          // drift apart when the keyboard moves.
-          if (!widget.immersive)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              // One shared backdrop read for the pill and the search button,
-              // which sit side by side (liquid_glass_widgets PR #359).
-              child: GlassBackdropGroup(
-                child: FloatingNavPadding(
-                  // The bar rides inside the nav's own padding so the two share
-                  // one safe-area inset and cannot drift apart when the keyboard
-                  // moves. TimerBar collapses itself to nothing when no timer is
-                  // running, which is what keeps the footprint above honest.
-                  above: timerMounted ? const TimerBar(compact: true) : null,
-                  // iOS-26 layout: the tab pill and a detached global-search
-                  // button. The button is the package's own `extraButton` rather
-                  // than a GlassButton we place beside the bar in a Row — that
-                  // gave it a glass layer of its own, so it refracted
-                  // independently of the pill and read as a separate material
-                  // sitting next to the navigation instead of part of it. The
-                  // padding that used to live inside GlassBottomBar is hoisted
-                  // out to the wrapper above so both elements share one inset and
-                  // the footprint agrees with both.
-                  child: GlassTabBar.bottom(
-                    horizontalPadding: 0,
-                    verticalPadding: 0,
-                    // The gap between the pill and the search button. Was a
-                    // SizedBox in the Row this replaces; same 12.
-                    spacing: 12,
-                    extraButton: GlassTabBarExtraButton(
-                      icon: const Icon(LucideIcons.search),
-                      onTap: () => openGlobalSearch(context),
-                      label: context.t('appbar.search'),
-                      // Square, on the pill's height: the two float side by
-                      // side, and a button taller than the pill would
-                      // stretch the row that carries both.
-                      size: kFloatingNavBarHeight,
-                      iconColor: dark ? AppColors.inkDark : AppColors.ink,
-                      placement: floatingNavExtraPlacement(
-                        Directionality.of(context),
+      // One hoisted backdrop group for all the floating glass (the tab pill,
+      // its search button and the top bar's buttons): their blur is drawn
+      // once, in one layer between the page and the chrome, and their
+      // refraction shares one read of the screen — two full-screen copies a
+      // frame instead of one per surface (liquid_glass_widgets 1.23).
+      body: GlassBackdropGroup.hoisted(
+        enabled: !widget.immersive,
+        backdrop: Stack(
+          children: [
+            // App-wide ambient backdrop (same as the wide shell) so every screen
+            // — including the mobile dashboard — sits on the v2 canvas.
+            Positioned.fill(child: AmbientBackground(dark: dark)),
+            Positioned.fill(
+              child: Builder(
+                builder: (context) {
+                  final mq = MediaQuery.of(context);
+                  // A page may dock a toolbar into the app bar (below the title);
+                  // its height extends the bar and this gutter so content still
+                  // clears the whole bar. Listening here re-runs the footprint
+                  // when the page publishes/updates its docked toolbar.
+                  final bottomH = widget.immersive
+                      ? 0.0
+                      : PageChromeScope.of(
+                          context,
+                        ).bottomHeightFor(widget.location);
+                  // Glass app bar: status-bar inset + bar content height (+ any
+                  // docked toolbar). Immersive routes hide the bar, so only the
+                  // status-bar inset remains.
+                  final topFootprint = widget.immersive
+                      ? mq.viewPadding.top
+                      : _kCompactBarHeight + bottomH + mq.viewPadding.top;
+                  // Same footprint, minus the status-bar inset, for widgets in
+                  // the root overlay: they float above this shell and get no
+                  // MediaQuery of ours to read it from.
+                  ShellInsets.publishTop(
+                    this,
+                    topFootprint - mq.viewPadding.top,
+                  );
+                  // Floating nav: up to the pill's top edge — which on Android
+                  // includes the lift out of the navigation bar — plus the device
+                  // safe-area on top of it. That second term reads like
+                  // double-counting on Android, where the lift spans the same
+                  // inset, but it is the convention the pages read back: content
+                  // ends one safe-area above the pill instead of flush against
+                  // it on every platform, and gantt_screen recovers the pill's
+                  // own clearance as `bottomGutter - viewPadding.bottom`. `mq` is
+                  // the Scaffold body's, keyboard-adjusted — the pill reads the
+                  // same one, so the two can never disagree.
+                  // Immersive routes hide the nav, so only the safe-area remains.
+                  // A running timer puts a bar above the pill, so the space
+                  // reserved for the navigation has to grow by exactly what the
+                  // bar occupies — otherwise the last entry of a list sits under
+                  // it, which is the one row a reader is most likely to want.
+                  final timerFootprint = !timerMounted || !timerRunning
+                      ? 0.0
+                      : kCompactTimerBarHeight;
+                  final navFootprint = widget.immersive
+                      ? mq.viewPadding.bottom
+                      : floatingNavTopEdge(mq.viewPadding.bottom) +
+                            mq.viewPadding.bottom +
+                            timerFootprint;
+                  // Likewise for the root overlay — so a toast rides above the
+                  // nav where there is one, and drops to the bottom edge on the
+                  // routes that hide it.
+                  ShellInsets.publishBottom(
+                    this,
+                    navFootprint - mq.viewPadding.bottom,
+                  );
+                  return MediaQuery(
+                    data: mq.copyWith(
+                      padding: mq.padding.copyWith(
+                        top: topFootprint,
+                        bottom: navFootprint,
+                      ),
+                      viewPadding: mq.viewPadding.copyWith(
+                        top: topFootprint,
+                        bottom: navFootprint,
                       ),
                     ),
-                    // Ours, not the package default: navFootprint and the
-                    // scrim are built from this number, and a bump to the
-                    // default would otherwise push the pill over content
-                    // that still reserved the old height.
-                    barHeight: kFloatingNavBarHeight,
-                    selectedIndex: _selectedIndex,
-                    onTabSelected: _onTap,
-                    // The neutral chrome, or the person's tint on it —
-                    // see navGlass.
-                    settings: navGlass(dark),
-                    // Accent indicator (translucent so the glass shows
-                    // through). On tinted chrome (HIN-150) the accent wash
-                    // would vanish into the accent-coloured pill, so the
-                    // active tab is a lighter capsule there, as iOS tints
-                    // its own tab bars, with the on-accent ink in light and
-                    // a bold label in both: the capsule alone is a colour
-                    // cue, and the label weight is not.
-                    indicatorColor: tintedChrome
-                        ? Colors.white.withValues(alpha: dark ? 0.22 : 0.55)
-                        : AppColors.accent.withValues(
-                            alpha: dark ? 0.30 : 0.22,
-                          ),
-                    selectedIconColor: tintedChrome
-                        ? (dark ? AppColors.inkDark : AppColors.onAccent)
-                        : dark
-                        ? AppColors.accent
-                        : AppColors.accentStrong,
-                    unselectedIconColor: dark
-                        ? AppColors.inkDark
-                        : AppColors.ink,
-                    selectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.w700,
+                    // Keep left/right safe-area handling; top/bottom flow through as
+                    // gutters so content can scroll behind the bars.
+                    child: SafeArea(
+                      top: false,
+                      bottom: false,
+                      child: widget.child,
                     ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.w500,
+                  );
+                },
+              ),
+            ),
+            // Black gradient scrim rising from the bottom up to the nav so content
+            // dissolves beneath the floating glass pill. (Hidden when immersive.)
+            // Part of the backdrop, so the pill's blur still reads it.
+            if (!widget.immersive)
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: IgnorePointer(child: _BottomNavScrim()),
+              ),
+          ],
+        ),
+        overlay: Positioned.fill(
+          child: Stack(
+            children: [
+              // Floating liquid-glass nav (package GlassBottomBar). Kept in the
+              // Stack (not Scaffold.bottomNavigationBar) so it floats over the
+              // content it refracts — which also means nothing lifts it off the
+              // bottom of the window for us. FloatingNavPadding does that, off the
+              // Scaffold body's MediaQuery, i.e. the same one navFootprint above is
+              // computed from, so the pill and the space reserved for it cannot
+              // drift apart when the keyboard moves.
+              if (!widget.immersive)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: FloatingNavPadding(
+                    // The bar rides inside the nav's own padding so the two share
+                    // one safe-area inset and cannot drift apart when the keyboard
+                    // moves. TimerBar collapses itself to nothing when no timer is
+                    // running, which is what keeps the footprint above honest.
+                    above: timerMounted ? const TimerBar(compact: true) : null,
+                    // iOS-26 layout: the tab pill and a detached global-search
+                    // button. The button is the package's own `extraButton` rather
+                    // than a GlassButton we place beside the bar in a Row — that
+                    // gave it a glass layer of its own, so it refracted
+                    // independently of the pill and read as a separate material
+                    // sitting next to the navigation instead of part of it. The
+                    // padding that used to live inside GlassBottomBar is hoisted
+                    // out to the wrapper above so both elements share one inset and
+                    // the footprint agrees with both.
+                    child: CompactNavPill(
+                      selectedIndex: _selectedIndex,
+                      onTabSelected: _onTap,
                     ),
-                    tabs: [
-                      for (final d in bottomTabs)
-                        GlassTab(
-                          icon: Icon(d.icon),
-                          label: context.t(d.labelKey),
-                        ),
-                    ],
                   ),
                 ),
-              ),
-            ),
-          // Transparent glass app bar with a top-down scrim — overlays content.
-          // (Hidden when immersive; the page draws its own top bar.)
-          if (!widget.immersive)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              // One shared backdrop read for the bar's buttons, which sit
-              // side by side (liquid_glass_widgets PR #359).
-              child: GlassBackdropGroup(
-                child: _GlassTopBar(
-                  location: widget.location,
-                  dark: dark,
-                  advancedTime: widget.advancedTime,
-                  shiftPlanning: widget.shiftPlanning,
+              // Transparent glass app bar with a top-down scrim — overlays content.
+              // (Hidden when immersive; the page draws its own top bar.)
+              if (!widget.immersive)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: _GlassTopBar(
+                    location: widget.location,
+                    dark: dark,
+                    advancedTime: widget.advancedTime,
+                    shiftPlanning: widget.shiftPlanning,
+                  ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// The compact shell's floating navigation: the tab pill and the detached
+/// search button beside it, in the neutral chrome or the person's tint.
+class CompactNavPill extends StatelessWidget {
+  const CompactNavPill({
+    super.key,
+    required this.selectedIndex,
+    required this.onTabSelected,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onTabSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tintedChrome = AppColors.chromeTint(dark).a > 0;
+    // The active tab's ink: the accent on the neutral chrome; on tinted chrome
+    // (HIN-150) the accent would vanish into the accent-coloured pill, so the
+    // on-accent ink in light and the plain ink in dark.
+    final selectedTabInk = tintedChrome
+        ? (dark ? AppColors.inkDark : AppColors.onAccent)
+        : dark
+        ? AppColors.accent
+        : AppColors.accentStrong;
+    return GlassTabBar.bottom(
+      horizontalPadding: 0,
+      verticalPadding: 0,
+      // The gap between the pill and the search button. Was a
+      // SizedBox in the Row this replaces; same 12.
+      spacing: 12,
+      extraButton: GlassTabBarExtraButton(
+        icon: const Icon(LucideIcons.search),
+        onTap: () => openGlobalSearch(context),
+        label: context.t('appbar.search'),
+        // Square, on the pill's height: the two float side by
+        // side, and a button taller than the pill would
+        // stretch the row that carries both.
+        size: kFloatingNavBarHeight,
+        iconColor: dark ? AppColors.inkDark : AppColors.ink,
+        placement: floatingNavExtraPlacement(Directionality.of(context)),
+      ),
+      // Ours, not the package default: navFootprint and the
+      // scrim are built from this number, and a bump to the
+      // default would otherwise push the pill over content
+      // that still reserved the old height.
+      barHeight: kFloatingNavBarHeight,
+      selectedIndex: selectedIndex,
+      onTabSelected: onTabSelected,
+      // The neutral chrome, or the person's tint on it —
+      // see navGlass.
+      settings: navGlass(dark),
+      // Accent indicator (translucent so the glass shows
+      // through). On tinted chrome (HIN-150) the accent wash
+      // would vanish into the accent-coloured pill, so the
+      // active tab is a lighter capsule there, as iOS tints
+      // its own tab bars, with the on-accent ink in light and
+      // a bold label in both: the capsule alone is a colour
+      // cue, and the label weight is not.
+      indicatorColor: tintedChrome
+          ? Colors.white.withValues(alpha: dark ? 0.22 : 0.55)
+          : AppColors.accent.withValues(alpha: dark ? 0.30 : 0.22),
+      selectedIconColor: selectedTabInk,
+      // The label in the icon's ink. Under the iOS 27 style
+      // the package tints a selected tab with the Cupertino
+      // primary colour when nothing is set, so both are set.
+      selectedLabelColor: selectedTabInk,
+      // The size the bar was designed at. iOS 27's 27.5 pt is
+      // measured for SF Symbols; Lucide is drawn on a 24 grid,
+      // whose two-point strokes land on whole pixels only at
+      // 24, and at 27.5 the glyph and the 11 pt label crowd
+      // the 64 pt pill.
+      iconSize: 24,
+      unselectedIconColor: dark ? AppColors.inkDark : AppColors.ink,
+      selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
+      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
+      tabs: [
+        for (final d in bottomTabs)
+          GlassTab(icon: Icon(d.icon), label: context.t(d.labelKey)),
+      ],
     );
   }
 }
@@ -462,17 +495,11 @@ class _GlassTopBar extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GlassAppBar(
-                backgroundColor: Colors.transparent,
+              CompactBarRow(
                 // Leading-aligned where the page asked for it: a centred title
                 // is laid out in what the *wider* of the two sides leaves on
                 // both, and a month name does not survive that on a phone.
                 centerTitle: !titleLeading,
-                toolbarHeight: _kCompactBarHeight,
-                // The page's own gutter, so the back button, the logo and the
-                // round buttons on the right stand exactly as far from the
-                // edge as the docked toolbar under them and the content below.
-                padding: EdgeInsets.symmetric(horizontal: context.pageGutter),
                 leading: onBack != null
                     ? Tooltip(
                         message: MaterialLocalizations.of(
@@ -551,6 +578,44 @@ class _GlassTopBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The compact shell's title row: leading control, title and actions, laid
+/// out by the package's [GlassAppBar] over the shell's own progressive blur.
+class CompactBarRow extends StatelessWidget {
+  const CompactBarRow({
+    super.key,
+    required this.title,
+    this.leading,
+    this.actions = const [],
+    this.centerTitle = true,
+  });
+
+  final Widget title;
+  final Widget? leading;
+  final List<Widget> actions;
+  final bool centerTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassAppBar(
+      backgroundColor: Colors.transparent,
+      // The bar's blur is the progressive one the shell lays under it. Under
+      // the iOS 27 style the package would fade in a full-width blurred
+      // surface of its own once content scrolls under the bar: a second blur
+      // stacked on the first, with a hairline under it.
+      surfaceStyle: GlassAppBarSurfaceStyle.transparent,
+      centerTitle: centerTitle,
+      toolbarHeight: _kCompactBarHeight,
+      // The page's own gutter, so the back button, the logo and the round
+      // buttons on the right stand exactly as far from the edge as the docked
+      // toolbar under them and the content below.
+      padding: EdgeInsets.symmetric(horizontal: context.pageGutter),
+      leading: leading,
+      title: title,
+      actions: actions,
     );
   }
 }
