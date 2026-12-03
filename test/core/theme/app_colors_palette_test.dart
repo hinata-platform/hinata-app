@@ -64,7 +64,7 @@ void main() {
       const TintPreferences(style: TintStyle.tinted, hue: 300, level: 0),
     );
     expect(navGlass(false), same(kNavGlassLight));
-    expect(navGlass(true, standard: true), same(kNavGlassStandardDark));
+    expect(navGlass(true), same(kNavGlassDark));
     final tinted = TintPalette.of(
       const TintPreferences(style: TintStyle.tinted, hue: 300, level: 100),
     );
@@ -72,7 +72,6 @@ void main() {
     expect(navGlass(false).glassColor, tinted.chromeTintLight);
     expect(navGlass(true).glassColor, tinted.chromeTintDark);
     expect(navGlass(true).rimLight, kNavGlassDark.rimLight);
-    expect(navGlass(false, standard: true).glassColor, tinted.chromeTintLight);
     expect(AppColors.accentGround(true), tinted.accentGroundDark);
     expect(accentFrost(false).glassColor, tinted.accentVeilLight);
   });

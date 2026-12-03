@@ -20,8 +20,12 @@ import 'tint_palette.dart';
 // menus) keeps its own colour but shares the rim and the lens through
 // [ios27Glass], so the app reads as one material in both themes.
 //
-// The terms only render at `GlassQuality.premium` on Impeller. Standard and
-// minimal quality, and the web, keep their lighter fallbacks untouched.
+// Since liquid_glass_widgets 1.17.1 the standard tier's lightweight shader
+// draws the rim shade and the rim light too, and since 1.23 the CoreAnimation
+// face optics, so the neutral chrome and the honey wear one recipe on both
+// tiers. Only the frost stays premium-only; panels that rely on it for
+// legibility keep a recipe of their own on standard (see
+// `liquidGlassPanelSettings`).
 
 /// Neutral chrome, dark: Apple's iOS 27 regular glass in the dark appearance,
 /// without its frost (see [_withoutFrost]).
@@ -77,55 +81,12 @@ LiquidGlassSettings _withoutFrost(LiquidGlassSettings preset) =>
       rimShade: preset.rimShade,
       rimShadeEnds: preset.rimShadeEnds,
       rimLight: preset.rimLight,
+      // The CoreAnimation face optics and the compact-control lens cap of
+      // the iOS 27 presets (liquid_glass_widgets 1.23). On clear glass the
+      // face transform has nothing to map and stays off; a person's tint
+      // ([navGlass]) is coloured glass and gets the iOS 27 face with it.
+      sizeAdaptive: preset.sizeAdaptive,
     );
-
-/// The optics of the standard quality tier, which the iOS 27 terms do not
-/// reach: its lightweight shader knows no frost, rim shade or rim light, and
-/// the iOS 27 presets switch the older white specular off in their favour.
-/// Handed the iOS 27 settings, a surface pinned to standard lost its lit edge
-/// and kept only the thicker lens, which read as a grey band inside the rim.
-/// Surfaces that stay on standard for their cost keep this recipe.
-const _stdThickness = 30.0;
-const _stdBlur = 3.0;
-const _stdChromaticAberration = 0.3;
-const _stdLightIntensity = 0.6;
-const _stdRefractiveIndex = 1.59;
-const _stdAmbientStrength = 1.0;
-
-/// The neutral chrome on the standard tier is clear like the premium one: no
-/// white tint, no desaturation and no ambient lift, the three things that
-/// turned it into frosted milk. The accent button keeps the tuned recipe above.
-const _stdClearSaturation = 1.0;
-const _stdClearAmbientStrength = 0.0;
-
-/// 0.75π — the key light the standard tier is lit from.
-const _stdLightAngle = 2.356194490192345;
-
-/// Neutral chrome on the standard tier, dark.
-const kNavGlassStandardDark = LiquidGlassSettings(
-  thickness: _stdThickness,
-  blur: _stdBlur,
-  chromaticAberration: _stdChromaticAberration,
-  lightIntensity: _stdLightIntensity,
-  refractiveIndex: _stdRefractiveIndex,
-  saturation: _stdClearSaturation,
-  ambientStrength: _stdClearAmbientStrength,
-  lightAngle: _stdLightAngle,
-  glassColor: _clearGlass,
-);
-
-/// Neutral chrome on the standard tier, light.
-const kNavGlassStandardLight = LiquidGlassSettings(
-  thickness: _stdThickness,
-  blur: _stdBlur,
-  chromaticAberration: _stdChromaticAberration,
-  lightIntensity: _stdLightIntensity,
-  refractiveIndex: _stdRefractiveIndex,
-  saturation: _stdClearSaturation,
-  ambientStrength: _stdClearAmbientStrength,
-  lightAngle: _stdLightAngle,
-  glassColor: _clearGlass,
-);
 
 /// iOS 27 glass in the app's own [glassColor].
 ///
@@ -142,6 +103,7 @@ LiquidGlassSettings ios27Glass({
   double saturation = 1,
   bool frost = false,
   double shadowElevation = 1,
+  bool sizeAdaptive = true,
 }) {
   // The full presets, frost terms included: a panel that frosts wants Apple's.
   final base = dark
@@ -170,6 +132,7 @@ LiquidGlassSettings ios27Glass({
     // The package's own shadow; a surface that paints its own clipped shadow
     // passes 0.
     shadowElevation: shadowElevation,
+    sizeAdaptive: sizeAdaptive && base.sizeAdaptive,
   );
 }
 
@@ -193,61 +156,44 @@ LiquidGlassSettings ios27Glass({
 /// accent too*, which is this alpha. It lands at RGB(208,154,51) against
 /// light's (209,156,54) in the standard brand. The veil itself comes from the
 /// active palette ([AppColors.accentVeil]), so a tint carries it along.
-LiquidGlassSettings accentFrost(bool dark, {bool standard = false}) => standard
-    ? _accentFrostStandard(dark)
-    : ios27Glass(
-        dark: dark,
-        // Saturation stays at 1 and there is no frost: over the accent the
-        // colour *is* the design, and a white frost cloud would dilute it just
-        // as the old white veil did. The iOS 27 rim light takes over from the
-        // white specular stroke that bloomed into a grey reif over a dark page.
-        glassColor: AppColors.accentVeil(dark),
-      );
-
-/// [accentFrost] on the standard tier: the white specular rim is a stroke drawn
-/// with BlendMode.overlay, so it wants opposite things over the two pages.
-/// Over a near-black page it blooms into a grey reif and has to stay narrow
-/// and faint; over the light page there is nothing to bloom against and the
-/// full stroke is what gives the disc its lit edge.
-LiquidGlassSettings _accentFrostStandard(bool dark) => LiquidGlassSettings(
-  thickness: _stdThickness,
-  blur: _stdBlur,
-  chromaticAberration: _stdChromaticAberration,
-  lightIntensity: dark ? 0.45 : 0.9,
-  refractiveIndex: _stdRefractiveIndex,
-  // Left at 1: more blew red and green out to a glowing disc in dark.
-  saturation: 1,
-  ambientStrength: dark ? 0.3 : _stdAmbientStrength,
-  lightAngle: _stdLightAngle,
+///
+/// One recipe on both tiers: since 1.17.1 the standard shader draws the rim
+/// light that took over from the white specular stroke, the stroke that
+/// bloomed into a grey reif over a dark page and needed a recipe of its own
+/// there.
+LiquidGlassSettings accentFrost(bool dark) => ios27Glass(
+  dark: dark,
+  // Saturation stays at 1 and there is no frost: over the accent the colour
+  // *is* the design, and a white frost cloud would dilute it just as the old
+  // white veil did.
   glassColor: AppColors.accentVeil(dark),
+  // No face optics: the face transform maps the luminance of what is behind
+  // the glass, and behind it is the honey ground. In dark it would cap that
+  // ground at 60 % luma, the washed-out honey the veil exists to prevent.
+  sizeAdaptive: false,
 );
 
-/// The neutral chrome for [dark], on the premium tier unless [standard].
+/// The neutral chrome for [dark], on either quality tier.
 ///
 /// Since HIN-150 the chrome carries the person's tint: the palette's
 /// [AppColors.chromeTint], transparent in the standard brand and at level 0,
 /// where the constants come back untouched. The tint is the shader's colour
 /// uniform, not a pass of its own; the frost stays off (see [_withoutFrost]).
-LiquidGlassSettings navGlass(bool dark, {bool standard = false}) {
-  final base = standard
-      ? (dark ? kNavGlassStandardDark : kNavGlassStandardLight)
-      : (dark ? kNavGlassDark : kNavGlassLight);
+LiquidGlassSettings navGlass(bool dark) {
+  final base = dark ? kNavGlassDark : kNavGlassLight;
   final tint = AppColors.chromeTint(dark);
   if (tint.a == 0) return base;
-  // Four variants per palette, built once: a fresh copy per build would
+  // Two variants per palette, built once: a fresh copy per build would
   // defeat the renderer's `identical` short cut on every frame.
   if (!identical(_tintedChromeFor, AppColors.palette)) {
     _tintedChromeFor = AppColors.palette;
     _tintedChrome.clear();
   }
-  return _tintedChrome.putIfAbsent((
-    dark,
-    standard,
-  ), () => base.copyWith(glassColor: tint));
+  return _tintedChrome.putIfAbsent(dark, () => base.copyWith(glassColor: tint));
 }
 
 TintPalette? _tintedChromeFor;
-final _tintedChrome = <(bool, bool), LiquidGlassSettings>{};
+final _tintedChrome = <bool, LiquidGlassSettings>{};
 
 /// A round Liquid Glass button, the shape the app's floating chrome is made of.
 ///
@@ -296,9 +242,7 @@ class GlassCircleButton extends StatelessWidget {
       shape: LiquidRoundedSuperellipse(borderRadius: size / 2),
       useOwnLayer: true,
       quality: GlassQuality.standard,
-      settings: accent
-          ? accentFrost(dark, standard: true)
-          : navGlass(dark, standard: true),
+      settings: accent ? accentFrost(dark) : navGlass(dark),
       iconColor: accent
           ? AppColors.onAccent
           : (dark ? AppColors.inkDark : AppColors.inkLight),
@@ -306,15 +250,13 @@ class GlassCircleButton extends StatelessWidget {
       // Keep the tactile press-scale but damp the liquid drag-follow so an
       // isolated button doesn't over-stretch on tap.
       stretch: 0.15,
-      // A pressed GlassButton lays a flat white sheet over its whole surface —
-      // 0.3 opaque in light, 0.14 in dark. On neutral chrome that is the iOS 26
-      // lift and it is right. On the accent it is a bleach: at 0.3 the honey button
-      // turns beige for as long as the finger is down, which is what shipped in
-      // 10.3.2 and what a screenshot taken mid-tap shows. An explicit value is
-      // used unchanged in both themes, so this is one number: enough lift to
-      // answer the touch, not enough to take the colour with it. The press
-      // scale and the glow carry the rest of the feedback.
-      ambientBaseLight: accent ? 0.10 : null,
+      // A pressed GlassButton lifts its surface with a white light. On neutral
+      // chrome that is the iOS 26 lift and it is right. On the accent it is a
+      // bleach: the honey turns beige for as long as the finger is down,
+      // which is what shipped in 10.3.2. A light in the accent's own lighter
+      // tone lifts the honey without taking its colour, at the package's own
+      // strength in both themes.
+      pressLightColor: accent ? AppColors.accentLine : null,
     );
     if (accent) {
       button = Stack(
@@ -364,6 +306,10 @@ class GlassCircleButton extends StatelessWidget {
 /// material; a widget that asks for less keeps asking, and the adaptive
 /// ceiling (`kGlassCeiling`) still steps a device down that cannot keep up.
 GlassThemeData ios27GlassTheme() => GlassThemeData(
+  // The package's default since 1.17, set here so a change of default cannot
+  // move the app: the style decides the tab bar's metrics and tint, the app
+  // bar's scroll-under surface, and the shape of dialogs and sheets.
+  style: GlassStyle.ios27,
   light: GlassThemeVariant(
     settings: _themeSettings(kNavGlassLight),
     quality: GlassQuality.premium,
@@ -394,4 +340,13 @@ GlassThemeSettings _themeSettings(LiquidGlassSettings s) => GlassThemeSettings(
   rimShadeEnds: s.rimShadeEnds,
   rimLight: s.rimLight,
   lensModel: s.lensModel,
+  sizeAdaptive: s.sizeAdaptive,
 );
+
+/// How a glass menu or popover opens: with the package's morph, or at once
+/// under Reduce Motion. The package's accessibility data reads both Flutter's
+/// "disable animations" and iOS's Reduce Motion.
+MorphSpeed glassMorphSpeed(BuildContext context) =>
+    GlassAccessibilityData.of(context).reduceMotion
+    ? MorphSpeed.instant
+    : MorphSpeed.normal;
