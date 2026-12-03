@@ -48,7 +48,7 @@ dependencies:
   pointycastle: ^4.0.0
   archive: ^4.7.1
   shared_preferences: ^2.5.6
-  flutter_secure_storage: ^10.3.4
+  flutter_secure_storage: ^11.2.0
   path_provider: ^2.1.6
 
   # Internationalization (i18next)
@@ -107,7 +107,7 @@ dependencies:
   # while continuous animations opportunistically boost to 120. iOS/macOS are
   # already covered by CADisableMinimumFrameDurationOnPhone in Info.plist.
   flutter_displaymode: ^0.6.0
-  package_info_plus: ^9.0.1
+  package_info_plus: ^10.2.2
   # Browser download (Blob + anchor) for authenticated file downloads on web.
   web: ^1.1.2
 
@@ -118,10 +118,10 @@ dependencies:
   # lib/core/util/file_pick.dart. file_picker covers Android, iOS, macOS, Windows
   # and web — it is the only one of the two with an Android implementation, and
   # everywhere else the two land in the same system dialog anyway.
-  # 10.3.8 renamed its iOS class FileUtils, which clashed with one of the same
-  # name in Apple's OSAnalytics ("Class FileUtils is implemented in both").
-  # 11 moves to static methods, a bigger change for no gain here.
-  file_picker: ^10.3.10
+  # 12 split it into federated packages with static methods and picked files
+  # that read their own bytes; the iOS class that clashed with OSAnalytics'
+  # FileUtils in 10.3.8 went with the rewrite.
+  file_picker: ^13.4.1
   # Linux uses file_selector instead, and the difference is not cosmetic:
   # file_picker's Linux "implementation" is pure Dart and shells out to zenity,
   # qarma or kdialog. A snap under strict confinement has none of them on $PATH,
@@ -193,7 +193,7 @@ dependencies:
   # Native download: present the OS share sheet on a downloaded attachment so the
   # user can "Save to Files" (iOS) / save to Downloads (Android) or send it on,
   # instead of dumping it in a hidden app directory.
-  share_plus: ^11.1.0
+  share_plus: ^13.3.1
 
   # Voice comments: mic capture + live amplitude (record) and playback (just_audio).
   # Cross-platform (mobile/desktop/web); web plays the audio via a Blob URL.
@@ -269,6 +269,15 @@ dependencies:
   hinata_device_lock:
     path: packages/hinata_device_lock
   timezone: ^0.11.2
+
+dependency_overrides:
+  # super_native_extensions 0.9.1, the newest stable release behind
+  # super_clipboard, caps device_info_plus below 12, which holds win32 at 5
+  # and with it share_plus, package_info_plus, file_picker and
+  # flutter_secure_storage a major behind. It calls DeviceInfoPlugin().deviceInfo
+  # and reads AndroidDeviceInfo.version.sdkInt, both unchanged in 13. Drop this
+  # once a stable 0.10 is out (its previews allow device_info_plus 13).
+  device_info_plus: ^13.3.0
 
 # nativeapi (window_manager) is desktop only here: the Android and iOS builds
 # need not compile its C++ core.

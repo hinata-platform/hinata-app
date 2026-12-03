@@ -131,23 +131,30 @@ class FilePickerPluginBackend implements FilePickBackend {
   }) async {
     // `labels` goes unused: on Android, iOS, macOS, Windows and web the dialog
     // is the system's own and is localised by the system.
-    final result = await fp.FilePicker.platform.pickFiles(
-      type: kind == FilePickKind.image ? fp.FileType.image : fp.FileType.any,
-      allowMultiple: allowMultiple,
-      withData: withData,
-      // The quality file_picker 8 compressed picked images with by default;
-      // since 10 the default is 0 (no compression), which would upload
-      // photos at full size.
-      compressionQuality: 30,
-    );
-    if (result == null) return const [];
+    final type = kind == FilePickKind.image
+        ? fp.FileType.image
+        : fp.FileType.any;
+    // The quality file_picker 8 compressed picked images with by default;
+    // since 10 the default is 0 (no compression), which would upload photos
+    // at full size.
+    const quality = 30;
+    final files = allowMultiple
+        ? await fp.FilePicker.pickFiles(type: type, compressionQuality: quality)
+        : [
+            ?await fp.FilePicker.pickFile(
+              type: type,
+              compressionQuality: quality,
+            ),
+          ];
     return [
-      for (final f in result.files)
+      for (final f in files)
         ChosenFile(
           name: f.name,
-          size: f.size,
+          // The size the native picker reported, else a stat; 0 when neither
+          // works, as ChosenFile.size expects.
+          size: f.lengthSync() ?? await f.length() ?? 0,
           path: kIsWeb ? null : f.path,
-          bytes: f.bytes,
+          bytes: withData ? await f.readAsBytes() : null,
         ),
     ];
   }

@@ -10,7 +10,7 @@ import audio_session
 import desktop_drop
 import device_info_plus
 import emoji_picker_flutter
-import file_picker
+import file_picker_darwin
 import file_selector_macos
 import firebase_core
 import firebase_messaging
