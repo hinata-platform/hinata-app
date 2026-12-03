@@ -21,6 +21,34 @@ env:
   FLUTTER_VERSION: 3.50.1
 
 jobs:
+  # The SDK is pinned in five places: .fvmrc for local work, both workflows,
+  # the Dockerfile and the snap's clone. They have to move together, and a
+  # bump that misses one builds a release against a different SDK than the
+  # one the tests ran on. No Flutter needed, so this fails in seconds.
+  sdk-pin:
+    name: Flutter pin is consistent
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Compare every pin with .fvmrc
+        run: |
+          set -eu
+          want=$(python3 -c 'import json; print(json.load(open(".fvmrc"))["flutter"])')
+          status=0
+          check() {
+            if [ "$2" != "$want" ]; then
+              echo "::error file=$1::Flutter '$2' here, '$want' in .fvmrc"
+              status=1
+            fi
+          }
+          for wf in .github/workflows/ci.yml .github/workflows/release.yml; do
+            check "$wf" "$(sed -nE 's/^ *FLUTTER_VERSION: *([^ #]+).*/\1/p' "$wf" | head -n1)"
+          done
+          check Dockerfile "$(sed -nE 's/^ARG FLUTTER_VERSION=([^ ]+).*/\1/p' Dockerfile | head -n1)"
+          check packaging/linux/snap/snapcraft.yaml \
+            "$(sed -nE 's/.*git clone .*-b ([^ ]+) .*/\1/p' packaging/linux/snap/snapcraft.yaml | head -n1)"
+          exit $status
+
   quality:
     name: Analyze & Test
     runs-on: ubuntu-latest
