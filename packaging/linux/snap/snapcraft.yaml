@@ -456,6 +456,8 @@ parts:
     #   libsecret-1-dev .............. flutter_secure_storage_linux
     #   libgstreamer*-dev ............ packages/just_audio_linux
     #   libayatana-appindicator3-dev . tray_manager (the timer in the tray)
+    #   libx11-dev, libxi-dev ........ window_manager's nativeapi core, whose
+    #                                  build hook asks pkg-config for them
     #
     # The gnome SDK snap the extension pulls in also carries a GTK, and its
     # PKG_CONFIG_PATH comes first, so these are the floor rather than
@@ -470,6 +472,8 @@ parts:
       - libgstreamer1.0-dev
       - libgstreamer-plugins-base1.0-dev
       - libayatana-appindicator3-dev
+      - libx11-dev
+      - libxi-dev
 
     stage-packages:
       # Read the `cleanup` part at the end of this file before adding anything

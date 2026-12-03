@@ -116,14 +116,20 @@ abstract class WindowGateway {
 
 /// [WindowGateway] on window_manager. Initialised on first use only: an app
 /// that never keeps a timer in the tray never hands its window to the plugin.
-class WindowManagerGateway with WindowListener implements WindowGateway {
+class WindowManagerGateway implements WindowGateway {
   WindowManagerGateway._();
 
   /// The one window of the app; the host shows and closes it through this.
   static final WindowManagerGateway shared = WindowManagerGateway._();
 
   void Function()? _onClose;
-  Future<void>? _ready;
+
+  /// The app's window, taken while it is on screen: on Windows the "current"
+  /// window is the active one, which a window hidden into the tray is not.
+  Window? _window;
+
+  /// Whether a close request is turned into [_onClose] instead of closing.
+  bool _preventClose = false;
 
   /// Set by [hide], cleared by [show] and whenever the window comes back some
   /// other way (a Dock click goes straight to AppKit), so a window already
@@ -132,10 +138,24 @@ class WindowManagerGateway with WindowListener implements WindowGateway {
   bool get hidden => _hidden;
   bool _hidden = false;
 
-  Future<void> _init() => _ready ??= () async {
-    await windowManager.ensureInitialized();
-    windowManager.addListener(this);
-  }();
+  Window? _init() {
+    if (_window != null) return _window;
+    final window = WindowManager.instance.getCurrent();
+    window?.addListener(_onEvent);
+    return _window = window;
+  }
+
+  void _onEvent(WindowEvent event) {
+    switch (event) {
+      case WindowCloseRequestedEvent(:final request) when _preventClose:
+        request.cancel();
+        _onClose?.call();
+      case WindowFocusedEvent() || WindowRestoredEvent():
+        _hidden = false;
+      default:
+        break;
+    }
+  }
 
   /// The runner's side of the close behaviour (macOS AppDelegate): AppKit
   /// asks whether to quit also when the last window is only hidden.
@@ -143,48 +163,38 @@ class WindowManagerGateway with WindowListener implements WindowGateway {
 
   @override
   Future<void> setPreventClose(bool prevent) async {
-    if (!prevent && _ready == null) return;
-    await _init();
+    if (!prevent && _window == null) return;
+    _init();
     if (defaultTargetPlatform == TargetPlatform.macOS) {
       await _runner.invokeMethod<void>('setKeepsRunning', prevent);
     }
-    await windowManager.setPreventClose(prevent);
+    _preventClose = prevent;
   }
 
   @override
   Future<void> hide() async {
-    await _init();
-    await windowManager.hide();
+    _init()?.hide();
     _hidden = true;
   }
 
   @override
   Future<void> show() async {
     _hidden = false;
-    await _init();
-    await windowManager.show();
-    await windowManager.focus();
+    final window = _init();
+    window?.show();
+    window?.focus();
   }
 
   @override
   Future<void> close() async {
-    await _init();
+    final window = _init();
     if (defaultTargetPlatform == TargetPlatform.macOS) {
       await _runner.invokeMethod<void>('setKeepsRunning', false);
     }
-    await windowManager.setPreventClose(false);
-    await windowManager.destroy();
+    _preventClose = false;
+    window?.close();
   }
 
   @override
   void onCloseRequested(void Function() handler) => _onClose = handler;
-
-  @override
-  void onWindowClose() => _onClose?.call();
-
-  @override
-  void onWindowFocus() => _hidden = false;
-
-  @override
-  void onWindowRestore() => _hidden = false;
 }

@@ -15,13 +15,11 @@ list(APPEND FLUTTER_PLUGIN_LIST
   just_audio_windows
   printing
   record_windows
-  screen_retriever_windows
   super_native_extensions
   system_hotkeys_windows
   tray_manager
   url_launcher_windows
   share_plus
-  window_manager
   windows_push
 )
 
