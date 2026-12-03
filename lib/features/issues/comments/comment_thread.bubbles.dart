@@ -249,6 +249,8 @@ class _CommentActionsState extends State<_CommentActions> {
         const SizedBox(width: 2),
         // Quick reactions (emoji row + "…" for the full picker).
         GlassPopover(
+          // At once under Reduce Motion, as the menus do.
+          morphSpeed: glassMorphSpeed(context),
           alignment: GlassMenuAlignment.topLeft,
           popoverWidth: (kQuickReactions.length + 1) * 40 + 12,
           popoverBorderRadius: 27,
@@ -290,6 +292,8 @@ class _CommentActionsState extends State<_CommentActions> {
         const SizedBox(width: 2),
         // Overflow menu.
         GlassPopover(
+          // At once under Reduce Motion, as the menus do.
+          morphSpeed: glassMorphSpeed(context),
           alignment: GlassMenuAlignment.topLeft,
           popoverWidth: 236,
           popoverBorderRadius: AppTheme.radiusPopover,

@@ -15,6 +15,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/models/work_models.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/glass_chrome.dart' show glassMorphSpeed;
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/hive_widgets.dart';
 import '../../../core/widgets/moderation_placeholder.dart';
@@ -99,6 +100,8 @@ class CommentSortButton extends StatelessWidget {
         ? context.t('comments.sortNewest')
         : context.t('comments.sortOldest');
     return GlassPopover(
+      // At once under Reduce Motion, as the menus do.
+      morphSpeed: glassMorphSpeed(context),
       alignment: GlassMenuAlignment.bottomRight,
       popoverWidth: 200,
       popoverBorderRadius: AppTheme.radiusPopover,
