@@ -385,6 +385,80 @@ void main() {
     });
   });
 
+  /// flutter_secure_storage 11 cannot decrypt what a build before 10 wrote
+  /// with the Android ciphers it removed, and says so when asked.
+  group('upgrading from a build before secure storage 10', () {
+    const tokens = {
+      'access_token::$server': 'a1',
+      'refresh_token::$server': 'r1',
+    };
+
+    test('unreadable tokens are dropped and the user signs in fresh', () async {
+      final prefs = await prefsWithServer();
+      final secure = _WorkingSecretStore(
+        tokens,
+        const SecureStorageUpgradeStatus(
+          state: SecureStorageUpgradeState.legacyDataUnreadable,
+          reason: SecureStorageUpgradeReason.removedCipher,
+          entryCount: 2,
+          willDiscardOnNextAccess: true,
+        ),
+      );
+      final storage = AppStorage(prefs, secure);
+
+      await storage.restore();
+
+      expect(secure.deleteAlls, 1);
+      expect(secure.items, isEmpty);
+      expect(storage.accessToken, isNull);
+      expect(storage.refreshToken, isNull);
+      // Nothing is wrong with the store itself.
+      expect(storage.sessionIsMemoryOnly, isFalse);
+      // The saved server stays; only its session is gone.
+      expect(storage.serverUrl, server);
+    });
+
+    test('data the plugin already threw away is cleared too', () async {
+      final prefs = await prefsWithServer();
+      final secure = _WorkingSecretStore(
+        tokens,
+        const SecureStorageUpgradeStatus(
+          state: SecureStorageUpgradeState.legacyDataDiscarded,
+        ),
+      );
+      final storage = AppStorage(prefs, secure);
+
+      await storage.restore();
+
+      expect(storage.refreshToken, isNull);
+    });
+
+    test('a store that survived the upgrade keeps its session', () async {
+      final prefs = await prefsWithServer();
+      final secure = _WorkingSecretStore(
+        tokens,
+        const SecureStorageUpgradeStatus(state: SecureStorageUpgradeState.ok),
+      );
+      final storage = AppStorage(prefs, secure);
+
+      await storage.restore();
+
+      expect(secure.deleteAlls, 0);
+      expect(storage.refreshToken, 'r1');
+    });
+
+    test('a check that fails does not stop the launch', () async {
+      final prefs = await prefsWithServer();
+      final secure = _WorkingSecretStore(tokens);
+      final storage = AppStorage(prefs, secure);
+
+      await storage.restore();
+
+      expect(secure.deleteAlls, 0);
+      expect(storage.refreshToken, 'r1');
+    });
+  });
+
   group('leaving', () {
     test('signing out does not throw when delete fails', () async {
       // This used to escape straight past the `emit(unauthenticated)` that
@@ -536,11 +610,41 @@ class _LockedSecretStore extends _RefusingSecretStore {
 /// A store that works — and counts what it was asked to do, so a test can say
 /// "and it was never called".
 class _WorkingSecretStore extends FlutterSecureStorage {
-  _WorkingSecretStore([Map<String, String>? initial]) : _items = {...?initial};
+  _WorkingSecretStore([Map<String, String>? initial, this.upgrade])
+    : _items = {...?initial};
 
   final Map<String, String> _items;
   int reads = 0;
   int writes = 0;
+  int deleteAlls = 0;
+
+  /// What [checkUpgradeStatus] reports; null throws, as a broken channel
+  /// would.
+  final SecureStorageUpgradeStatus? upgrade;
+
+  @override
+  Future<SecureStorageUpgradeStatus> checkUpgradeStatus({
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async =>
+      upgrade ?? (throw PlatformException(code: 'checkUpgradeStatus failed'));
+
+  @override
+  Future<void> deleteAll({
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    deleteAlls++;
+    _items.clear();
+  }
 
   Map<String, String> get items => Map.unmodifiable(_items);
 

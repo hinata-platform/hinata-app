@@ -110,10 +110,11 @@ class AppStorage {
   }
 
   static Future<AppStorage> create() async {
-    // flutter_secure_storage 10.x defaults to strong encryption on every
-    // platform (Android: RSA-OAEP key + AES-GCM storage; iOS/macOS: Keychain),
-    // so no per-platform options are needed — the deprecated Android
-    // encryptedSharedPreferences flag is intentionally not set.
+    // flutter_secure_storage 11 uses strong encryption on every platform
+    // (Android: RSA-OAEP key + AES-GCM storage; iOS/macOS: Keychain) and has
+    // no other choice left, so no per-platform options are needed. What an
+    // older build wrote with the ciphers 11 removed is dealt with in
+    // [restore].
     const secure = FlutterSecureStorage();
     final storage = AppStorage(await SharedPreferences.getInstance(), secure);
     await storage.restore();
@@ -146,10 +147,36 @@ class AppStorage {
   /// moment it becomes true — with the error in hand, which is also the only
   /// way to know *why* it failed.
   Future<void> restore() async {
+    await _dropUnreadableSecrets();
     await _migrateToMultiServer();
     await _migrateTokensToSecureStorage();
     await _loadTokenCache();
     await _grandfatherAppTerms();
+  }
+
+  /// Clears the secret store when an upgrade left it unreadable.
+  ///
+  /// flutter_secure_storage 11 dropped the Android ciphers older versions
+  /// wrote with (RSA/ECB/PKCS1 keys, AES/CBC/PKCS7 values). A device that
+  /// went straight from a build before 10 to this one keeps tokens nothing
+  /// can decrypt any more; the plugin reports them, and would throw them
+  /// away on some later read or write, whichever came first. Done here, up
+  /// front, before the migrations below write into the store and before the
+  /// token cache is read, so the person simply meets the sign-in screen
+  /// instead of a half-restored session. Only tokens live in this store, and
+  /// none of them is readable, so all of it goes.
+  ///
+  /// Android only; elsewhere the plugin reports nothing. Never throws, like
+  /// every step of [restore].
+  Future<void> _dropUnreadableSecrets() async {
+    try {
+      final status = await _secure.checkUpgradeStatus();
+      if (!status.hasDataLoss) return;
+      await _secure.deleteAll();
+    } catch (_) {
+      // A store that cannot report or delete is one the reads below fail on
+      // too; they record why.
+    }
   }
 
   /// A device signed in when the app's terms arrived keeps its session: it
