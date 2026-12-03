@@ -17,34 +17,34 @@ dependencies:
     sdk: flutter
 
   # State management (Bloc family)
-  bloc: ^9.1.0
-  flutter_bloc: ^9.1.0
-  hydrated_bloc: ^10.1.0
-  bloc_concurrency: ^0.3.0
-  replay_bloc: ^0.3.0
-  equatable: ^2.0.7
+  bloc: ^9.2.2
+  flutter_bloc: ^9.1.2
+  hydrated_bloc: ^10.1.1
+  bloc_concurrency: ^0.3.1
+  replay_bloc: ^0.3.1
+  equatable: ^2.1.0
 
   # Routing
-  go_router: ^16.0.0
+  go_router: ^16.3.0
 
   # Networking & storage
-  dio: ^5.7.0
+  dio: ^5.11.1
   # Web-only: a Fetch API HTTP client so Server-Sent Events (live comments,
   # reactions, attachments…) actually stream on the web build — dio's XHR web
   # adapter buffers the whole response and never yields an open SSE stream.
   # Consumed solely by sse_transport_web.dart; native uses dio.
-  fetch_client: ^1.1.2
-  http: ^1.2.0
+  fetch_client: ^1.2.1
+  http: ^1.6.0
   # SHA-256 for the challenge that binds an SSO sign-in to this device.
-  crypto: ^3.0.7
+  crypto: ^3.0.8
   # Opening password-protected PDF attachments (HIN-180): AES for the PDF
   # security handler, and inflate for object and cross-reference streams. Both
   # are pure Dart, so the web build decrypts the same way the native ones do.
   pointycastle: ^4.0.0
-  archive: ^4.5.2
-  shared_preferences: ^2.3.0
-  flutter_secure_storage: ^10.3.1
-  path_provider: ^2.1.0
+  archive: ^4.7.1
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^10.3.4
+  path_provider: ^2.1.6
 
   # Internationalization (i18next)
   i18next: ^0.9.0
@@ -56,12 +56,12 @@ dependencies:
   # ("CEST"), and an abbreviation is ambiguous across zones — so this is a
   # plugin rather than a helper. Every use of it is wrapped: a platform that
   # cannot answer leaves the export to the organization's configured zone.
-  flutter_timezone: ^5.1.0
+  flutter_timezone: ^5.1.1
 
   # UX
-  animations: ^2.0.11
+  animations: ^2.2.0
   wolt_modal_sheet: ^0.11.0
-  fl_chart: ^1.1.1
+  fl_chart: ^1.3.2
 
   # Liquid Glass UI: the iOS 27 glass material (frost, rimShade/rimLight,
   # GlassLensModel.paraxial), the iOS 27 performance work (#359, in 1.9.0) and
@@ -83,28 +83,28 @@ dependencies:
   lexical_markdown: ^1.11.0
 
   # Reporting / export
-  pdf: ^3.11.0
+  pdf: ^3.13.1
   # >=5.15.0 loads pdf.js as an ES module (dynamic import of pdf.min.mjs); the
   # exact pdf.js version is pinned in web/index.html via dartPdfJsVersion so that
   # JPEG2000 images decode without the OpenJPEG WASM that pdf.js 5+ requires.
-  printing: ^5.15.0
-  flutter_svg: ^2.0.10
+  printing: ^5.15.1
+  flutter_svg: ^2.5.1
 
   # QR matrix generation for 2FA enrolment (pure-Dart; painted via CustomPainter)
-  qr: ^3.0.0
+  qr: ^3.0.3
 
   # Platform integration
-  url_launcher: ^6.3.0
-  app_links: ^6.3.0
+  url_launcher: ^6.3.3
+  app_links: ^6.4.1
   # High-refresh-rate (90/120 Hz) on Android. Android renders the Flutter surface
   # at the panel's *default* mode (usually 60 Hz) unless the app explicitly opts
   # into the highest supported mode, which is why static screens sit at 60 Hz
   # while continuous animations opportunistically boost to 120. iOS/macOS are
   # already covered by CADisableMinimumFrameDurationOnPhone in Info.plist.
   flutter_displaymode: ^0.6.0
-  package_info_plus: ^9.0.0
+  package_info_plus: ^9.0.1
   # Browser download (Blob + anchor) for authenticated file downloads on web.
-  web: ^1.1.0
+  web: ^1.1.2
 
   # Attachments: native file picker + desktop drag-and-drop + photo/video gallery
   # & camera capture (image_picker drives the gallery/camera source on mobile).
@@ -129,23 +129,23 @@ dependencies:
   # image_picker_linux; they are named here because file_pick.dart imports them
   # directly (depend_on_referenced_packages), and because the registration this
   # relies on must not be an accident of what image_picker happens to pull in.
-  file_selector_linux: ^0.9.3
+  file_selector_linux: ^0.9.4+1
   # FileSelectorPlatform + XTypeGroup: the interface file_pick.dart programs
   # against, so it never names a platform implementation in its code.
-  file_selector_platform_interface: ^2.6.0
-  image_picker: ^1.1.2
+  file_selector_platform_interface: ^2.7.0
+  image_picker: ^1.2.4
   # Desktop camera capture. image_picker_windows/_macos cannot use
   # ImageSource.camera on their own — they delegate it to an
   # ImagePickerCameraDelegate, which we implement on top of this plugin
   # (see lib/core/platform/desktop_camera_delegate.dart).
-  camera: ^0.11.0
+  camera: ^0.11.4
   # camera does NOT endorse its Windows implementation (its own pubspec lists
   # android/ios/web only), so the platform package has to be depended on
   # explicitly — otherwise availableCameras() finds nothing on Windows.
-  camera_windows: ^0.2.6
+  camera_windows: ^0.2.6+5
   # Direct dependency because desktop_camera_delegate.dart implements
   # ImagePickerCameraDelegate from it (implementation-imports lint).
-  image_picker_platform_interface: ^2.10.0
+  image_picker_platform_interface: ^2.11.2
   # 0.6.1 or newer, or the Linux build breaks on Ubuntu 24.04 and later: the
   # plugin called std::getenv without including <cstdlib>, which compiles only
   # where another header happens to pull it in. 22.04 does, core24 does not, so
@@ -180,22 +180,22 @@ dependencies:
   # Linux: whether a StatusNotifierItem host is there at all. Without one
   # libayatana shows nothing and reports nothing, and a window must not hide
   # into a tray nobody sees. Pure Dart (Canonical), already in the tree.
-  dbus: ^0.7.11
-  cross_file: ^0.3.4+2
+  dbus: ^0.7.15
+  cross_file: ^0.3.5+5
   # Native download: present the OS share sheet on a downloaded attachment so the
   # user can "Save to Files" (iOS) / save to Downloads (Android) or send it on,
   # instead of dumping it in a hidden app directory.
-  share_plus: ^11.0.0
+  share_plus: ^11.1.0
 
   # Voice comments: mic capture + live amplitude (record) and playback (just_audio).
   # Cross-platform (mobile/desktop/web); web plays the audio via a Blob URL.
-  record: ^6.1.2
-  just_audio: ^0.10.5
+  record: ^6.2.1
+  just_audio: ^0.10.6
   # just_audio itself declares android/ios/macos/web only — without this the
   # Windows build registers no playback implementation and every voice comment
   # fails to play (recording works, `record` supports Windows). Federated
   # platform package (WinRT MediaPlayer): no code change, just registration.
-  just_audio_windows: ^0.2.2
+  just_audio_windows: ^0.2.4
   # Linux has the same hole and no package to fill it — nobody publishes a
   # just_audio_linux — so this one is ours: the same federated shape, with
   # GStreamer's playbin behind it. See packages/just_audio_linux/README.md.
@@ -204,16 +204,16 @@ dependencies:
 
   # Comment reactions: full emoji picker (device emoji font) behind the "…" button
   # on the quick-reactions bar.
-  emoji_picker_flutter: ^4.3.0
+  emoji_picker_flutter: ^4.5.4
   # Rich clipboard: copy a comment's inline image as real image data (Flutter's
   # built-in Clipboard is text-only). Text comments still copy as text.
   super_clipboard: ^0.9.1
 
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^1.0.9
 
   # Icons — Lucide (lucide.dev). Frontend convention: use ONLY these icons,
   # never Material (Icons.*) or Cupertino (CupertinoIcons.*).
-  lucide_icons_flutter: ^3.1.14
+  lucide_icons_flutter: ^3.1.25
   # Pinned exactly as a guard even though pubspec.lock is now checked in:
   # firebase_messaging 16.4.2 is a broken upstream release (its messaging.dart
   # references a `FirebasePlugin` base type absent from its platform interface →
@@ -258,7 +258,7 @@ dependencies:
   # HIN-103: whether the keyguard is up, in the background engines too.
   hinata_device_lock:
     path: packages/hinata_device_lock
-  timezone: ^0.11.0
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
@@ -268,13 +268,13 @@ dev_dependencies:
   flutter_driver:
     sdk: flutter
   flutter_lints: ^6.0.0
-  bloc_test: ^10.0.0
+  bloc_test: ^10.0.1
   # Tests stub CameraPlatform.instance to drive the desktop capture delegate
   # through its failure modes. `camera` re-exports the types but not the
   # platform interface itself, so the test needs the package directly.
-  camera_platform_interface: ^2.13.1
-  flutter_native_splash: ^2.4.0
-  flutter_launcher_icons: ^0.14.0
+  camera_platform_interface: ^2.15.1
+  flutter_native_splash: ^2.4.8
+  flutter_launcher_icons: ^0.14.4
   # Microsoft Store packaging (windows/fastlane → `dart run msix:create --store`)
   msix: ^3.18.0
 
