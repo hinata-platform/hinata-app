@@ -244,8 +244,11 @@ dependencies:
   # toasts, one ToastActivatorCLSID per MSIX) and not on the web
   # (package:web). Scheduled in UTC, so `timezone` is used without its database.
   # HIN-104: our fork of 22.3.2 with the Android 16 live updates (upstream
-  # #2810, released only in the 23.0 previews that need AGP 9) and the Android
-  # 17 metric style. Back to pub.dev once 23.0 is stable.
+  # #2810) and the Android 17 metric style. 23.0 is stable now and carries
+  # #2810, but neither the metric style (MetricStyleInformation, which the live
+  # update uses) nor the fork's fix that reports a dismissal to the engine with
+  # the activity. Back to pub.dev once those are upstream, or rebase the fork
+  # onto 23.x.
   flutter_local_notifications:
     git:
       url: https://github.com/hinata-platform/flutter_local_notifications.git
@@ -255,7 +258,9 @@ dependencies:
       path: flutter_local_notifications
   # Windows push (WNS channel, notification clicks) and the timer's toasts —
   # firebase_messaging has no Windows implementation. Our own plugin, split out
-  # of the runner; pinned to a commit until it is on pub.dev.
+  # of the runner; pinned to a commit. 0.1.0 on pub.dev predates 84b75cc
+  # (the app id told apart from the object id), so the pin stays until a
+  # release carries it.
   windows_push:
     git:
       url: https://github.com/hinata-platform/windows_push.git
