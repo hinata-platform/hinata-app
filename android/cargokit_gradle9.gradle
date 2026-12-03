@@ -1,0 +1,17 @@
+// cargokit, which builds the Rust half of irondash_engine_context 0.5.5 and
+// super_native_extensions 0.9.1 (super_clipboard), runs its build tool through
+// Project.exec. Gradle 9 removed that method, and Flutter 3.50 needs Gradle
+// 9.3 or later, so without this the Android build stops at the first Rust
+// crate. This puts an `exec` back on the two projects, on ExecOperations,
+// which is what Gradle offers in its place.
+//
+// Delete it, and its `apply` in build.gradle.kts, once super_clipboard 0.10
+// is stable: irondash and super_native_extensions retired cargokit for native
+// assets there.
+abstract class CargokitExec {
+    @javax.inject.Inject
+    abstract org.gradle.process.ExecOperations getExecOperations()
+}
+
+def execOperations = objects.newInstance(CargokitExec).execOperations
+ext.exec = { Closure spec -> execOperations.exec(spec) }
