@@ -641,7 +641,6 @@ class UserRowMenu extends StatelessWidget {
     ];
 
     return GlassPopupMenu<String>(
-      value: '',
       width: 240,
       onSelected: (action) => _dispatch(action),
       items: items,

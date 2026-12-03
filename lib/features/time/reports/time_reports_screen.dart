@@ -479,7 +479,6 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
       context: context,
       anchorRect: anchor,
       width: 250,
-      value: '',
       items: [
         // The formats sit in a card of their own, as they do in the issue's
         // "…" menu, so the menu's three actions read at a glance.
@@ -1219,7 +1218,6 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
       context: context,
       anchorRect: anchor,
       width: 250,
-      value: '',
       items: [
         GlassMenuItem(
           value: 'open',

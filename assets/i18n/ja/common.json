@@ -57,7 +57,6 @@
       "next": "次のページ",
       "page": "{{page}} ページ"
     },
-    "selectedOption": "選択中",
     "menu": "メニュー",
     "charCount": "{{count}} / {{max}}"
   },

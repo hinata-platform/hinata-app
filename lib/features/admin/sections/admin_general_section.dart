@@ -201,10 +201,14 @@ class _AdminGeneralSectionState extends State<AdminGeneralSection> {
       orElse: () => opts.first,
     );
     return GlassPopupMenu<String>(
-      value: value,
       onSelected: onChanged,
       items: [
-        for (final o in opts) GlassMenuItem(value: o.value, label: o.label),
+        for (final o in opts)
+          GlassMenuItem(
+            value: o.value,
+            label: o.label,
+            checked: o.value == value,
+          ),
       ],
       child: InputDecorator(
         decoration: adminInputDecoration(context, label: label),

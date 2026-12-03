@@ -1122,7 +1122,6 @@ class _MoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassPopupMenu<int>(
-    value: -1,
     width: 220,
     items: [
       GlassMenuItem(

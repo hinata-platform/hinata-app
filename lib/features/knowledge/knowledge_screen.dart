@@ -544,7 +544,6 @@ class _KnowledgeBodyState extends State<_KnowledgeBody> {
     final chosen = await showGlassMenu<String>(
       context: context,
       anchorRect: rect,
-      value: '',
       // Room for the longest label, German "Unterseite hinzufügen", uncut.
       width: 280,
       items: [
@@ -615,7 +614,6 @@ class _KnowledgeBodyState extends State<_KnowledgeBody> {
     final chosen = await showGlassMenu<String>(
       context: context,
       anchorRect: anchor ?? _fallbackAnchor(),
-      value: '',
       items: [
         GlassMenuItem(
           value: 'edit',

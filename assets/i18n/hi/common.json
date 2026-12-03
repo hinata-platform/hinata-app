@@ -57,7 +57,6 @@
       "next": "अगला पृष्ठ",
       "page": "पृष्ठ {{page}}"
     },
-    "selectedOption": "चयनित",
     "menu": "मेनू",
     "charCount": "{{max}} में से {{count}}"
   },

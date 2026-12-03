@@ -182,15 +182,7 @@ Future<void> _addShift(BuildContext context, ShiftEventDetail detail) async {
   if (saved) unawaited(cubit.load());
 }
 
-enum _EventMenu {
-  /// Nothing is current: the menu offers actions, it is not a choice, so no row
-  /// carries a check.
-  none,
-  export,
-  edit,
-  cancel,
-  delete,
-}
+enum _EventMenu { export, edit, cancel, delete }
 
 /// The event's "Mehr": export its plan; for a planner also change it, call it
 /// off, delete it.
@@ -206,7 +198,6 @@ Future<void> _eventMenu(
   final picked = await showGlassMenu<_EventMenu>(
     context: context,
     anchorRect: rect,
-    value: _EventMenu.none,
     width: 280,
     items: [
       GlassMenuItem(
@@ -244,8 +235,6 @@ Future<void> _eventMenu(
   );
   if (picked == null || !context.mounted) return;
   switch (picked) {
-    case _EventMenu.none:
-      return;
     case _EventMenu.export:
       await exportShiftPlan(context, summary, anchor: anchor);
     case _EventMenu.edit:

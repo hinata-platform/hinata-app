@@ -587,7 +587,6 @@ class _TimeAbsencesViewState extends State<_TimeAbsencesView> {
       context: context,
       anchorRect: anchor,
       width: 240,
-      value: '',
       items: absenceMenuItems(context, managed: _managed),
     );
     if (chosen == null || !mounted) return;
@@ -644,12 +643,12 @@ class _TimeAbsencesViewState extends State<_TimeAbsencesView> {
       context: context,
       anchorRect: anchor,
       width: 240,
-      value: _shownScope,
       items: [
         for (final scope in scopes)
           GlassMenuItem(
             value: scope.key,
             label: scope.label,
+            checked: scope.key == _shownScope,
             leading: Icon(scope.icon, size: 16, color: AppColors.inkSoft),
           ),
       ],

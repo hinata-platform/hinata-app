@@ -386,7 +386,6 @@ class _WorkItemMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassPopupMenu<_WorkItemAction?>(
-      value: null,
       width: 210,
       items: [
         if (canEdit)

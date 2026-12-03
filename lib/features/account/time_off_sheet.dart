@@ -181,12 +181,12 @@ class _TimeOffFormState extends State<_TimeOffForm> {
       context: context,
       anchorRect: anchor,
       width: 220,
-      value: _type,
       items: [
         for (final type in TimeOffType.values)
           GlassMenuItem(
             value: type,
             label: context.t(type.labelKey),
+            checked: type == _type,
             leading: Icon(
               timeOffIcon(type),
               size: 16,
@@ -208,11 +208,11 @@ class _TimeOffFormState extends State<_TimeOffForm> {
       context: context,
       anchorRect: anchor,
       width: 240,
-      value: _typeId ?? '',
       items: [
         for (final type in _catalogue)
           GlassMenuItem(
             value: type.id,
+            checked: type.id == _typeId,
             label: absenceTypeName(context, type),
             leading: Icon(
               absenceIcon(type.icon),

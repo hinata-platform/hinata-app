@@ -104,7 +104,6 @@ class IssueActionsMenu extends StatelessWidget {
     final afterWatch = watch != null;
 
     return GlassPopupMenu<Object?>(
-      value: null,
       width: 290,
       items: [
         if (watch != null && watchState != null)

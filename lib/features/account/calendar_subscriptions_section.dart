@@ -155,8 +155,8 @@ class CalendarSubscriptionsView extends StatelessWidget {
   }
 }
 
-/// What a row's menu can do. [none] is the menu's value, so no row is ticked.
-enum _RowAction { none, refresh, edit, toggle, delete }
+/// What a row's menu can do.
+enum _RowAction { refresh, edit, toggle, delete }
 
 class _SubscriptionRow extends StatelessWidget {
   const _SubscriptionRow({required this.subscription, required this.busy});
@@ -393,7 +393,6 @@ class _RowMenuState extends State<_RowMenu> {
       context: context,
       anchorRect: anchor,
       width: 240,
-      value: _RowAction.none,
       items: [
         GlassMenuItem(
           value: _RowAction.refresh,
@@ -439,8 +438,6 @@ class _RowMenuState extends State<_RowMenu> {
     if (chosen == null || !mounted) return;
     final cubit = context.read<CalendarSubscriptionsCubit>();
     switch (chosen) {
-      case _RowAction.none:
-        return;
       case _RowAction.refresh:
         await _run(() => cubit.refresh(subscription.id));
       case _RowAction.edit:

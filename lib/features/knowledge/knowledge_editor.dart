@@ -271,7 +271,6 @@ class KnowledgeEditorState extends State<KnowledgeEditor> {
       runSpacing: 4,
       children: [
         GlassPopupMenu<String>(
-          value: _spaceId,
           width: 240,
           onSelected: (v) => setState(() {
             _spaceId = v;
@@ -281,6 +280,7 @@ class KnowledgeEditorState extends State<KnowledgeEditor> {
             for (final s in repo.spaces)
               GlassMenuItem(
                 value: s.id,
+                checked: s.id == _spaceId,
                 label: s.name,
                 leading: Icon(
                   lucideIcon(s.icon),

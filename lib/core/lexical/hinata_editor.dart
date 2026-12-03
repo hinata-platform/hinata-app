@@ -793,7 +793,6 @@ class _BlockPicker extends StatelessWidget {
         label: '${context.t('md.blockType')}: $label',
         child: GlassPopupMenu<BlockKind?>(
           width: 232,
-          value: current,
           onOpenChanged: onMenu,
           onSelected: (kind) {
             if (kind != null) onPicked(kind);
@@ -803,6 +802,7 @@ class _BlockPicker extends StatelessWidget {
               GlassMenuItem<BlockKind?>(
                 value: entry.key,
                 label: context.t(entry.value.$2),
+                checked: entry.key == current,
                 leading: Icon(
                   entry.value.$1,
                   size: 17,

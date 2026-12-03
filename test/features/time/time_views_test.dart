@@ -51,7 +51,7 @@ void main() {
                         value: entry.key,
                         label: entry.value,
                         icon: Icons.calendar_today,
-                        selected: entry.key == 'week',
+                        checked: entry.key == 'week',
                         first: entry.key == 'week',
                       ),
                   ],

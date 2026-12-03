@@ -386,13 +386,13 @@ class _GroupByButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = value != IssueGrouping.none;
     return GlassPopupMenu<IssueGrouping>(
-      value: value,
       width: 230,
       onSelected: onChanged,
       items: [
         for (final g in IssueGrouping.values)
           GlassMenuItem(
             value: g,
+            checked: g == value,
             label: _groupingLabel(context, g),
             leading: Icon(_groupingIcon(g), size: 18),
           ),
@@ -452,13 +452,13 @@ class _SortButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = !value.isDefault;
     return GlassPopupMenu<IssueSort>(
-      value: value,
       width: 250,
       onSelected: onChanged,
       items: [
         for (final s in IssueSort.values)
           GlassMenuItem(
             value: s,
+            checked: s == value,
             label: _sortLabel(context, s),
             leading: Icon(_sortIcon(s), size: 18),
             dividerAbove: s == IssueSort.updatedDesc,
@@ -634,59 +634,68 @@ class _TimeRangeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = value.isActive;
     return GlassPopupMenu<IssueTimePreset>(
-      value: value.preset,
       width: 230,
       onSelected: (p) => _onSelected(context, p),
       items: [
         GlassMenuItem(
           value: IssueTimePreset.all,
+          checked: IssueTimePreset.all == value.preset,
           label: context.t('issues.time.all'),
           leading: const Icon(LucideIcons.infinity, size: 18),
         ),
         GlassMenuItem(
           value: IssueTimePreset.overdue,
+          checked: IssueTimePreset.overdue == value.preset,
           label: context.t('issues.time.overdue'),
           leading: const Icon(LucideIcons.triangleAlert, size: 18),
           dividerAbove: true,
         ),
         GlassMenuItem(
           value: IssueTimePreset.today,
+          checked: IssueTimePreset.today == value.preset,
           label: context.t('issues.time.today'),
           leading: const Icon(LucideIcons.calendarClock, size: 18),
         ),
         GlassMenuItem(
           value: IssueTimePreset.thisWeek,
+          checked: IssueTimePreset.thisWeek == value.preset,
           label: context.t('issues.time.thisWeek'),
           leading: const Icon(LucideIcons.calendarDays, size: 18),
         ),
         GlassMenuItem(
           value: IssueTimePreset.thisMonth,
+          checked: IssueTimePreset.thisMonth == value.preset,
           label: context.t('issues.time.thisMonth'),
           leading: const Icon(LucideIcons.calendarRange, size: 18),
         ),
         GlassMenuItem(
           value: IssueTimePreset.last7,
+          checked: IssueTimePreset.last7 == value.preset,
           label: context.t('issues.time.last7'),
           leading: const Icon(LucideIcons.history, size: 18),
           dividerAbove: true,
         ),
         GlassMenuItem(
           value: IssueTimePreset.last30,
+          checked: IssueTimePreset.last30 == value.preset,
           label: context.t('issues.time.last30'),
           leading: const Icon(LucideIcons.history, size: 18),
         ),
         GlassMenuItem(
           value: IssueTimePreset.next7,
+          checked: IssueTimePreset.next7 == value.preset,
           label: context.t('issues.time.next7'),
           leading: const Icon(LucideIcons.calendarPlus, size: 18),
         ),
         GlassMenuItem(
           value: IssueTimePreset.next30,
+          checked: IssueTimePreset.next30 == value.preset,
           label: context.t('issues.time.next30'),
           leading: const Icon(LucideIcons.calendarPlus, size: 18),
         ),
         GlassMenuItem(
           value: IssueTimePreset.custom,
+          checked: IssueTimePreset.custom == value.preset,
           label: context.t('issues.time.custom'),
           leading: const Icon(LucideIcons.calendarSearch, size: 18),
           dividerAbove: true,
@@ -723,7 +732,6 @@ class _ExportButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassPopupMenu<String>(
-      value: '',
       // The handler self-guards re-entry while a previous export is paging, so
       // a stray tap during export is a no-op.
       onSelected: onSelected,

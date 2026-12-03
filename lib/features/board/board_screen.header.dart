@@ -180,11 +180,15 @@ class _SprintSelector extends StatelessWidget {
               context.t('board.allSprints')
         : context.t('board.allSprints');
     return GlassPopupMenu<String?>(
-      value: selected,
       onSelected: onChanged,
       items: [
-        GlassMenuItem(value: null, label: context.t('board.allSprints')),
-        for (final s in sprints) GlassMenuItem(value: s.id, label: s.name),
+        GlassMenuItem(
+          value: null,
+          label: context.t('board.allSprints'),
+          checked: selected == null,
+        ),
+        for (final s in sprints)
+          GlassMenuItem(value: s.id, label: s.name, checked: s.id == selected),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),

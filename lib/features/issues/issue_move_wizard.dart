@@ -417,15 +417,13 @@ class _MappingRow extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: GlassPopupMenu<String>(
-              // Empty sentinel until a status is picked — it simply matches no
-              // item, so no row is shown as selected.
-              value: value ?? '',
               width: 240,
               onSelected: onChanged,
               items: [
                 for (final state in options)
                   GlassMenuItem(
                     value: state,
+                    checked: state == value,
                     label: state,
                     leading: _StateDot(hue: target.hueForState(state)),
                   ),

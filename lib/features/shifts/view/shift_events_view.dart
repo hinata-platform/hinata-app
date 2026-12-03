@@ -74,7 +74,6 @@ class _ShiftEventsViewState extends State<ShiftEventsView> {
       final choice = await showGlassMenu<String>(
         context: context,
         anchorRect: anchor,
-        value: 'current',
         items: [
           GlassMenuItem(
             value: 'all',

@@ -44,7 +44,6 @@ class NotificationSwipe extends StatelessWidget {
     final chosen = await showGlassMenu<String>(
       context: context,
       anchorRect: box.localToGlobal(Offset.zero) & box.size,
-      value: '',
       items: [
         GlassMenuItem(
           value: 'read',

@@ -126,11 +126,11 @@ class _KnowledgePlaceFieldState extends State<KnowledgePlaceField> {
       final picked = await showGlassMenu<String>(
         context: context,
         anchorRect: anchor,
-        value: current,
         width: 280,
         items: [
           GlassMenuItem(
             value: _private,
+            checked: _private == current,
             label: context.t('knowledge.place.private'),
             enabled: widget.allowPrivate,
             disabledReason: widget.allowPrivate
@@ -141,6 +141,7 @@ class _KnowledgePlaceFieldState extends State<KnowledgePlaceField> {
           // For pages everybody needs, like a guide for new colleagues.
           GlassMenuItem(
             value: _organization,
+            checked: _organization == current,
             label: context.t('knowledge.place.organization'),
             leading: Icon(
               KbPlaceGlyph.iconFor(KbPlace.organization),
@@ -151,6 +152,7 @@ class _KnowledgePlaceFieldState extends State<KnowledgePlaceField> {
           for (final (i, t) in teams.indexed)
             GlassMenuItem(
               value: '$_teamPrefix${t.id}',
+              checked: '$_teamPrefix${t.id}' == current,
               label: t.name,
               dividerAbove: i == 0,
               leading: Icon(
@@ -161,6 +163,7 @@ class _KnowledgePlaceFieldState extends State<KnowledgePlaceField> {
             ),
           GlassMenuItem(
             value: _project,
+            checked: _project == current,
             label: widget.projectId == null
                 ? context.t('knowledge.place.pickProject')
                 : context.t(

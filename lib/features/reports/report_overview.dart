@@ -193,7 +193,6 @@ class _OverviewState extends State<_Overview> {
     final format = await showGlassMenu<String>(
       context: context,
       anchorRect: anchor,
-      value: '',
       items: [
         GlassMenuItem(
           value: 'pdf',

@@ -161,11 +161,18 @@ class _AvailabilitySectionState extends State<_AvailabilityBody> {
       context: context,
       anchorRect: anchor,
       width: 260,
-      value: _calendarId ?? '',
       items: [
-        GlassMenuItem(value: '', label: _defaultCalendarLabel(context)),
+        GlassMenuItem(
+          value: '',
+          label: _defaultCalendarLabel(context),
+          checked: _calendarId == null || _calendarId!.isEmpty,
+        ),
         for (final calendar in _calendars)
-          GlassMenuItem(value: calendar.id, label: calendar.name),
+          GlassMenuItem(
+            value: calendar.id,
+            label: calendar.name,
+            checked: calendar.id == _calendarId,
+          ),
       ],
     );
     if (chosen == null || !mounted) return;
