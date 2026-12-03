@@ -1,0 +1,5 @@
+{
+  "_comment": "Hand-written store release notes for 11.2.0, in both listing languages. tool/gen_changelog.py prefers this file over anything it can derive from the commits, then runs it through the same per-store platform gate as every other source — so keep every line free of operating-system, device and store names. One line per bullet; the leading bullet character is added when the note is written. Keep it short: the Play note is capped at 480 characters including the bullets.",
+  "en": "Refreshed glass design with smoother menus, bars and transitions\nMenus and options are announced correctly by screen readers\nPush notifications register reliably on the first launch\nOn some older installations you need to sign in once more after the update\nMany smaller fixes and improvements",
+  "de": "Aufgefrischtes Glas-Design mit flüssigeren Menüs, Leisten und Übergängen\nMenüs und Optionen werden von Screenreadern richtig angesagt\nPush-Benachrichtigungen werden beim ersten Start zuverlässig eingerichtet\nAuf manchen älteren Installationen musst du dich nach dem Update einmal neu anmelden\nViele kleinere Korrekturen und Verbesserungen"
+}
