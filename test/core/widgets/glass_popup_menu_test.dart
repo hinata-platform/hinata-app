@@ -382,6 +382,55 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('an option that is on or off stays a button, not a radio', (
+    tester,
+  ) async {
+    // "Show events" in the calendar menu: ticked while on, but choosing it
+    // turns no other row off, and choosing it again turns it off.
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: GlassPopupMenu<String>(
+              onSelected: (_) {},
+              items: const [
+                GlassMenuItem<String>(
+                  value: 'events',
+                  label: 'Termine',
+                  toggled: true,
+                ),
+                GlassMenuItem<String>(
+                  value: 'short',
+                  label: 'Nur unterbesetzte',
+                  toggled: false,
+                ),
+              ],
+              child: const Text('trigger'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('trigger'));
+    await tester.pumpAndSettle();
+
+    final rows = {
+      for (final e in find.byType(lg.GlassMenuItem).evaluate())
+        (e.widget as lg.GlassMenuItem).title: e.widget as lg.GlassMenuItem,
+    };
+    expect(rows['Termine']!.semanticsChecked, isNull);
+    expect(rows['Termine']!.semanticsSelected, isTrue);
+    expect(rows['Nur unterbesetzte']!.semanticsChecked, isNull);
+    expect(rows['Nur unterbesetzte']!.semanticsSelected, isFalse);
+    expect(
+      tester.getSemantics(find.text('Termine')),
+      isNot(matchesSemantics(isInMutuallyExclusiveGroup: true)),
+    );
+    expect(find.byIcon(LucideIcons.check), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('a disabled option says why in its name', (tester) async {
     // A radio's value is its checked state, so the reason a row is greyed
     // out would go unread as a value; it joins the label instead.

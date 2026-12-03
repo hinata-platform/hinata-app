@@ -37,7 +37,11 @@ class GlassMenuItem<T> extends GlassMenuEntry<T> {
     this.disabledReason,
     this.submenu,
     this.checked,
-  });
+    this.toggled,
+  }) : assert(
+         checked == null || toggled == null,
+         'A row is either one of a choice or an option that is on or off.',
+       );
 
   /// The value reported back through [GlassPopupMenu.onSelected] when tapped.
   /// Unused on a row that opens a [submenu].
@@ -72,13 +76,20 @@ class GlassMenuItem<T> extends GlassMenuEntry<T> {
   final List<GlassMenuEntry<T>>? submenu;
 
   /// Whether this row is the one chosen, for a row that is one of a choice
-  /// (a view, a filter, a mode) or an option that is on or off; null for a row
-  /// that does something (an action, a link).
+  /// (a view, a filter, a mode); null for any other row.
   ///
   /// A row with a value carries the check mark when true and reads as a radio
-  /// button, checked or not, to a screen reader; a row without one is a
-  /// button. Set per row, so a menu can mix a choice with actions under it.
+  /// button, checked or not, to a screen reader. Set per row, so a menu can
+  /// mix a choice with actions under it.
   final bool? checked;
+
+  /// Whether an option that is on or off is on (a layer that is shown, a
+  /// filter that narrows the list); null for any other row.
+  ///
+  /// Carries the same check mark as [checked], but stays a button that reads
+  /// as selected or not: a radio would promise that choosing it turns another
+  /// row off, and that it cannot be turned off again.
+  final bool? toggled;
 }
 
 /// A line that says something and does nothing when tapped: a hint, a section
@@ -491,7 +502,8 @@ class _MenuRows<T> {
     final submenu = item.submenu;
     // A row that opens a submenu is never chosen itself.
     final radio = submenu == null && item.checked != null;
-    final selected = radio && item.checked!;
+    final toggle = submenu == null && item.toggled != null;
+    final selected = (radio && item.checked!) || (toggle && item.toggled!);
     final reason = !item.enabled ? item.disabledReason : null;
     final ink = item.color ?? tokens.ink;
     return lg.GlassMenuItem(
@@ -506,7 +518,7 @@ class _MenuRows<T> {
       // reader hears it as a checked radio (macOS reads no selected state on
       // any role) that is also selected, which is what iOS reads.
       semanticsChecked: radio ? selected : null,
-      semanticsSelected: radio ? selected : null,
+      semanticsSelected: radio || toggle ? selected : null,
       icon: item.leading,
       subtitle: reason,
       enabled: item.enabled,

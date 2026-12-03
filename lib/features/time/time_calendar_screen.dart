@@ -765,7 +765,7 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
             value: _MenuAction.events,
             label: context.t('time.calendarEvents.showLayer'),
             icon: LucideIcons.calendarSync,
-            checked: _showEvents,
+            toggled: _showEvents,
             first: true,
           ),
       ],
