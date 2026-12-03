@@ -213,6 +213,19 @@ class _CompactShellState extends State<_CompactShell> {
                 },
               ),
             ),
+            // The top bar's blur and scrim. They belong to the bar but are drawn
+            // here, under the hoisted group's slot: the floating glass reads the
+            // screen once, when the tab pill paints, and anything painted after
+            // that (the overlay) is invisible to the top bar's buttons. Drawn in
+            // the overlay, the buttons refracted sharp, undimmed content through
+            // a blurred, dimmed bar. (Hidden when immersive.)
+            if (!widget.immersive)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _TopBarBackdrop(location: widget.location, dark: dark),
+              ),
             // Black gradient scrim rising from the bottom up to the nav so content
             // dissolves beneath the floating glass pill. (Hidden when immersive.)
             // Part of the backdrop, so the pill's blur still reads it.
@@ -366,9 +379,9 @@ class CompactNavPill extends StatelessWidget {
   }
 }
 
-/// Transparent liquid-glass app bar for the compact (mobile) shell. Blurs the
-/// content scrolling beneath it and lays a subtle top-down black scrim so the
-/// status bar and title stay legible. Centered page title, brand mark on the
+/// Transparent liquid-glass app bar for the compact (mobile) shell. Its blur
+/// and top-down black scrim, which keep the status bar and title legible over
+/// content, are painted under it by [_TopBarBackdrop]. Centered page title, brand mark on the
 /// left, the always-visible action icons (search · notifications · settings)
 /// grouped in a glass capsule on the right.
 class _GlassTopBar extends StatelessWidget {
@@ -428,20 +441,8 @@ class _GlassTopBar extends StatelessWidget {
       asked: chrome.titleLeadingFor(location),
       hasActions: chrome.actionsFor(location).isNotEmpty,
     );
-    // Black scrim, strongest under the status bar, fading to nothing at the
-    // bar's lower edge. Subtle in light (keeps dark status-bar icons legible),
-    // stronger in dark.
-    //
-    // The bar reads content through a *progressive* backdrop blur — heavy at the
-    // status-bar edge, easing to perfectly sharp at the bottom (the iOS-26 look,
-    // cf. Instagram's profile header). The pill/buttons on top must NOT add
-    // their own BackdropFilter: a filter sampling an already-blurred backdrop is
-    // what produced the pixelated / "layered" blocks. Instead they are
-    // translucent frosted surfaces that simply let this one blur show through.
-    final scrimTop = dark ? 0.5 : 0.16;
-    // The docked toolbar (if any) extends the bar below the title row; the
-    // single progressive blur and this whole height cover both, so the toolbar
-    // reads as part of the same glass — no separate band.
+    // The docked toolbar (if any) extends the bar below the title row, and
+    // [_TopBarBackdrop] blurs the same height under both.
     final chromeZone = topInset + _kCompactBarHeight;
     final height = chromeZone + bottomHeight;
 
@@ -456,35 +457,15 @@ class _GlassTopBar extends StatelessWidget {
         // paints outside its box.
         clipBehavior: Clip.none,
         children: [
-          // Smooth progressive blur: strongest at the top, fading to sharp at the
-          // bottom edge so the bar dissolves into the content beneath it.
-          Positioned.fill(
-            child: ProgressiveBlur(
-              maxSigma: dark ? 14 : 12,
-              direction: ProgressiveBlurDirection.topToBottom,
-            ),
-          ),
-          // Darkening scrim over the title zone only (fades out before the
-          // toolbar so the docked controls sit on clean glass, not a dark tint).
+          // The bar's blur and scrim are painted under the floating glass, by
+          // [_TopBarBackdrop]; they used to sit here and absorb taps over the
+          // title zone, which content scrolled under the bar must still not get.
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: chromeZone,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: scrimTop),
-                    Colors.black.withValues(alpha: scrimTop * 0.4),
-                    Colors.black.withValues(alpha: 0),
-                  ],
-                  stops: const [0.0, 0.6, 1.0],
-                ),
-              ),
-            ),
+            child: const AbsorbPointer(),
           ),
           // Title row + optional docked toolbar, stacked. The GlassAppBar is a
           // transparent layout container (leading · centered title · actions)
@@ -577,6 +558,73 @@ class _GlassTopBar extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The compact top bar's blur and scrim, painted in the shell's backdrop so the
+/// floating glass above reads them.
+///
+/// The bar reads content through a *progressive* backdrop blur — heavy at the
+/// status-bar edge, easing to perfectly sharp at the bottom (the iOS-26 look).
+/// The buttons on top must NOT add their own BackdropFilter: a filter sampling
+/// an already-blurred backdrop is what produced the pixelated, "layered"
+/// blocks. They are translucent frosted surfaces that let this one blur show
+/// through.
+///
+/// Covers the title row and any toolbar the page docks under it, so the
+/// toolbar reads as part of the same glass rather than a separate band.
+class _TopBarBackdrop extends StatelessWidget {
+  const _TopBarBackdrop({required this.location, required this.dark});
+
+  final String location;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final chromeZone =
+        MediaQuery.viewPaddingOf(context).top + _kCompactBarHeight;
+    final bottomHeight = PageChromeScope.of(context).bottomHeightFor(location);
+    // Black scrim, strongest under the status bar, fading to nothing at the
+    // bar's lower edge. Subtle in light (keeps dark status-bar icons legible),
+    // stronger in dark.
+    final scrimTop = dark ? 0.5 : 0.16;
+    return IgnorePointer(
+      child: SizedBox(
+        height: chromeZone + bottomHeight,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: ProgressiveBlur(
+                maxSigma: dark ? 14 : 12,
+                direction: ProgressiveBlurDirection.topToBottom,
+              ),
+            ),
+            // Over the title zone only: it fades out before the docked toolbar
+            // so its controls sit on clean glass, not a dark tint.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: chromeZone,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: scrimTop),
+                      Colors.black.withValues(alpha: scrimTop * 0.4),
+                      Colors.black.withValues(alpha: 0),
+                    ],
+                    stops: const [0.0, 0.6, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
