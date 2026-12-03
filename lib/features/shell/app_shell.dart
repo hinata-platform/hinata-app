@@ -36,6 +36,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
         ProgressiveBlur,
         ProgressiveBlurDirection,
         GlassAppBar,
+        GlassAppBarSurfaceStyle,
         GlassTabBar,
         GlassTab,
         GlassTabBarExtraButton,
