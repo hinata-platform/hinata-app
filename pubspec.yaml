@@ -88,7 +88,7 @@ dependencies:
   # 1.24 the minimal-quality opacity floor; 1.25 menus in the root overlay
   # and hardware bilinear sampling on Flutter 3.50.
   # Pinned exactly: a glass release changes how every screen looks.
-  liquid_glass_widgets: 1.25.0
+  liquid_glass_widgets: 1.25.1
 
   # Rich text. Documents are stored as Lexical JSON, so this is both the editor
   # and the renderer; there is no second markdown path any more. The bundle
