@@ -244,6 +244,9 @@ class _AcceptInviteScreenState extends State<_AcceptInviteScreenBody> {
       // Lets a password manager capture the new password (and offer to save it
       // for this invited account) on submit.
       child: AutofillGroup(
+        // Saved only once the server accepts it (see the submit); leaving
+        // the screen after a refusal must not save what was refused.
+        onDisposeAction: AutofillContextAction.cancel,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -264,6 +267,22 @@ class _AcceptInviteScreenState extends State<_AcceptInviteScreenBody> {
             ),
             if (localAuth) ...[
               const SizedBox(height: 20),
+              if (_email != null) ...[
+                // The account the new password belongs to. Without a username
+                // in the group, iOS saves the password with no account name,
+                // and the next sign-in cannot find it.
+                TextFormField(
+                  initialValue: _email,
+                  readOnly: true,
+                  enableInteractiveSelection: false,
+                  autofillHints: const [AutofillHints.username],
+                  decoration: InputDecoration(
+                    labelText: context.t('register.email'),
+                    prefixIcon: const Icon(LucideIcons.mail),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               TextFormField(
                 controller: _password,
                 obscureText: _obscure,
