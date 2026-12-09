@@ -1,0 +1,5 @@
+• Saved sign-in details fill both fields again after biometric confirmation
+• Passwords are offered for saving only after a successful sign-in
+• Show or hide passwords and access tokens while you type
+• Refined glass components
+• Smaller fixes and improvements

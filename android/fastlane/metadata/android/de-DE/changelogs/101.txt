@@ -1,0 +1,5 @@
+• Gespeicherte Anmeldedaten füllen nach der biometrischen Bestätigung wieder beide Felder
+• Passwörter werden erst nach erfolgreicher Anmeldung zum Speichern angeboten
+• Passwörter und Zugangstoken beim Eingeben ein- und ausblenden
+• Verfeinerte Glas-Komponenten
+• Kleinere Korrekturen und Verbesserungen
