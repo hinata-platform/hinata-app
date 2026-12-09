@@ -1,5 +1,5 @@
-• Refreshed glass design with smoother menus, bars and transitions
-• Menus and options are announced correctly by screen readers
-• Push notifications register reliably on the first launch
-• On some older installations you need to sign in once more after the update
-• Many smaller fixes and improvements
+• Saved sign-in details fill both fields again after biometric confirmation
+• Passwords are offered for saving only after a successful sign-in
+• Show or hide passwords and access tokens while you type
+• Refined glass components
+• Smaller fixes and improvements
