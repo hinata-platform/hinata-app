@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show TextInput;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/widgets/hive_loader.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,6 +31,7 @@ class _SetupForm extends StatefulWidget {
 }
 
 class _SetupScreenState extends State<_SetupForm> {
+  bool _obscure = true;
   final _formKey = GlobalKey<FormState>();
   final _organization = TextEditingController();
   final _email = TextEditingController();
@@ -66,86 +68,96 @@ class _SetupScreenState extends State<_SetupForm> {
                 padding: const EdgeInsets.all(32),
                 child: Form(
                   key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        context.t('setup.title'),
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        context.t('setup.subtitle'),
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                      const SizedBox(height: 24),
-                      _field(
-                        _organization,
-                        'setup.organization',
-                        LucideIcons.building2,
-                        textCapitalization: TextCapitalization.words,
-                      ),
-                      _field(
-                        _displayName,
-                        'setup.displayName',
-                        LucideIcons.idCard,
-                        textCapitalization: TextCapitalization.words,
-                      ),
-                      _field(
-                        _email,
-                        'setup.email',
-                        LucideIcons.atSign,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        autocorrect: false,
-                        validator: (v) => v != null && v.contains('@')
-                            ? null
-                            : context.t('errors.invalidEmail'),
-                      ),
-                      _field(
-                        _username,
-                        'setup.username',
-                        LucideIcons.user,
-                        autocorrect: false,
-                        validator: (v) =>
-                            RegExp(r'^[a-zA-Z0-9._-]{3,40}$').hasMatch(v ?? '')
-                            ? null
-                            : context.t('errors.invalidUsername'),
-                      ),
-                      _field(
-                        _password,
-                        'setup.password',
-                        LucideIcons.lock,
-                        obscure: true,
-                        validator: (v) => (v ?? '').length >= 10
-                            ? null
-                            : context.t('errors.passwordTooShort'),
-                      ),
-                      if (_error != null) ...[
+                  // The first admin's username and password, so the OS or a
+                  // password manager can save them once the server took them
+                  // (see _submit) and fill them at the first sign-in.
+                  child: AutofillGroup(
+                    onDisposeAction: AutofillContextAction.cancel,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.t('setup.title'),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
                         const SizedBox(height: 8),
                         Text(
-                          _error!,
-                          style: TextStyle(color: AppColors.dangerInk),
-                          textAlign: TextAlign.center,
+                          context.t('setup.subtitle'),
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
+                        const SizedBox(height: 24),
+                        _field(
+                          _organization,
+                          'setup.organization',
+                          LucideIcons.building2,
+                          textCapitalization: TextCapitalization.words,
+                        ),
+                        _field(
+                          _displayName,
+                          'setup.displayName',
+                          LucideIcons.idCard,
+                          textCapitalization: TextCapitalization.words,
+                        ),
+                        _field(
+                          _email,
+                          'setup.email',
+                          LucideIcons.atSign,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          autocorrect: false,
+                          validator: (v) => v != null && v.contains('@')
+                              ? null
+                              : context.t('errors.invalidEmail'),
+                        ),
+                        _field(
+                          _username,
+                          'setup.username',
+                          LucideIcons.user,
+                          autofillHints: const [AutofillHints.newUsername],
+                          autocorrect: false,
+                          validator: (v) =>
+                              RegExp(
+                                r'^[a-zA-Z0-9._-]{3,40}$',
+                              ).hasMatch(v ?? '')
+                              ? null
+                              : context.t('errors.invalidUsername'),
+                        ),
+                        _field(
+                          _password,
+                          'setup.password',
+                          LucideIcons.lock,
+                          obscure: true,
+                          autofillHints: const [AutofillHints.newPassword],
+                          validator: (v) => (v ?? '').length >= 10
+                              ? null
+                              : context.t('errors.passwordTooShort'),
+                        ),
+                        if (_error != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _error!,
+                            style: TextStyle(color: AppColors.dangerInk),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: HiveLoader(
+                                    strokeWidth: 2,
+                                    color: AppColors.primary,
+                                  ),
+                                )
+                              : Text(context.t('setup.action')),
                         ),
                       ],
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: _submitting ? null : _submit,
-                        child: _submitting
-                            ? SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: HiveLoader(
-                                  strokeWidth: 2,
-                                  color: AppColors.primary,
-                                ),
-                              )
-                            : Text(context.t('setup.action')),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -171,7 +183,7 @@ class _SetupScreenState extends State<_SetupForm> {
       padding: const EdgeInsets.only(bottom: 14),
       child: TextFormField(
         controller: controller,
-        obscureText: obscure,
+        obscureText: obscure && _obscure,
         keyboardType: keyboardType,
         autofillHints: autofillHints,
         autocorrect: autocorrect,
@@ -179,6 +191,15 @@ class _SetupScreenState extends State<_SetupForm> {
         decoration: InputDecoration(
           labelText: context.t(labelKey),
           prefixIcon: Icon(icon),
+          suffixIcon: obscure
+              ? IconButton(
+                  tooltip: context.t(
+                    _obscure ? 'auth.showPassword' : 'auth.hidePassword',
+                  ),
+                  icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                )
+              : null,
         ),
         validator:
             validator ??
@@ -204,6 +225,7 @@ class _SetupScreenState extends State<_SetupForm> {
         adminPassword: _password.text,
       );
       if (mounted) {
+        TextInput.finishAutofillContext();
         context.read<AppConfigBloc>().add(const SetupFinished());
       }
     } on ApiFailure catch (failure) {

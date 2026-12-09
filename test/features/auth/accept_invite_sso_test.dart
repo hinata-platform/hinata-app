@@ -101,7 +101,11 @@ void main() {
   }
 
   final joinButton = find.byIcon(LucideIcons.shield);
-  final passwordField = find.byType(TextFormField);
+  // The account's email sits above it, read-only, for the password manager.
+  final passwordField = find.widgetWithText(
+    TextFormField,
+    'invite.passwordLabel',
+  );
 
   testWidgets('with local sign-in off, the invitation is followed with SSO', (
     tester,

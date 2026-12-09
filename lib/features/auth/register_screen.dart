@@ -141,6 +141,9 @@ class _RegisterScreenState extends State<_RegisterScreenBody> {
       // Groups every credential field so a password manager can capture the
       // whole set and offer to save it once the account is created.
       child: AutofillGroup(
+        // Saved only once the server accepts it (see the submit); leaving
+        // the screen after a refusal must not save what was refused.
+        onDisposeAction: AutofillContextAction.cancel,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

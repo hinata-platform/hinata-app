@@ -819,19 +819,14 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
     );
   }
 
-  /// Dismiss the keyboard whenever the app leaves the foreground. If a TextField
-  /// is still focused (keyboard up) when iOS snapshots the app for the background,
-  /// UIKit's own keyboard layout (TUIKeyboardContentView / UIKeyboardImpl) logs a
-  /// spurious "Unable to simultaneously satisfy constraints" warning — its
-  /// internal 250 vs. 216 height conflict, not ours. Unfocusing first removes the
-  /// trigger so the keyboard is already gone before the snapshot is taken.
+  /// Must not change focus. On iOS and Android, Face ID for a keychain entry or
+  /// a password manager's own prompt makes the app inactive, and the saved
+  /// credentials then arrive on the focused field's text input connection;
+  /// with focus dropped there is no connection and Flutter discards them (see
+  /// test/app/credential_autofill_test.dart). On desktop and the web the
+  /// framework parks focus on its own while the app is inactive.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden) {
-      FocusManager.instance.primaryFocus?.unfocus();
-    }
     // Coming back to the foreground is the retry hook for the time-zone sync:
     // the sign-in attempt may have had no network, or the account may simply
     // never have been stamped. Once the two agree, this costs nothing — no
