@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/field_border.dart';
 import '../../core/widgets/folded_hint.dart';
 import '../../core/widgets/hive_widgets.dart';
+import '../../core/widgets/secret_reveal.dart';
 import '../../core/theme/app_type.dart';
 
 /// Tone of an [AdminNote] — drives its tint, rim and glyph colour.
@@ -234,20 +235,23 @@ class AdminField extends StatelessWidget {
         keyboardType == TextInputType.emailAddress;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: TextFormField(
-        initialValue: initialValue,
-        obscureText: isSecret,
-        keyboardType: keyboardType,
-        autocorrect: !noAutocorrect,
-        enableSuggestions: !isSecret,
-        style: TextStyle(fontSize: AppType.body, color: AppColors.ink),
-        decoration: adminInputDecoration(
-          context,
-          label: label,
-          hint: hint,
-          helper: isSecret ? context.t('admin.secretHint') : null,
+      child: SecretReveal(
+        enabled: isSecret,
+        builder: (context, obscured, toggle) => TextFormField(
+          initialValue: initialValue,
+          obscureText: obscured,
+          keyboardType: keyboardType,
+          autocorrect: !noAutocorrect,
+          enableSuggestions: !isSecret,
+          style: TextStyle(fontSize: AppType.body, color: AppColors.ink),
+          decoration: adminInputDecoration(
+            context,
+            label: label,
+            hint: hint,
+            helper: isSecret ? context.t('admin.secretHint') : null,
+          ).copyWith(suffixIcon: toggle),
+          onChanged: onChanged,
         ),
-        onChanged: onChanged,
       ),
     );
   }
@@ -554,21 +558,24 @@ class _ProviderTileState extends State<ProviderTile> {
               for (final (key, label, secret) in widget.fields)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: TextFormField(
-                    initialValue: (widget.section[key] as String?) ?? '',
-                    obscureText: secret,
-                    autocorrect: false,
-                    enableSuggestions: !secret,
-                    style: TextStyle(
-                      fontSize: AppType.body,
-                      color: AppColors.ink,
+                  child: SecretReveal(
+                    enabled: secret,
+                    builder: (context, obscured, toggle) => TextFormField(
+                      initialValue: (widget.section[key] as String?) ?? '',
+                      obscureText: obscured,
+                      autocorrect: false,
+                      enableSuggestions: !secret,
+                      style: TextStyle(
+                        fontSize: AppType.body,
+                        color: AppColors.ink,
+                      ),
+                      decoration: adminInputDecoration(
+                        context,
+                        label: label,
+                        helper: secret ? context.t('admin.secretHint') : null,
+                      ).copyWith(suffixIcon: toggle),
+                      onChanged: (value) => widget.section[key] = value,
                     ),
-                    decoration: adminInputDecoration(
-                      context,
-                      label: label,
-                      helper: secret ? context.t('admin.secretHint') : null,
-                    ),
-                    onChanged: (value) => widget.section[key] = value,
                   ),
                 ),
               for (final (key, label) in widget.toggles)

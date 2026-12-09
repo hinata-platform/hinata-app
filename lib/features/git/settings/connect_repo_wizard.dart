@@ -11,6 +11,7 @@ import '../../../core/models/work_models.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/hex_mark.dart';
+import '../../../core/widgets/secret_reveal.dart';
 import '../../sprint/modals/glass_modal.dart';
 import '../git_tokens.dart';
 import '../widgets/provider_glyph.dart';
@@ -994,15 +995,17 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
         const SizedBox(height: 14),
         GlassField(
           label: context.t('git.connect.accessTokenLabel'),
-          child: TextField(
-            controller: _tokenCtrl,
-            obscureText: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            onChanged: (_) => setState(() {}),
-            style: const TextStyle(fontFamily: AppTheme.fontMono),
-            decoration: glassInputDecoration(
-              hint: 'glpat-••••••••••••••••••••',
+          child: SecretReveal(
+            builder: (context, obscured, toggle) => TextField(
+              controller: _tokenCtrl,
+              obscureText: obscured,
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: (_) => setState(() {}),
+              style: const TextStyle(fontFamily: AppTheme.fontMono),
+              decoration: glassInputDecoration(
+                hint: 'glpat-••••••••••••••••••••',
+              ).copyWith(suffixIcon: toggle),
             ),
           ),
         ),

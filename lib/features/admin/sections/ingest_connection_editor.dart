@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/hue_colors.dart';
 import '../../../core/widgets/hive_loader.dart';
 import '../../../core/widgets/hive_widgets.dart';
+import '../../../core/widgets/secret_reveal.dart';
 import '../../sprint/modals/glass_modal.dart';
 import '../../../core/widgets/folded_hint.dart';
 import 'ingest_connections_cubit.dart';
@@ -515,22 +516,26 @@ class _IngestConnectionEditorState extends State<_IngestConnectionEditor> {
         keyboardType == TextInputType.emailAddress;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: TextFormField(
-        controller: controller,
-        obscureText: obscure,
-        keyboardType: keyboardType,
-        autocorrect: !noAutocorrect,
-        enableSuggestions: !obscure,
-        inputFormatters: keyboardType == TextInputType.number
-            ? [FilteringTextInputFormatter.digitsOnly]
-            : null,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          helperText: helper,
-          helperMaxLines: 2,
+      child: SecretReveal(
+        enabled: obscure,
+        builder: (context, obscured, toggle) => TextFormField(
+          controller: controller,
+          obscureText: obscured,
+          keyboardType: keyboardType,
+          autocorrect: !noAutocorrect,
+          enableSuggestions: !obscure,
+          inputFormatters: keyboardType == TextInputType.number
+              ? [FilteringTextInputFormatter.digitsOnly]
+              : null,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: hint,
+            helperText: helper,
+            helperMaxLines: 2,
+            suffixIcon: toggle,
+          ),
+          onChanged: (_) => setState(() {}),
         ),
-        onChanged: (_) => setState(() {}),
       ),
     );
   }
