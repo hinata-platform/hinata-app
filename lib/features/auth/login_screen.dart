@@ -66,6 +66,11 @@ class _LoginScreenState extends State<_LoginScreenBody>
   final _formKey = GlobalKey<FormState>();
   final _identifier = TextEditingController();
   final _password = TextEditingController();
+  bool _obscure = true;
+
+  /// Whether the password in the fields went to the server, so that an
+  /// accepted sign-in may offer to save it (and a single sign-on may not).
+  bool _passwordSubmitted = false;
   List<SsoProvider> _providers = const [];
   _SsoDiscovery _ssoDiscovery = _SsoDiscovery.loading;
 
@@ -229,6 +234,19 @@ class _LoginScreenState extends State<_LoginScreenBody>
         listener: _onConfigChanged,
         child: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
+            // The server accepted the password (a second factor may still be
+            // due): only now may the OS or password manager offer to save it.
+            // Offering on submit saved mistyped passwords over good ones. A
+            // single sign-on ends here too, but saves nothing: it never used
+            // what sits in the fields.
+            if (_passwordSubmitted &&
+                (state.status == AuthStatus.authenticated ||
+                    state.status == AuthStatus.twoFactorRequired)) {
+              _passwordSubmitted = false;
+              TextInput.finishAutofillContext();
+            } else if (state.errorKey != null) {
+              _passwordSubmitted = false;
+            }
             if (state.errorKey != null) {
               showGlassErrorToast(context, context.t(state.errorKey!));
             }
@@ -248,8 +266,11 @@ class _LoginScreenState extends State<_LoginScreenBody>
                 key: _formKey,
                 // Groups the identifier + password fields so the OS/password
                 // manager fills both when a saved credential is picked, and can
-                // offer to save the pair on submit.
+                // offer to save the pair once the server accepted it.
                 child: AutofillGroup(
+                  // Saving happens in the AuthBloc listener above. Leaving the
+                  // screen after a refusal must not save what was refused.
+                  onDisposeAction: AutofillContextAction.cancel,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -293,12 +314,24 @@ class _LoginScreenState extends State<_LoginScreenBody>
                         TextFormField(
                           controller: _password,
                           enabled: !busy,
-                          obscureText: true,
+                          obscureText: _obscure,
                           autofillHints: const [AutofillHints.password],
                           textInputAction: TextInputAction.done,
                           decoration: InputDecoration(
                             labelText: context.t('auth.password'),
                             prefixIcon: const Icon(LucideIcons.lock),
+                            suffixIcon: IconButton(
+                              tooltip: context.t(
+                                _obscure
+                                    ? 'auth.showPassword'
+                                    : 'auth.hidePassword',
+                              ),
+                              icon: Icon(
+                                _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
+                            ),
                           ),
                           validator: (v) => (v == null || v.isEmpty)
                               ? context.t('errors.required')
@@ -484,9 +517,7 @@ class _LoginScreenState extends State<_LoginScreenBody>
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      // Commit the autofill context so the OS/password manager can offer to
-      // save or update the entered credentials.
-      TextInput.finishAutofillContext();
+      _passwordSubmitted = true;
       context.read<AuthBloc>().add(
         LoginSubmitted(_identifier.text.trim(), _password.text),
       );

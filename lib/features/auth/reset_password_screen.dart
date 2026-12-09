@@ -150,6 +150,9 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
       // Pairs the new + confirm password fields so a manager can capture and
       // save the updated password.
       child: AutofillGroup(
+        // Saved only once the server accepts it (see the submit); leaving
+        // the screen after a refusal must not save what was refused.
+        onDisposeAction: AutofillContextAction.cancel,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
