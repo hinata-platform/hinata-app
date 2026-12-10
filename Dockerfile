@@ -30,6 +30,26 @@ RUN flutter pub get
 # class of canvas/UI rendering glitches vs. the CanvasKit JS build.
 RUN flutter build web --wasm --release
 
+# ---- Platform runtime (k3s on the Mac mini): build with `--target platform` ----
+# Unprivileged nginx on port 8080 with a read-only root filesystem. The two
+# files written at start (config.js and the Connect-challenge include) live in
+# /tmp (an emptyDir in the cluster) and are linked into place. The legacy stage
+# below stays the default target, so existing Compose deployments are unaffected.
+FROM docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS platform
+USER root
+RUN apk upgrade --no-cache
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+RUN sed -i -e 's/listen       80;/listen       8080;/' -e '/listen       \[::\]:80;/d' /etc/nginx/conf.d/default.conf \
+ && grep -q 'listen       8080;' /etc/nginx/conf.d/default.conf
+COPY --from=build /app/build/web /usr/share/nginx/html
+COPY deploy/well-known/ /usr/share/nginx/html/.well-known/
+COPY deploy/docker-entrypoint.d/40-hinata-config.sh /docker-entrypoint.d/40-hinata-config.sh
+RUN chmod +x /docker-entrypoint.d/40-hinata-config.sh \
+ && rm -f /usr/share/nginx/html/config.js && ln -s /tmp/config.js /usr/share/nginx/html/config.js \
+ && ln -s /tmp/hinata-challenge.inc /etc/nginx/conf.d/hinata-challenge.inc
+USER 101
+EXPOSE 8080
+
 # ---- Runtime stage: serve the static build via nginx ----
 FROM nginx:1.30-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf

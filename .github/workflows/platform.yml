@@ -1,0 +1,29 @@
+name: Platform (k3s)
+
+# Builds the ARM64 image for the k3s platform on the Mac mini: scanned, signed,
+# with SBOM, then rolled out by Argo CD via the deploy repository. Every push to
+# main rolls out here, next to the Compose deployments that ci.yml updates; there
+# is no separate platform branch any more.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: platform-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+    uses: hinata-platform/platform-pipeline/.github/workflows/platform-build.yml@5cd1c7e29697b700fa5f510194e01d5d3d936459
+    with:
+      image: hinata-app
+      target: platform
+      deploy_file: apps/app/app.yaml
+    secrets:
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+      COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+      DEPLOY_REPO_KEY: ${{ secrets.DEPLOY_REPO_KEY }}
