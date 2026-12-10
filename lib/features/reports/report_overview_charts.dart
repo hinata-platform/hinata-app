@@ -1,40 +1,38 @@
 part of 'report_overview.dart';
 
-/// The four figures over the cards: open, new and done in the span, and the
-/// time recorded in it.
+/// The four figures over the cards: open at the period's end, new and done in
+/// the period, and the time recorded in it.
 class _Figures extends StatelessWidget {
-  const _Figures({required this.overview, required this.open});
+  const _Figures({
+    required this.overview,
+    required this.open,
+    required this.openLabel,
+  });
 
   final ReportOverview overview;
+
+  /// Open on the period's last day, and the words for it.
   final int open;
+  final String openLabel;
 
   @override
   Widget build(BuildContext context) {
     final tiles = [
-      (LucideIcons.inbox, context.t('reports.overview.open'), '$open'),
+      (LucideIcons.inbox, openLabel, '$open'),
       (
         LucideIcons.circlePlus,
-        context.t(
-          'reports.overview.created',
-          variables: {'days': '${overview.days}'},
-        ),
-        '${overview.createdInSpan}',
+        context.t('reports.overview.created'),
+        '${overview.createdInPeriod}',
       ),
       (
         LucideIcons.circleCheck,
-        context.t(
-          'reports.overview.resolved',
-          variables: {'days': '${overview.days}'},
-        ),
-        '${overview.resolvedInSpan}',
+        context.t('reports.overview.resolved'),
+        '${overview.resolvedInPeriod}',
       ),
       (
         LucideIcons.timer,
-        context.t(
-          'reports.overview.recorded',
-          variables: {'days': '${overview.days}'},
-        ),
-        fmtDuration(context, overview.minutesInSpan),
+        context.t('reports.overview.recorded'),
+        fmtDuration(context, overview.minutesInPeriod),
       ),
     ];
     return FigureTiles(
@@ -52,15 +50,15 @@ class _Figures extends StatelessWidget {
   }
 }
 
-/// Open issues over the span as a honey area, with the straight line it would
-/// follow to zero dashed beside it.
+/// Open issues over the period as a honey area, with the straight line it
+/// would follow to zero dashed beside it.
 class _Trend extends StatelessWidget {
-  const _Trend({required this.points, required this.days});
+  const _Trend({required this.points, required this.axis});
 
-  final List<OverviewDay> points;
+  final List<OverviewPoint> points;
 
-  /// The span, for the axis' first label.
-  final int days;
+  /// The words under the first and the last point.
+  final ({String start, String end}) axis;
 
   @override
   Widget build(BuildContext context) {
@@ -120,15 +118,7 @@ class _Trend extends StatelessWidget {
                 interval: last <= 0 ? 1 : last,
                 getTitlesWidget: (value, meta) => SideTitleWidget(
                   meta: meta,
-                  child: Text(
-                    value <= 0
-                        ? context.t(
-                            'reports.windowStart',
-                            variables: {'days': '$days'},
-                          )
-                        : context.t('reports.windowEnd'),
-                    style: label,
-                  ),
+                  child: Text(value <= 0 ? axis.start : axis.end, style: label),
                 ),
               ),
             ),
@@ -137,9 +127,7 @@ class _Trend extends StatelessWidget {
           lineTouchData: const LineTouchData(enabled: false),
           lineBarsData: [
             LineChartBarData(
-              spots: [
-                for (final p in points) FlSpot(p.day.toDouble(), p.ideal),
-              ],
+              spots: [for (final p in points) FlSpot(p.at.toDouble(), p.ideal)],
               color: AppColors.inkFaint,
               barWidth: 1.4,
               dashArray: const [5, 5],
@@ -147,7 +135,7 @@ class _Trend extends StatelessWidget {
             ),
             LineChartBarData(
               spots: [
-                for (final p in points) FlSpot(p.day.toDouble(), p.remaining),
+                for (final p in points) FlSpot(p.at.toDouble(), p.remaining),
               ],
               color: colors[2],
               barWidth: 2.6,

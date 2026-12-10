@@ -29,13 +29,13 @@ class ReportPdfData {
     required this.burndownRemaining,
     required this.pdfTitleLabel,
     required this.totalIssuesLabel,
-    required this.openOverDaysLabel,
+    required this.openInPeriodLabel,
     required this.breakdownsLabel,
     required this.burndownTitleLabel,
     required this.openRemainingLabel,
     required this.noDataLabel,
     required this.axisStartLabel,
-    required this.axisTodayLabel,
+    required this.axisEndLabel,
     required this.pageFooterTemplate,
     this.logoBytes,
   });
@@ -53,19 +53,19 @@ class ReportPdfData {
   final String generatedAtLabel;
   final int totalIssues;
   final List<PdfSection> sections;
-  // (dayIndex, remaining, ideal) — empty when no trend data is available.
-  final List<({int day, double remaining, double ideal})> burndown;
+  // (point index, remaining, ideal) — empty when no trend data is available.
+  final List<({int at, double remaining, double ideal})> burndown;
   final int burndownRemaining;
 
   final String pdfTitleLabel;
   final String totalIssuesLabel;
-  final String openOverDaysLabel;
+  final String openInPeriodLabel;
   final String breakdownsLabel;
   final String burndownTitleLabel;
   final String openRemainingLabel;
   final String noDataLabel;
   final String axisStartLabel;
-  final String axisTodayLabel;
+  final String axisEndLabel;
   final String pageFooterTemplate;
 }
 
@@ -276,7 +276,7 @@ pw.Widget _summaryRow(ReportPdfData data) {
   return pw.Row(
     children: [
       stat('${data.totalIssues}', data.totalIssuesLabel),
-      stat('${data.burndownRemaining}', data.openOverDaysLabel),
+      stat('${data.burndownRemaining}', data.openInPeriodLabel),
       stat('${data.sections.length}', data.breakdownsLabel),
     ],
   );
@@ -335,7 +335,7 @@ pw.Widget _burndownSection(ReportPdfData data) {
                 [0, lastDay],
                 divisions: false,
                 buildLabel: (v) => pw.Text(
-                  v == 0 ? data.axisStartLabel : data.axisTodayLabel,
+                  v == 0 ? data.axisStartLabel : data.axisEndLabel,
                   style: const pw.TextStyle(fontSize: 8, color: _inkFaint),
                 ),
               ),
@@ -356,7 +356,7 @@ pw.Widget _burndownSection(ReportPdfData data) {
                 color: _inkFaint,
                 data: [
                   for (final p in data.burndown)
-                    pw.PointChartValue(p.day.toDouble(), p.ideal),
+                    pw.PointChartValue(p.at.toDouble(), p.ideal),
                 ],
               ),
               pw.LineDataSet(
@@ -370,7 +370,7 @@ pw.Widget _burndownSection(ReportPdfData data) {
                 color: _accentStrong,
                 data: [
                   for (final p in data.burndown)
-                    pw.PointChartValue(p.day.toDouble(), p.remaining),
+                    pw.PointChartValue(p.at.toDouble(), p.remaining),
                 ],
               ),
             ],

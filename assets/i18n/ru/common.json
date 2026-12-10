@@ -2644,27 +2644,22 @@
     "generatedPrefix": "Создано",
     "page": "стр.",
     "copied": "{{format}} скопирован в буфер обмена",
-    "burndown": "Диаграмма сгорания · последние {{days}} дней",
+    "burndown": "Диаграмма сгорания · {{period}}",
     "remaining": "Осталось открытых: {{count}}",
-    "windowStart": "−{{days}} дн.",
     "windowEnd": "сегодня",
     "empty": "Для этого отчёта пока нет данных.",
     "issues-by-state": "Задачи по статусам",
     "issues-by-priority": "Задачи по приоритетам",
     "issues-by-assignee": "Задачи по исполнителям",
-    "time-per-activity": "Время по видам работ ({{days}} дней)",
+    "time-per-activity": "Время по видам работ ({{period}})",
     "pdf": {
       "title": "Отчёт по проекту",
       "generated": "Создано {{date}}",
-      "openOverDays": "Открытые (последние {{days}} дней)",
+      "openInPeriod": "Открытые ({{period}})",
       "breakdowns": "Разрезы",
       "pageFooter": "{{org}} · стр. {page}/{pages}"
     },
     "pickProject": "Выбрать проект",
-    "span": {
-      "month": "30 дней",
-      "quarter": "90 дней"
-    },
     "overview": {
       "trend": "Как меняется число открытых задач?",
       "budget": "Как заполняется бюджет?",
@@ -2673,11 +2668,19 @@
       "people": "Кто над чем работает?",
       "activities": "На что уходит время?",
       "open": "Открыто",
-      "created": "Новые за {{days}} дней",
-      "resolved": "Готово за {{days}} дней",
-      "recorded": "Записано за {{days}} дней"
+      "created": "Новые за период",
+      "resolved": "Выполнены за период",
+      "recorded": "Учтено за период",
+      "openOn": "Открыто на {{date}}"
     },
-    "unassigned": "Не назначено"
+    "unassigned": "Не назначено",
+    "period": {
+      "title": "Период",
+      "pick": "Выбрать период…",
+      "lastDays": "Последние {{days}} дней",
+      "thisMonth": "Этот месяц",
+      "thisYear": "Этот год"
+    }
   },
   "knowledge": {
     "title": "База знаний",
@@ -6517,5 +6520,19 @@
       "record": "Внести",
       "recorded": "Обжалование внесено."
     }
+  },
+  "period": {
+    "unit": {
+      "day": "Дни",
+      "month": "Месяцы",
+      "year": "Годы"
+    },
+    "prompt": "Одно касание — один, два — период",
+    "pickEnd": "выберите конец или примените",
+    "apply": "Применить",
+    "previousYear": "Предыдущий год",
+    "nextYear": "Следующий год",
+    "previousYears": "Более ранние годы",
+    "nextYears": "Более поздние годы"
   }
 }

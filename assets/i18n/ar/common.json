@@ -2644,27 +2644,22 @@
     "generatedPrefix": "أُنشئ",
     "page": "صفحة",
     "copied": "نُسخ بصيغة {{format}} إلى الحافظة",
-    "burndown": "مخطط الإنجاز · آخر {{days}} يومًا",
+    "burndown": "مخطط الإنجاز · {{period}}",
     "remaining": "بقيت {{count}} مهمة مفتوحة",
-    "windowStart": "−{{days}} ي",
     "windowEnd": "اليوم",
     "empty": "لا توجد بيانات لهذا التقرير بعد.",
     "issues-by-state": "المهام حسب الحالة",
     "issues-by-priority": "المهام حسب الأولوية",
     "issues-by-assignee": "المهام حسب المسؤول",
-    "time-per-activity": "الوقت حسب النشاط ({{days}} يومًا)",
+    "time-per-activity": "الوقت حسب النشاط ({{period}})",
     "pdf": {
       "title": "تقرير المشروع",
       "generated": "أُنشئ في {{date}}",
-      "openOverDays": "المفتوحة (آخر {{days}} يومًا)",
+      "openInPeriod": "المفتوحة ({{period}})",
       "breakdowns": "التفصيلات",
       "pageFooter": "{{org}} · صفحة {page}/{pages}"
     },
     "pickProject": "اختر مشروعًا",
-    "span": {
-      "month": "30 يومًا",
-      "quarter": "90 يومًا"
-    },
     "overview": {
       "trend": "كيف تتطور المهام المفتوحة؟",
       "budget": "كيف تمتلئ الميزانية؟",
@@ -2673,11 +2668,19 @@
       "people": "من يعمل على ماذا؟",
       "activities": "أين يذهب الوقت؟",
       "open": "مفتوحة",
-      "created": "جديدة خلال {{days}} يومًا",
-      "resolved": "منجزة خلال {{days}} يومًا",
-      "recorded": "مسجَّل خلال {{days}} يومًا"
+      "created": "جديدة في الفترة",
+      "resolved": "منجزة في الفترة",
+      "recorded": "مسجّل في الفترة",
+      "openOn": "المفتوحة في {{date}}"
     },
-    "unassigned": "غير مُسنَد"
+    "unassigned": "غير مُسنَد",
+    "period": {
+      "title": "الفترة",
+      "pick": "اختر فترة…",
+      "lastDays": "آخر {{days}} يومًا",
+      "thisMonth": "هذا الشهر",
+      "thisYear": "هذه السنة"
+    }
   },
   "knowledge": {
     "title": "قاعدة المعرفة",
@@ -6517,5 +6520,19 @@
       "record": "تسجيل",
       "recorded": "سُجّل الاعتراض."
     }
+  },
+  "period": {
+    "unit": {
+      "day": "أيام",
+      "month": "أشهر",
+      "year": "سنوات"
+    },
+    "prompt": "انقر مرة لاختيار واحد، ومرتين لفترة",
+    "pickEnd": "اختر النهاية أو طبّق",
+    "apply": "تطبيق",
+    "previousYear": "السنة السابقة",
+    "nextYear": "السنة التالية",
+    "previousYears": "سنوات سابقة",
+    "nextYears": "سنوات لاحقة"
   }
 }

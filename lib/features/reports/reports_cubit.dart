@@ -38,9 +38,12 @@ class ReportsCubit extends Cubit<void> {
       ? await _projects.project(id)
       : (await _projects.searchProjects(size: 1)).projects.firstOrNull;
 
-  /// Every figure of one project over the last [days], in one request.
-  Future<ReportOverview> overview(String projectId, {required int days}) =>
-      _dashboard.overview(projectId, days: days);
+  /// Every figure of one project from [from] to [to], in one request.
+  Future<ReportOverview> overview(
+    String projectId, {
+    required DateTime from,
+    required DateTime to,
+  }) => _dashboard.overview(projectId, from: from, to: to);
 
   /// The people the report names, and only those.
   Future<List<DirectoryUser>> usersByIds(List<String> ids) =>

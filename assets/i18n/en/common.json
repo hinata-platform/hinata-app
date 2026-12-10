@@ -2644,27 +2644,22 @@
     "generatedPrefix": "Generated",
     "page": "page",
     "copied": "{{format}} copied to clipboard",
-    "burndown": "Burndown · last {{days}} days",
+    "burndown": "Burndown · {{period}}",
     "remaining": "{{count}} open remaining",
-    "windowStart": "−{{days}}d",
     "windowEnd": "today",
     "empty": "No data for this report yet.",
     "issues-by-state": "Issues by state",
     "issues-by-priority": "Issues by priority",
     "issues-by-assignee": "Issues by assignee",
-    "time-per-activity": "Time per activity ({{days}} days)",
+    "time-per-activity": "Time per activity ({{period}})",
     "pdf": {
       "title": "Project report",
       "generated": "Generated {{date}}",
-      "openOverDays": "Open (last {{days}} days)",
+      "openInPeriod": "Open ({{period}})",
       "breakdowns": "Breakdowns",
       "pageFooter": "{{org}} · page {page}/{pages}"
     },
     "pickProject": "Pick a project",
-    "span": {
-      "month": "30 days",
-      "quarter": "90 days"
-    },
     "overview": {
       "trend": "How do the open issues develop?",
       "budget": "How does the budget fill?",
@@ -2673,11 +2668,19 @@
       "people": "Who works on what?",
       "activities": "Where does the time go?",
       "open": "Open",
-      "created": "New in {{days}} days",
-      "resolved": "Done in {{days}} days",
-      "recorded": "Recorded in {{days}} days"
+      "created": "New in the period",
+      "resolved": "Done in the period",
+      "recorded": "Recorded in the period",
+      "openOn": "Open on {{date}}"
     },
-    "unassigned": "Unassigned"
+    "unassigned": "Unassigned",
+    "period": {
+      "title": "Period",
+      "pick": "Choose a period…",
+      "lastDays": "Last {{days}} days",
+      "thisMonth": "This month",
+      "thisYear": "This year"
+    }
   },
   "knowledge": {
     "title": "Knowledge base",
@@ -6517,5 +6520,19 @@
       "record": "Enter",
       "recorded": "Appeal entered."
     }
+  },
+  "period": {
+    "unit": {
+      "day": "Days",
+      "month": "Months",
+      "year": "Years"
+    },
+    "prompt": "Pick the start – then the end for a span",
+    "pickEnd": "pick the end or apply",
+    "apply": "Apply",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "previousYears": "Earlier years",
+    "nextYears": "Later years"
   }
 }

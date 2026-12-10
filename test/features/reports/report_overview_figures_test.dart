@@ -17,6 +17,8 @@ void main() {
   final overview = ReportOverview(
     projectId: 'p1',
     days: 90,
+    from: DateTime(2026, 7, 20),
+    to: DateTime(2026, 10, 17),
     byState: const {'Open': 4, 'Done': 6},
     byPriority: const {'HIGH': 3},
     byAssignee: const {'u1': 2, ReportOverview.unassigned: 1},
@@ -33,6 +35,49 @@ void main() {
     // The straight line runs from the first day's count to zero.
     expect(burn.points.first.ideal, 4.0);
     expect(burn.points.last.ideal, 0.0);
+  });
+
+  test('a period that ended before today ends at what was open then', () {
+    final past = ReportOverview(
+      projectId: 'p1',
+      byState: const {'Open': 4, 'Done': 6},
+      trend: [day(1, 2, 0), day(2, 0, 1), day(3, 1, 0)],
+      // Since the period: three created, one of which is still open, and two
+      // resolved that were open on its last day.
+      createdAfter: 3,
+      resolvedAfter: 2,
+    );
+
+    final burn = burndownOf(past, {'Done'});
+
+    expect(burn.remaining, 3);
+    expect(burn.points.map((p) => p.remaining), [3.0, 2.0, 3.0]);
+  });
+
+  test('the answer carries its period, its buckets and what moved after', () {
+    final parsed = ReportOverview.fromJson(const {
+      'projectId': 'p1',
+      'days': 365,
+      'from': '2025-01-01',
+      'to': '2025-12-31',
+      'bucket': 'WEEK',
+      'createdAfter': 5,
+      'resolvedAfter': 7,
+      'trend': [
+        {'date': '2025-01-01', 'created': 1, 'resolved': 0},
+      ],
+    });
+
+    expect(parsed.from, DateTime(2025));
+    expect(parsed.to, DateTime(2025, 12, 31));
+    expect(parsed.bucket, TrendBucket.week);
+    expect(parsed.createdAfter, 5);
+    expect(parsed.resolvedAfter, 7);
+    expect(
+      ReportOverview.fromJson(const {'projectId': 'p1'}).bucket,
+      TrendBucket.day,
+      reason: 'a server before HP-18 counts days',
+    );
   });
 
   test('fewer than two days draw no trend but still count the open', () {
@@ -73,6 +118,8 @@ void main() {
 
     expect(json['project'], 'Hinata');
     expect(json['days'], 90);
+    expect(json['from'], '2026-07-20');
+    expect(json['to'], '2026-10-17');
     expect(json['generatedAt'], '2026-10-17T12:00:00.000Z');
     expect((json['reports'] as Map).keys, [
       'issues-by-state',

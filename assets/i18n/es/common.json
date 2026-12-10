@@ -2644,27 +2644,22 @@
     "generatedPrefix": "Generado",
     "page": "página",
     "copied": "{{format}} copiado al portapapeles",
-    "burndown": "Burndown · últimos {{days}} días",
+    "burndown": "Burndown · {{period}}",
     "remaining": "{{count}} abiertas pendientes",
-    "windowStart": "−{{days}} d",
     "windowEnd": "hoy",
     "empty": "Todavía no hay datos para este informe.",
     "issues-by-state": "Incidencias por estado",
     "issues-by-priority": "Incidencias por prioridad",
     "issues-by-assignee": "Incidencias por responsable",
-    "time-per-activity": "Tiempo por actividad ({{days}} días)",
+    "time-per-activity": "Tiempo por actividad ({{period}})",
     "pdf": {
       "title": "Informe del proyecto",
       "generated": "Generado el {{date}}",
-      "openOverDays": "Abiertas (últimos {{days}} días)",
+      "openInPeriod": "Abiertas ({{period}})",
       "breakdowns": "Desgloses",
       "pageFooter": "{{org}} · página {page}/{pages}"
     },
     "pickProject": "Elegir proyecto",
-    "span": {
-      "month": "30 días",
-      "quarter": "90 días"
-    },
     "overview": {
       "trend": "¿Cómo evolucionan las tareas abiertas?",
       "budget": "¿Cómo se llena el presupuesto?",
@@ -2673,11 +2668,19 @@
       "people": "¿Quién trabaja en qué?",
       "activities": "¿En qué se va el tiempo?",
       "open": "Abiertas",
-      "created": "Nuevas en {{days}} días",
-      "resolved": "Hechas en {{days}} días",
-      "recorded": "Registrado en {{days}} días"
+      "created": "Nuevas en el periodo",
+      "resolved": "Hechas en el periodo",
+      "recorded": "Registrado en el periodo",
+      "openOn": "Abiertas el {{date}}"
     },
-    "unassigned": "Sin asignar"
+    "unassigned": "Sin asignar",
+    "period": {
+      "title": "Periodo",
+      "pick": "Elegir un periodo…",
+      "lastDays": "Últimos {{days}} días",
+      "thisMonth": "Este mes",
+      "thisYear": "Este año"
+    }
   },
   "knowledge": {
     "title": "Base de conocimiento",
@@ -6517,5 +6520,19 @@
       "record": "Registrar",
       "recorded": "Recurso registrado."
     }
+  },
+  "period": {
+    "unit": {
+      "day": "Días",
+      "month": "Meses",
+      "year": "Años"
+    },
+    "prompt": "Toca una vez para uno, dos veces para un intervalo",
+    "pickEnd": "elige el final o aplica",
+    "apply": "Aplicar",
+    "previousYear": "Año anterior",
+    "nextYear": "Año siguiente",
+    "previousYears": "Años anteriores",
+    "nextYears": "Años posteriores"
   }
 }

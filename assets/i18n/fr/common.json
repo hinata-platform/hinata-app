@@ -2644,27 +2644,22 @@
     "generatedPrefix": "Généré",
     "page": "page",
     "copied": "{{format}} copié dans le presse-papiers",
-    "burndown": "Burndown · {{days}} derniers jours",
+    "burndown": "Burndown · {{period}}",
     "remaining": "{{count}} tickets ouverts restants",
-    "windowStart": "−{{days}} j",
     "windowEnd": "aujourd'hui",
     "empty": "Aucune donnée pour ce rapport.",
     "issues-by-state": "Tickets par statut",
     "issues-by-priority": "Tickets par priorité",
     "issues-by-assignee": "Tickets par responsable",
-    "time-per-activity": "Temps par activité ({{days}} jours)",
+    "time-per-activity": "Temps par activité ({{period}})",
     "pdf": {
       "title": "Rapport de projet",
       "generated": "Généré le {{date}}",
-      "openOverDays": "Ouverts ({{days}} derniers jours)",
+      "openInPeriod": "Ouverts ({{period}})",
       "breakdowns": "Répartitions",
       "pageFooter": "{{org}} · page {page}/{pages}"
     },
     "pickProject": "Choisir un projet",
-    "span": {
-      "month": "30 jours",
-      "quarter": "90 jours"
-    },
     "overview": {
       "trend": "Comment évoluent les tickets ouverts ?",
       "budget": "Comment se remplit le budget ?",
@@ -2673,11 +2668,19 @@
       "people": "Qui travaille sur quoi ?",
       "activities": "Où va le temps ?",
       "open": "Ouverts",
-      "created": "Nouveaux en {{days}} jours",
-      "resolved": "Terminés en {{days}} jours",
-      "recorded": "Saisi en {{days}} jours"
+      "created": "Nouveaux sur la période",
+      "resolved": "Terminés sur la période",
+      "recorded": "Saisi sur la période",
+      "openOn": "Ouverts le {{date}}"
     },
-    "unassigned": "Non attribué"
+    "unassigned": "Non attribué",
+    "period": {
+      "title": "Période",
+      "pick": "Choisir une période…",
+      "lastDays": "{{days}} derniers jours",
+      "thisMonth": "Ce mois-ci",
+      "thisYear": "Cette année"
+    }
   },
   "knowledge": {
     "title": "Base de connaissances",
@@ -6517,5 +6520,19 @@
       "record": "Saisir",
       "recorded": "Contestation saisie."
     }
+  },
+  "period": {
+    "unit": {
+      "day": "Jours",
+      "month": "Mois",
+      "year": "Années"
+    },
+    "prompt": "Touchez une fois pour une seule, deux fois pour une période",
+    "pickEnd": "choisissez la fin ou appliquez",
+    "apply": "Appliquer",
+    "previousYear": "Année précédente",
+    "nextYear": "Année suivante",
+    "previousYears": "Années précédentes",
+    "nextYears": "Années suivantes"
   }
 }

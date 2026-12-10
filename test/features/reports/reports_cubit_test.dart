@@ -61,14 +61,16 @@ void main() {
     expect(await cubit.project(null), isNull);
   });
 
-  test('asks the overview over the given days', () async {
+  test('asks the overview over the given period', () async {
     const overview = ReportOverview(projectId: 'p1', days: 90);
     dashboard.answer(#overview, overview);
+    final from = DateTime(2025, 3);
+    final to = DateTime(2025, 6, 30);
 
-    expect(await cubit.overview('p1', days: 90), overview);
+    expect(await cubit.overview('p1', from: from, to: to), overview);
     final call = dashboard.callTo(#overview);
     expect(call.positionalArguments, ['p1']);
-    expect(call.namedArguments, {#days: 90});
+    expect(call.namedArguments, {#from: from, #to: to});
   });
 
   test('names only the people asked for, and passes a failure on', () async {
