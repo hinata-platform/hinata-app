@@ -57,6 +57,10 @@ class _SetupScreenState extends State<_SetupForm> {
 
   @override
   Widget build(BuildContext context) {
+    // The server's password policy, as on every other form that sets one.
+    final passwordMin = context.select(
+      (AppConfigBloc b) => b.state.meta?.passwordMinLength ?? 10,
+    );
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -130,9 +134,12 @@ class _SetupScreenState extends State<_SetupForm> {
                           LucideIcons.lock,
                           obscure: true,
                           autofillHints: const [AutofillHints.newPassword],
-                          validator: (v) => (v ?? '').length >= 10
+                          validator: (v) => (v ?? '').length >= passwordMin
                               ? null
-                              : context.t('errors.passwordTooShort'),
+                              : context.t(
+                                  'errors.passwordTooShort',
+                                  variables: {'min': passwordMin},
+                                ),
                         ),
                         if (_error != null) ...[
                           const SizedBox(height: 8),
