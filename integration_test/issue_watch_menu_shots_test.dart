@@ -6,6 +6,8 @@
 /// frame, sent as PNG to a receiver on 127.0.0.1:5602 (`PUT /name.png`) that
 /// saves it; without one the assertions still decide the test.
 ///
+/// Simulator only: it wipes the app's settings and keychain on the device.
+///
 /// ```sh
 /// flutter test integration_test/issue_watch_menu_shots_test.dart -d DEVICE \
 ///   --dart-define=SCREENSHOT_MODE=true --dart-define=ISSUE=INF-8 \
@@ -131,14 +133,17 @@ void main() {
     await _settle(tester);
     await _shot(tester, 'watch_card');
 
+    // INF-8 of the demo seed: admin is its assignee and nobody watches it,
+    // so the card carries the hint and the empty roster.
     final notes = [
-      context.t('issues.watch.noWatchers'),
+      context.t('issues.watch.implicitAssignee'),
       context.t('issues.watch.watchersTitle'),
+      context.t('issues.watch.noWatchers'),
     ];
     for (final label in notes) {
-      final paragraph = tester.renderObject<RenderParagraph>(
-        find.text(label).last,
-      );
+      final found = find.text(label);
+      expect(found, findsWidgets, reason: '"$label" is missing');
+      final paragraph = tester.renderObject<RenderParagraph>(found.last);
       expect(
         paragraph.size.height,
         moreOrLessEquals(
@@ -146,6 +151,11 @@ void main() {
           epsilon: 0.5,
         ),
         reason: '"$label" is cut off',
+      );
+      expect(
+        paragraph.didExceedMaxLines,
+        isFalse,
+        reason: '"$label" ends in an ellipsis',
       );
     }
   });

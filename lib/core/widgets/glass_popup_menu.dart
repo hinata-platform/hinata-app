@@ -502,6 +502,7 @@ class _MenuRows<T> {
             baseStyle: textStyle,
             boldText: MediaQuery.boldTextOf(context),
             textDirection: Directionality.of(context),
+            locale: Localizations.maybeLocaleOf(context),
           ),
         },
       ],
@@ -568,6 +569,7 @@ class _GlassMenuNoteRow extends StatelessWidget implements PreferredSizeWidget {
     required TextStyle baseStyle,
     required bool boldText,
     required TextDirection textDirection,
+    required Locale? locale,
   }) : preferredSize = Size.fromHeight(
          _measure(
            note,
@@ -580,6 +582,7 @@ class _GlassMenuNoteRow extends StatelessWidget implements PreferredSizeWidget {
            width,
            textScaler,
            textDirection,
+           locale,
          ),
        );
 
@@ -608,7 +611,14 @@ class _GlassMenuNoteRow extends StatelessWidget implements PreferredSizeWidget {
           color: tokens.ink,
         );
 
-  static int _maxLines(GlassMenuNote note) => note.caption ? 4 : 1;
+  /// A caption (a hint, the empty roster) is read in full however large the
+  /// text is set: the menu scrolls before it cuts a sentence short. A name on
+  /// a roster keeps to one line.
+  static int? _maxLines(GlassMenuNote note) => note.caption ? null : 1;
+
+  /// Without a line limit an ellipsis would end the text at the first line
+  /// one word overflows, so a caption breaks that word instead.
+  static String? _ellipsis(GlassMenuNote note) => note.caption ? null : '…';
 
   static double _measure(
     GlassMenuNote note,
@@ -616,6 +626,7 @@ class _GlassMenuNoteRow extends StatelessWidget implements PreferredSizeWidget {
     double width,
     TextScaler textScaler,
     TextDirection textDirection,
+    Locale? locale,
   ) {
     final textWidth =
         width -
@@ -625,9 +636,11 @@ class _GlassMenuNoteRow extends StatelessWidget implements PreferredSizeWidget {
     final painter = TextPainter(
       text: TextSpan(text: note.label, style: style),
       maxLines: _maxLines(note),
-      ellipsis: '…',
+      ellipsis: _ellipsis(note),
       textScaler: textScaler,
       textDirection: textDirection,
+      // Text draws in the app's locale, which picks fonts and line breaks.
+      locale: locale,
     )..layout(maxWidth: math.max(1, textWidth));
     final text = painter.height;
     painter.dispose();
@@ -651,7 +664,9 @@ class _GlassMenuNoteRow extends StatelessWidget implements PreferredSizeWidget {
               child: Text(
                 note.label,
                 maxLines: _maxLines(note),
-                overflow: TextOverflow.ellipsis,
+                overflow: _ellipsis(note) == null
+                    ? TextOverflow.clip
+                    : TextOverflow.ellipsis,
                 style: _style(note, tokens),
               ),
             ),

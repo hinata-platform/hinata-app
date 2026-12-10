@@ -584,6 +584,11 @@ void main() {
         moreOrLessEquals(needed, epsilon: 0.5),
         reason: '"$label" is cut off',
       );
+      expect(
+        paragraph.didExceedMaxLines,
+        isFalse,
+        reason: '"$label" ends in an ellipsis',
+      );
     }
   });
 }
