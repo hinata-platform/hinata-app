@@ -28,11 +28,24 @@ echo "hinata: config.js -> hinataDefaultServer='${HINATA_DEFAULT_SERVER}'"
 # configured and the include is referenced by nginx.conf.
 CHALLENGE_CONF=/etc/nginx/conf.d/hinata-challenge.inc
 API_ORIGIN=$(printf '%s' "$HINATA_DEFAULT_SERVER" | sed 's#/*$##')
+#
+# nginx resolves a host written straight into proxy_pass once at start and
+# refuses to start when that fails. The API name may not resolve yet (DNS not
+# set up, a test domain, a cluster that comes up in any order), so the origin
+# goes through a variable and is resolved per request with the container's own
+# DNS server instead.
 if [ -n "$API_ORIGIN" ]; then
+  RESOLVER=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf 2>/dev/null || true)
+  case "$RESOLVER" in
+    "") RESOLVER=127.0.0.11 ;;
+    *:*) RESOLVER="[$RESOLVER]" ;;
+  esac
   cat > "$CHALLENGE_CONF" <<EOF
 # Generated at container start from \$HINATA_DEFAULT_SERVER — do not edit.
 location = /.well-known/hinata-connect-challenge {
-    proxy_pass ${API_ORIGIN}/.well-known/hinata-connect-challenge;
+    resolver ${RESOLVER} valid=60s;
+    set \$hinata_api_origin "${API_ORIGIN}";
+    proxy_pass \$hinata_api_origin/.well-known/hinata-connect-challenge;
     proxy_ssl_server_name on;
     proxy_set_header Host \$proxy_host;
     proxy_connect_timeout 4s;
@@ -40,7 +53,7 @@ location = /.well-known/hinata-connect-challenge {
     add_header Cache-Control "no-store";
 }
 EOF
-  echo "hinata: challenge proxy -> ${API_ORIGIN}"
+  echo "hinata: challenge proxy -> ${API_ORIGIN} (resolver ${RESOLVER})"
 else
   # No backend configured: keep the include valid but empty (404 via SPA route).
   : > "$CHALLENGE_CONF"
