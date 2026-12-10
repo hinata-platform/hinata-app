@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
@@ -30,6 +31,7 @@ import '../../../core/theme/app_type.dart';
 
 part 'glass_modal.fields.dart';
 part 'glass_modal.wheels.dart';
+part 'glass_modal.period.dart';
 
 /// Where a modal stops being a card and becomes a bottom sheet. The app's
 /// φ-stepped phone breakpoint, shared with the search palette.
@@ -1093,8 +1095,6 @@ class _GlassDateRangePicker extends StatefulWidget {
 class _GlassDateRangePickerState extends State<_GlassDateRangePicker> {
   DateTime? _start;
   DateTime? _end;
-  final _scroll = ScrollController();
-  bool _jumped = false;
 
   @override
   void initState() {
@@ -1104,6 +1104,96 @@ class _GlassDateRangePickerState extends State<_GlassDateRangePicker> {
       _end = DateUtils.dateOnly(widget.initialRange!.end);
     }
   }
+
+  void _onTapDay(DateTime day) {
+    final (start, end) = _nextRangeTap(_start, _end, day);
+    setState(() {
+      _start = start;
+      _end = end;
+    });
+  }
+
+  String _subtitle(BuildContext context) {
+    final l = MaterialLocalizations.of(context);
+    if (_start == null) return context.t('issues.time.rangePrompt');
+    if (_end == null) {
+      return '${l.formatShortDate(_start!)}  ·  ${context.t('issues.time.pickEnd')}';
+    }
+    return '${l.formatShortDate(_start!)} – ${l.formatShortDate(_end!)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = MaterialLocalizations.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassModalHeader(
+          icon: LucideIcons.calendarRange,
+          title: widget.title,
+          subtitle: _subtitle(context),
+        ),
+        Flexible(
+          child: _DayRangeCalendar(
+            firstDate: widget.firstDate,
+            lastDate: widget.lastDate,
+            start: _start,
+            end: _end,
+            onTap: _onTapDay,
+          ),
+        ),
+        GlassModalFooter(
+          confirmLabel: l.okButtonLabel,
+          onConfirm: _start == null
+              ? null
+              : () => Navigator.of(
+                  context,
+                ).pop(DateTimeRange(start: _start!, end: _end ?? _start!)),
+        ),
+      ],
+    );
+  }
+}
+
+/// The selection after a tap on [tapped], with [start] and [end] picked so
+/// far: the first tap, or one after a complete range, begins anew; a second
+/// tap before the start turns the two round, so start is never after end.
+(DateTime?, DateTime?) _nextRangeTap(
+  DateTime? start,
+  DateTime? end,
+  DateTime tapped,
+) {
+  if (start == null || end != null) return (tapped, null);
+  if (tapped.isBefore(start)) return (tapped, start);
+  return (start, tapped);
+}
+
+/// The scrolling month calendar of the range pickers: a weekday header over a
+/// vertical run of months from [firstDate] to [lastDate], with the range from
+/// [start] to [end] painted on it. Opens on [start], or on today's month.
+class _DayRangeCalendar extends StatefulWidget {
+  const _DayRangeCalendar({
+    super.key,
+    required this.firstDate,
+    required this.lastDate,
+    required this.start,
+    required this.end,
+    required this.onTap,
+  });
+
+  final DateTime firstDate;
+  final DateTime lastDate;
+  final DateTime? start;
+  final DateTime? end;
+  final ValueChanged<DateTime> onTap;
+
+  @override
+  State<_DayRangeCalendar> createState() => _DayRangeCalendarState();
+}
+
+class _DayRangeCalendarState extends State<_DayRangeCalendar> {
+  final _scroll = ScrollController();
+  bool _jumped = false;
 
   @override
   void dispose() {
@@ -1134,31 +1224,6 @@ class _GlassDateRangePickerState extends State<_GlassDateRangePicker> {
     return _kMonthLabelHeight + weeks * cell;
   }
 
-  void _onTapDay(DateTime day) {
-    setState(() {
-      // First tap, or a fresh start after a complete range — begin anew.
-      if (_start == null || _end != null) {
-        _start = day;
-        _end = null;
-      } else if (day.isBefore(_start!)) {
-        // Second tap before the start flips the anchor so start ≤ end.
-        _end = _start;
-        _start = day;
-      } else {
-        _end = day;
-      }
-    });
-  }
-
-  String _subtitle(BuildContext context) {
-    final l = MaterialLocalizations.of(context);
-    if (_start == null) return context.t('issues.time.rangePrompt');
-    if (_end == null) {
-      return '${l.formatShortDate(_start!)}  ·  ${context.t('issues.time.pickEnd')}';
-    }
-    return '${l.formatShortDate(_start!)} – ${l.formatShortDate(_end!)}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = MaterialLocalizations.of(context);
@@ -1177,11 +1242,6 @@ class _GlassDateRangePickerState extends State<_GlassDateRangePicker> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GlassModalHeader(
-          icon: LucideIcons.calendarRange,
-          title: widget.title,
-          subtitle: _subtitle(context),
-        ),
         // Weekday header row, aligned to the day grid below.
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -1217,7 +1277,8 @@ class _GlassDateRangePickerState extends State<_GlassDateRangePicker> {
                   // One-shot jump so the active range (or today) is on screen.
                   if (!_jumped) {
                     _jumped = true;
-                    final anchor = _start ?? DateUtils.dateOnly(DateTime.now());
+                    final anchor =
+                        widget.start ?? DateUtils.dateOnly(DateTime.now());
                     final clamped = anchor.isBefore(widget.firstDate)
                         ? widget.firstDate
                         : (anchor.isAfter(widget.lastDate)
@@ -1243,28 +1304,24 @@ class _GlassDateRangePickerState extends State<_GlassDateRangePicker> {
                     controller: _scroll,
                     padding: const EdgeInsets.only(bottom: 8),
                     itemCount: _monthCount,
+                    // Known heights, so the jump to a month thirty years in
+                    // lays out that month alone, not every one before it.
+                    itemExtentBuilder: (index, _) =>
+                        index < _monthCount ? _monthHeight(index, cell) : null,
                     itemBuilder: (context, index) => _MonthGrid(
                       month: _monthAt(index),
                       cell: cell,
                       firstDate: widget.firstDate,
                       lastDate: widget.lastDate,
-                      start: _start,
-                      end: _end,
-                      onTap: _onTapDay,
+                      start: widget.start,
+                      end: widget.end,
+                      onTap: widget.onTap,
                     ),
                   );
                 },
               ),
             ),
           ),
-        ),
-        GlassModalFooter(
-          confirmLabel: l.okButtonLabel,
-          onConfirm: _start == null
-              ? null
-              : () => Navigator.of(
-                  context,
-                ).pop(DateTimeRange(start: _start!, end: _end ?? _start!)),
         ),
       ],
     );

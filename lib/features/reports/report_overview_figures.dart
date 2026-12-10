@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../core/models/report_overview_models.dart';
+import '../../core/util/dates.dart' show formatDateOnly;
 
 /// What the report overview derives from its answer (HIN-157), kept apart from
 /// the widgets so it can be tested as plain functions: the open-issue trend,
@@ -32,16 +33,19 @@ enum OverviewSection {
 /// Names one key of one section for a reader: a state, a priority, a person.
 typedef OverviewLabel = String Function(OverviewSection section, String key);
 
-/// One day of the open-issue trend, with the straight line to zero beside it.
-typedef OverviewDay = ({int day, double remaining, double ideal});
+/// One point of the open-issue trend (a day, a week or a month, by the
+/// overview's bucket), at its index [at], with the straight line to zero
+/// beside it.
+typedef OverviewPoint = ({int at, double remaining, double ideal});
 
-/// The open issues over the span and how many are open today.
-typedef OverviewBurndown = ({List<OverviewDay> points, int remaining});
+/// The open issues over the period and how many were open on its last day.
+typedef OverviewBurndown = ({List<OverviewPoint> points, int remaining});
 
-/// The open issues on each day of the span, worked backwards from today's
-/// count (every issue not in one of [resolvedStates]), with a straight line
-/// from the first day's count to zero to read it against. No points with
-/// fewer than two days.
+/// The open issues on each point of the period, worked backwards from today's
+/// count (every issue not in one of [resolvedStates]) — less what was created
+/// after the period and plus what was resolved after it, for a period that
+/// ended before today — with a straight line from the first point's count to
+/// zero to read it against. No points with fewer than two.
 OverviewBurndown burndownOf(
   ReportOverview overview,
   Set<String> resolvedStates,
@@ -49,8 +53,12 @@ OverviewBurndown burndownOf(
   final openNow = overview.byState.entries
       .where((entry) => !resolvedStates.contains(entry.key))
       .fold<int>(0, (sum, entry) => sum + entry.value);
+  final openAtEnd = math.max(
+    0,
+    openNow - overview.createdAfter + overview.resolvedAfter,
+  );
   if (overview.trend.length < 2) {
-    return (points: const [], remaining: openNow);
+    return (points: const [], remaining: openAtEnd);
   }
   final running = <int>[];
   var run = 0;
@@ -60,16 +68,16 @@ OverviewBurndown burndownOf(
   }
   final remaining = [
     for (final value in running)
-      math.max(0, openNow - running.last + value).toDouble(),
+      math.max(0, openAtEnd - running.last + value).toDouble(),
   ];
   final start = remaining.first;
   final n = remaining.length;
   return (
     points: [
       for (var i = 0; i < n; i++)
-        (day: i, remaining: remaining[i], ideal: start * (1 - i / (n - 1))),
+        (at: i, remaining: remaining[i], ideal: start * (1 - i / (n - 1))),
     ],
-    remaining: openNow,
+    remaining: openAtEnd,
   );
 }
 
@@ -99,6 +107,8 @@ String overviewJson(
 }) => const JsonEncoder.withIndent('  ').convert({
   'project': projectName,
   'days': overview.days,
+  if (overview.from case final from?) 'from': formatDateOnly(from),
+  if (overview.to case final to?) 'to': formatDateOnly(to),
   'generatedAt': generatedAt.toUtc().toIso8601String(),
   'reports': {
     for (final section in OverviewSection.values)

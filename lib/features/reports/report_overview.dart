@@ -33,12 +33,20 @@ import '../../core/widgets/hive_loader.dart';
 import '../../core/widgets/hive_widgets.dart';
 import '../../core/widgets/project_picker.dart';
 import '../sprint/modals/glass_modal.dart'
-    show GlassToastKind, anchorRectOfContext, showGlassToast;
+    show
+        GlassPeriod,
+        GlassPeriodUnit,
+        GlassToastKind,
+        anchorRectOfContext,
+        showGlassOptions,
+        showGlassPeriodPicker,
+        showGlassToast;
 import '../time/budget/budget_history_sheet.dart';
 import '../time/budget/project_usage.dart';
 import 'logo_raster.dart';
 import 'report_pdf.dart';
 import 'report_overview_figures.dart';
+import 'report_period.dart';
 import 'reports_cubit.dart';
 
 part 'report_overview_charts.dart';
@@ -87,27 +95,23 @@ class _Overview extends StatefulWidget {
   State<_Overview> createState() => _OverviewState();
 }
 
-enum _Span {
-  month(30),
-  quarter(90);
-
-  const _Span(this.days);
-  final int days;
-}
-
 class _OverviewState extends State<_Overview> {
   late final ReportsCubit _reports = context.read<ReportsCubit>();
 
   Project? _project;
   ReportOverview? _overview;
   Map<String, String> _names = const {};
-  _Span _span = _Span.month;
+  ReportPeriod _period = const LastDays(30);
+
+  /// The period [_overview] was loaded for; [_period] runs ahead of it while
+  /// the next one loads.
+  ReportPeriod _shown = const LastDays(30);
   bool _loading = true;
   String? _error;
   bool _noProjects = false;
 
   /// Counts the loads; an answer to an older one, overtaken by a quicker
-  /// switch of project or span, is dropped.
+  /// switch of project or period, is dropped.
   int _request = 0;
 
   @override
@@ -147,7 +151,12 @@ class _OverviewState extends State<_Overview> {
       _error = null;
     });
     try {
-      final overview = await _reports.overview(project.id, days: _span.days);
+      final span = _period.resolve(utcToday());
+      final overview = await _reports.overview(
+        project.id,
+        from: span.from,
+        to: span.to,
+      );
       // Names only for the people this report names, never the directory.
       final ids = overview.byAssignee.keys
           .where((id) => id.isNotEmpty && id != ReportOverview.unassigned)
@@ -156,6 +165,7 @@ class _OverviewState extends State<_Overview> {
       if (!mounted || request != _request) return;
       setState(() {
         _overview = overview;
+        _shown = _period;
         _names = {for (final user in named) user.id: user.displayName};
         _loading = false;
       });
@@ -183,6 +193,86 @@ class _OverviewState extends State<_Overview> {
     if (project == null || !mounted) return;
     _project = project;
     await _load();
+  }
+
+  // ── period ────────────────────────────────────────────────────────────────
+
+  /// The quick choices, anchored on the period pill, and below them the
+  /// picker for a period of the reader's own.
+  Future<void> _pickPeriod(BuildContext anchorContext) async {
+    final anchor = anchorRectOfContext(anchorContext);
+    if (anchor == null) return;
+    final today = utcToday();
+    final presets = ReportPeriod.presets(today);
+    // The presets answer with themselves, "choose" with this marker.
+    const choose = #choose;
+    final picked = await showGlassOptions<Object>(
+      context,
+      title: context.t('reports.period.title'),
+      anchorRect: anchor,
+      options: [
+        for (final preset in presets)
+          (
+            value: preset,
+            child: _PeriodOption(
+              label: _periodLabel(preset),
+              selected: preset == _period,
+            ),
+          ),
+        (
+          value: choose,
+          child: _PeriodOption(
+            label: context.t('reports.period.pick'),
+            selected: !presets.contains(_period),
+            icon: LucideIcons.calendarRange,
+          ),
+        ),
+      ],
+    );
+    if (!mounted || picked == null) return;
+    final ReportPeriod? next;
+    if (picked is ReportPeriod) {
+      next = picked;
+    } else {
+      final current = _period;
+      final chosen = await showGlassPeriodPicker(
+        context,
+        title: context.t('reports.period.title'),
+        // As far back as the server reaches, thirty years, to today.
+        firstDate: DateTime(today.year - 29),
+        lastDate: today,
+        initial: switch (current) {
+          ChosenPeriod(:final period) => period,
+          LastDays() => GlassPeriod(
+            unit: GlassPeriodUnit.day,
+            start: current.resolve(today).from,
+            end: today,
+          ),
+        },
+      );
+      next = chosen == null ? null : ChosenPeriod(chosen);
+    }
+    if (next == null || next == _period || !mounted) return;
+    setState(() => _period = next!);
+    await _load();
+  }
+
+  /// The period in words: a preset by its name, a period of the reader's own
+  /// by its days, months or years.
+  String _periodLabel(ReportPeriod period) {
+    final today = utcToday();
+    final presets = ReportPeriod.presets(today);
+    return switch (period) {
+      LastDays(:final days) => context.t(
+        'reports.period.lastDays',
+        variables: {'days': '$days'},
+      ),
+      _ when period == presets[3] => context.t('reports.period.thisMonth'),
+      _ when period == presets[4] => context.t('reports.period.thisYear'),
+      ChosenPeriod(:final period) => period.label(
+        Localizations.localeOf(context).toString(),
+      ),
+    };
   }
 
   // ── export ────────────────────────────────────────────────────────────────
@@ -290,9 +380,10 @@ class _OverviewState extends State<_Overview> {
     final org = (server?.organizationName?.trim().isNotEmpty ?? false)
         ? server!.organizationName!.trim()
         : 'Hinata';
-    final days = {'days': '${overview.days}'};
+    final period = {'period': _periodLabel(_shown)};
+    final axis = _axisLabels(overview);
     PdfSection section(OverviewSection report, {bool minutes = false}) => (
-      title: context.t(report.titleKey, variables: days),
+      title: context.t(report.titleKey, variables: period),
       rows: [
         for (final item in _items(report, report.valuesOf(overview)))
           (
@@ -325,16 +416,19 @@ class _OverviewState extends State<_Overview> {
       burndownRemaining: burn.remaining,
       pdfTitleLabel: context.t('reports.pdf.title'),
       totalIssuesLabel: context.t('reports.totalIssues'),
-      openOverDaysLabel: context.t('reports.pdf.openOverDays', variables: days),
+      openInPeriodLabel: context.t(
+        'reports.pdf.openInPeriod',
+        variables: period,
+      ),
       breakdownsLabel: context.t('reports.pdf.breakdowns'),
-      burndownTitleLabel: context.t('reports.burndown', variables: days),
+      burndownTitleLabel: context.t('reports.burndown', variables: period),
       openRemainingLabel: context.t(
         'reports.remaining',
         variables: {'count': '${burn.remaining}'},
       ),
       noDataLabel: context.t('reports.empty'),
-      axisStartLabel: context.t('reports.windowStart', variables: days),
-      axisTodayLabel: context.t('reports.windowEnd'),
+      axisStartLabel: axis.start,
+      axisEndLabel: axis.end,
       pageFooterTemplate: context.t(
         'reports.pdf.pageFooter',
         variables: {'org': org},
@@ -371,6 +465,26 @@ class _OverviewState extends State<_Overview> {
           limit: null,
         ),
     ];
+  }
+
+  /// The words under the two ends of the trend: the first day (or month),
+  /// and the last — "today" when the period runs to today.
+  ({String start, String end}) _axisLabels(ReportOverview overview) {
+    final locale = Localizations.localeOf(context).toString();
+    final today = utcToday();
+    final first = overview.trend.firstOrNull?.date ?? overview.from ?? today;
+    final last = overview.to ?? today;
+    return (
+      start: trendAxisLabel(
+        first,
+        overview.bucket,
+        locale: locale,
+        today: today,
+      ),
+      end: last.isBefore(today)
+          ? trendAxisLabel(last, overview.bucket, locale: locale, today: today)
+          : context.t('reports.windowEnd'),
+    );
   }
 
   // ── build ─────────────────────────────────────────────────────────────────
@@ -426,23 +540,41 @@ class _OverviewState extends State<_Overview> {
           ),
         ),
       ),
-      for (final span in _Span.values)
-        _ControlPill(
-          active: _span == span,
-          onTap: () {
-            if (_span == span) return;
-            setState(() => _span = span);
-            unawaited(_load());
-          },
-          child: Text(
-            context.t('reports.span.${span.name}'),
-            style: TextStyle(
-              fontSize: AppType.label,
-              fontWeight: _span == span ? FontWeight.w700 : FontWeight.w500,
-              color: AppColors.ink,
+      Builder(
+        builder: (anchor) => _ControlPill(
+          active: true,
+          onTap: () => unawaited(_pickPeriod(anchor)),
+          child: Semantics(
+            label: context.t('reports.period.title'),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.calendarRange, size: 15, color: AppColors.ink),
+                const SizedBox(width: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 240),
+                  child: Text(
+                    _periodLabel(_period),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppType.label,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  LucideIcons.chevronDown,
+                  size: 14,
+                  color: AppColors.inkSoft,
+                ),
+              ],
             ),
           ),
         ),
+      ),
       if (_overview != null)
         Builder(
           builder: (anchor) => _ControlPill(
@@ -514,7 +646,7 @@ class _OverviewState extends State<_Overview> {
             ),
             style: TextStyle(fontSize: AppType.label, color: AppColors.inkSoft),
           ),
-          child: _Trend(points: burn.points, days: overview.days),
+          child: _Trend(points: burn.points, axis: _axisLabels(overview)),
         ),
       if (module)
         ProjectUsage(
@@ -588,7 +720,11 @@ class _OverviewState extends State<_Overview> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Figures(overview: overview, open: burn.remaining),
+        _Figures(
+          overview: overview,
+          open: burn.remaining,
+          openLabel: _openLabel(overview),
+        ),
         const SizedBox(height: 18),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -607,6 +743,20 @@ class _OverviewState extends State<_Overview> {
           },
         ),
       ],
+    );
+  }
+
+  /// "Open", or "Open on 31 Mar 2025" for a period that ended before today.
+  String _openLabel(ReportOverview overview) {
+    final to = overview.to;
+    final today = utcToday();
+    if (to == null || !to.isBefore(today)) {
+      return context.t('reports.overview.open');
+    }
+    final locale = Localizations.localeOf(context).toString();
+    return context.t(
+      'reports.overview.openOn',
+      variables: {'date': DateFormat.yMMMd(locale).format(to)},
     );
   }
 
@@ -633,6 +783,40 @@ class _ControlPill extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Center(widthFactor: 1, child: child),
+    ),
+  );
+}
+
+/// One row of the period menu, the chosen one in bold with a check.
+class _PeriodOption extends StatelessWidget {
+  const _PeriodOption({required this.label, required this.selected, this.icon});
+
+  final String label;
+  final bool selected;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: selected,
+    child: Row(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 16, color: AppColors.inkSoft),
+          const SizedBox(width: 8),
+        ],
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: AppType.body,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: AppColors.ink,
+            ),
+          ),
+        ),
+        if (selected)
+          Icon(LucideIcons.check, size: 16, color: AppColors.accentInk),
+      ],
     ),
   );
 }

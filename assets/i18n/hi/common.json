@@ -2644,27 +2644,22 @@
     "generatedPrefix": "तैयार किया गया",
     "page": "पृष्ठ",
     "copied": "{{format}} क्लिपबोर्ड पर कॉपी हो गया",
-    "burndown": "बर्नडाउन · पिछले {{days}} दिन",
+    "burndown": "बर्नडाउन · {{period}}",
     "remaining": "{{count}} खुले शेष",
-    "windowStart": "−{{days}} दिन",
     "windowEnd": "आज",
     "empty": "इस रिपोर्ट के लिए अभी कोई डेटा नहीं है।",
     "issues-by-state": "स्थिति के अनुसार इश्यू",
     "issues-by-priority": "प्राथमिकता के अनुसार इश्यू",
     "issues-by-assignee": "असाइनी के अनुसार इश्यू",
-    "time-per-activity": "प्रति गतिविधि समय ({{days}} दिन)",
+    "time-per-activity": "प्रति गतिविधि समय ({{period}})",
     "pdf": {
       "title": "प्रोजेक्ट रिपोर्ट",
       "generated": "{{date}} को तैयार किया गया",
-      "openOverDays": "खुले (पिछले {{days}} दिन)",
+      "openInPeriod": "खुले ({{period}})",
       "breakdowns": "विश्लेषण",
       "pageFooter": "{{org}} · पृष्ठ {page}/{pages}"
     },
     "pickProject": "प्रोजेक्ट चुनें",
-    "span": {
-      "month": "30 दिन",
-      "quarter": "90 दिन"
-    },
     "overview": {
       "trend": "खुले इश्यू कैसे बदल रहे हैं?",
       "budget": "बजट कैसे भर रहा है?",
@@ -2673,11 +2668,19 @@
       "people": "कौन किस पर काम कर रहा है?",
       "activities": "समय कहाँ जा रहा है?",
       "open": "खुले",
-      "created": "{{days}} दिनों में नए",
-      "resolved": "{{days}} दिनों में पूरे",
-      "recorded": "{{days}} दिनों में दर्ज"
+      "created": "अवधि में नए",
+      "resolved": "अवधि में पूरे",
+      "recorded": "अवधि में दर्ज",
+      "openOn": "{{date}} को खुले"
     },
-    "unassigned": "असाइन नहीं"
+    "unassigned": "असाइन नहीं",
+    "period": {
+      "title": "अवधि",
+      "pick": "अवधि चुनें…",
+      "lastDays": "पिछले {{days}} दिन",
+      "thisMonth": "यह महीना",
+      "thisYear": "यह वर्ष"
+    }
   },
   "knowledge": {
     "title": "नॉलेज बेस",
@@ -6517,5 +6520,19 @@
       "record": "दर्ज करें",
       "recorded": "आपत्ति दर्ज की गई।"
     }
+  },
+  "period": {
+    "unit": {
+      "day": "दिन",
+      "month": "महीने",
+      "year": "वर्ष"
+    },
+    "prompt": "एक के लिए एक बार, अवधि के लिए दो बार टैप करें",
+    "pickEnd": "अंत चुनें या लागू करें",
+    "apply": "लागू करें",
+    "previousYear": "पिछला वर्ष",
+    "nextYear": "अगला वर्ष",
+    "previousYears": "पिछले वर्ष",
+    "nextYears": "अगले वर्ष"
   }
 }

@@ -1,5 +1,6 @@
 import '../api/api_client.dart';
 import '../models/report_overview_models.dart';
+import '../util/dates.dart' show formatDateOnly;
 import '../models/content_models.dart';
 
 /// The dashboard aggregate, its personalisation prefs, and report queries.
@@ -33,13 +34,21 @@ class DashboardRepository {
             as Map<String, dynamic>,
       );
 
-  /// The report overview of one project in one call (HIN-157).
-  Future<ReportOverview> overview(String projectId, {int days = 30}) async =>
-      ReportOverview.fromJson(
-        await _api.get(
-              '/api/v1/reports/overview',
-              query: {'projectId': projectId, 'days': '$days'},
-            )
-            as Map<String, dynamic>,
-      );
+  /// The report overview of one project in one call (HIN-157), from [from]
+  /// to [to], both calendar days and both inclusive (HP-18).
+  Future<ReportOverview> overview(
+    String projectId, {
+    required DateTime from,
+    required DateTime to,
+  }) async => ReportOverview.fromJson(
+    await _api.get(
+          '/api/v1/reports/overview',
+          query: {
+            'projectId': projectId,
+            'from': formatDateOnly(from),
+            'to': formatDateOnly(to),
+          },
+        )
+        as Map<String, dynamic>,
+  );
 }

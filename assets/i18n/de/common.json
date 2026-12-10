@@ -2644,27 +2644,22 @@
     "generatedPrefix": "Erstellt",
     "page": "Seite",
     "copied": "{{format}} in Zwischenablage kopiert",
-    "burndown": "Burndown · letzte {{days}} Tage",
+    "burndown": "Burndown · {{period}}",
     "remaining": "{{count}} offen verbleibend",
-    "windowStart": "−{{days}}T",
     "windowEnd": "heute",
     "empty": "Für diesen Bericht liegen noch keine Daten vor.",
     "issues-by-state": "Aufgaben nach Status",
     "issues-by-priority": "Aufgaben nach Priorität",
     "issues-by-assignee": "Aufgaben nach Bearbeiter",
-    "time-per-activity": "Zeit pro Tätigkeit ({{days}} Tage)",
+    "time-per-activity": "Zeit pro Tätigkeit ({{period}})",
     "pdf": {
       "title": "Projektbericht",
       "generated": "Erstellt am {{date}}",
-      "openOverDays": "Offen (letzte {{days}} Tage)",
+      "openInPeriod": "Offen ({{period}})",
       "breakdowns": "Auswertungen",
       "pageFooter": "{{org}} · Seite {page}/{pages}"
     },
     "pickProject": "Projekt wählen",
-    "span": {
-      "month": "30 Tage",
-      "quarter": "90 Tage"
-    },
     "overview": {
       "trend": "Wie entwickeln sich die offenen Aufgaben?",
       "budget": "Wie füllt sich das Budget?",
@@ -2673,11 +2668,19 @@
       "people": "Wer arbeitet woran?",
       "activities": "Wofür geht die Zeit?",
       "open": "Offen",
-      "created": "Neu in {{days}} Tagen",
-      "resolved": "Erledigt in {{days}} Tagen",
-      "recorded": "Erfasst in {{days}} Tagen"
+      "created": "Neu im Zeitraum",
+      "resolved": "Erledigt im Zeitraum",
+      "recorded": "Erfasst im Zeitraum",
+      "openOn": "Offen am {{date}}"
     },
-    "unassigned": "Niemand zugewiesen"
+    "unassigned": "Niemand zugewiesen",
+    "period": {
+      "title": "Zeitraum",
+      "pick": "Zeitraum wählen …",
+      "lastDays": "Letzte {{days}} Tage",
+      "thisMonth": "Dieser Monat",
+      "thisYear": "Dieses Jahr"
+    }
   },
   "knowledge": {
     "title": "Wissensdatenbank",
@@ -6517,5 +6520,19 @@
       "record": "Eintragen",
       "recorded": "Widerspruch eingetragen."
     }
+  },
+  "period": {
+    "unit": {
+      "day": "Tage",
+      "month": "Monate",
+      "year": "Jahre"
+    },
+    "prompt": "Anfang wählen – für einen Zeitraum dann das Ende",
+    "pickEnd": "Ende wählen oder übernehmen",
+    "apply": "Übernehmen",
+    "previousYear": "Vorheriges Jahr",
+    "nextYear": "Nächstes Jahr",
+    "previousYears": "Frühere Jahre",
+    "nextYears": "Spätere Jahre"
   }
 }

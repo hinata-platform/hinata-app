@@ -2644,27 +2644,22 @@
     "generatedPrefix": "作成",
     "page": "ページ",
     "copied": "{{format}} をクリップボードにコピーしました",
-    "burndown": "バーンダウン · 過去 {{days}} 日間",
+    "burndown": "バーンダウン · {{period}}",
     "remaining": "未完了 {{count}} 件",
-    "windowStart": "−{{days}} 日",
     "windowEnd": "今日",
     "empty": "このレポートのデータはまだありません。",
     "issues-by-state": "ステータス別の課題",
     "issues-by-priority": "優先度別の課題",
     "issues-by-assignee": "担当者別の課題",
-    "time-per-activity": "作業の種類別の時間（{{days}} 日間）",
+    "time-per-activity": "作業の種類別の時間（{{period}}）",
     "pdf": {
       "title": "プロジェクトレポート",
       "generated": "作成日 {{date}}",
-      "openOverDays": "未完了（過去 {{days}} 日間）",
+      "openInPeriod": "未完了（{{period}}）",
       "breakdowns": "内訳",
       "pageFooter": "{{org}} · {page}/{pages} ページ"
     },
     "pickProject": "プロジェクトを選択",
-    "span": {
-      "month": "30 日",
-      "quarter": "90 日"
-    },
     "overview": {
       "trend": "未完了の課題はどう推移している？",
       "budget": "予算はどれだけ埋まった？",
@@ -2673,11 +2668,19 @@
       "people": "誰が何に取り組んでいる？",
       "activities": "時間は何に使われている？",
       "open": "未完了",
-      "created": "{{days}} 日間の新規",
-      "resolved": "{{days}} 日間の完了",
-      "recorded": "{{days}} 日間の記録"
+      "created": "期間内の新規",
+      "resolved": "期間内の完了",
+      "recorded": "期間内の記録",
+      "openOn": "{{date}} 時点の未完了"
     },
-    "unassigned": "未割り当て"
+    "unassigned": "未割り当て",
+    "period": {
+      "title": "期間",
+      "pick": "期間を選択…",
+      "lastDays": "過去 {{days}} 日間",
+      "thisMonth": "今月",
+      "thisYear": "今年"
+    }
   },
   "knowledge": {
     "title": "ナレッジベース",
@@ -6517,5 +6520,19 @@
       "record": "登録",
       "recorded": "異議を登録しました。"
     }
+  },
+  "period": {
+    "unit": {
+      "day": "日",
+      "month": "月",
+      "year": "年"
+    },
+    "prompt": "1回タップで単一、2回で期間",
+    "pickEnd": "終了を選ぶか適用",
+    "apply": "適用",
+    "previousYear": "前の年",
+    "nextYear": "次の年",
+    "previousYears": "前の年代",
+    "nextYears": "後の年代"
   }
 }

@@ -2644,27 +2644,22 @@
     "generatedPrefix": "生成于",
     "page": "页",
     "copied": "{{format}} 已复制到剪贴板",
-    "burndown": "燃尽图 · 最近 {{days}} 天",
+    "burndown": "燃尽图 · {{period}}",
     "remaining": "剩余 {{count}} 个未完成",
-    "windowStart": "−{{days}} 天",
     "windowEnd": "今天",
     "empty": "该报表暂无数据。",
     "issues-by-state": "按状态统计事项",
     "issues-by-priority": "按优先级统计事项",
     "issues-by-assignee": "按负责人统计事项",
-    "time-per-activity": "按活动统计工时（{{days}} 天）",
+    "time-per-activity": "按活动统计工时（{{period}}）",
     "pdf": {
       "title": "项目报表",
       "generated": "生成于 {{date}}",
-      "openOverDays": "未完成（最近 {{days}} 天）",
+      "openInPeriod": "未完成（{{period}}）",
       "breakdowns": "分项统计",
       "pageFooter": "{{org}} · 第 {page}/{pages} 页"
     },
     "pickProject": "选择项目",
-    "span": {
-      "month": "30 天",
-      "quarter": "90 天"
-    },
     "overview": {
       "trend": "未完成事项如何变化？",
       "budget": "预算消耗得怎样？",
@@ -2673,11 +2668,19 @@
       "people": "谁在做什么？",
       "activities": "时间花在哪里？",
       "open": "未完成",
-      "created": "{{days}} 天内新建",
-      "resolved": "{{days}} 天内完成",
-      "recorded": "{{days}} 天内记录"
+      "created": "期间内新建",
+      "resolved": "期间内完成",
+      "recorded": "期间内记录",
+      "openOn": "{{date}} 未完成"
     },
-    "unassigned": "未分配"
+    "unassigned": "未分配",
+    "period": {
+      "title": "时间段",
+      "pick": "选择时间段…",
+      "lastDays": "最近 {{days}} 天",
+      "thisMonth": "本月",
+      "thisYear": "今年"
+    }
   },
   "knowledge": {
     "title": "知识库",
@@ -6517,5 +6520,19 @@
       "record": "登记",
       "recorded": "申诉已登记。"
     }
+  },
+  "period": {
+    "unit": {
+      "day": "日",
+      "month": "月",
+      "year": "年"
+    },
+    "prompt": "点按一次选单个，点按两次选区间",
+    "pickEnd": "选择结束或应用",
+    "apply": "应用",
+    "previousYear": "上一年",
+    "nextYear": "下一年",
+    "previousYears": "更早的年份",
+    "nextYears": "更晚的年份"
   }
 }
