@@ -291,7 +291,10 @@ class _AcceptInviteScreenState extends State<_AcceptInviteScreenBody> {
                 textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
                   labelText: context.t('invite.passwordLabel'),
-                  hintText: context.t('invite.passwordHint'),
+                  hintText: context.t(
+                    'invite.passwordHint',
+                    variables: {'min': passwordMin},
+                  ),
                   prefixIcon: const Icon(LucideIcons.lock),
                   suffixIcon: IconButton(
                     tooltip: context.t(

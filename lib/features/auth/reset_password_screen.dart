@@ -177,7 +177,10 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: context.t('reset.passwordLabel'),
-                hintText: context.t('reset.passwordHint'),
+                hintText: context.t(
+                  'reset.passwordHint',
+                  variables: {'min': passwordMin},
+                ),
                 prefixIcon: const Icon(LucideIcons.lock),
                 suffixIcon: IconButton(
                   tooltip: context.t(
