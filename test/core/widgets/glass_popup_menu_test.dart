@@ -3,7 +3,9 @@ library;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hinata/core/theme/app_theme.dart';
 import 'package:hinata/core/widgets/glass_popup_menu.dart';
 import 'package:hinata/features/search/search_tokens.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
@@ -517,5 +519,71 @@ void main() {
     final tokens = SearchTokens.of(Brightness.light);
     expect(menu.border?.color, tokens.inkSoft);
     expect(menu.opaqueColor?.a, 1);
+  });
+  testWidgets('a long note in a submenu gets every line it wraps to', (
+    tester,
+  ) async {
+    // HP-27: the watch submenu cut its hint and its empty roster off after
+    // the second line. A note's row is measured before the menu opens, and
+    // that measure has to use the style the text is drawn in: the theme's
+    // body text, with its tracking, not whatever sits above the menu.
+    const hint =
+        'Du erhältst bereits Benachrichtigungen als Bearbeiterin oder '
+        'Bearbeiter dieses Vorgangs';
+    const empty = 'Noch niemand beobachtet diesen Vorgang';
+    final theme = AppTheme.dark();
+    await tester.pumpWidget(
+      MaterialApp(
+        // Wide tracking, so a measure that leaves it out comes up short in
+        // the test font as it does in the app's own.
+        theme: theme.copyWith(
+          textTheme: theme.textTheme.copyWith(
+            bodyMedium: theme.textTheme.bodyMedium!.copyWith(letterSpacing: 2),
+          ),
+        ),
+        home: Scaffold(
+          body: Center(
+            child: GlassPopupMenu<String>(
+              onSelected: (_) {},
+              itemsBuilder: (_) => const [
+                GlassMenuItem<String>(
+                  value: '',
+                  label: 'Beobachten',
+                  submenu: [
+                    GlassMenuItem<String>(value: 'start', label: 'Beginnen'),
+                    GlassMenuNote<String>(
+                      label: hint,
+                      leading: Icon(LucideIcons.info, size: 13),
+                      caption: true,
+                    ),
+                    GlassMenuNote<String>(
+                      label: empty,
+                      caption: true,
+                      dividerAbove: true,
+                    ),
+                  ],
+                ),
+              ],
+              child: const Text('trigger'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('trigger'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beobachten'));
+    await tester.pumpAndSettle();
+
+    for (final label in [hint, empty]) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      final needed = paragraph.getMinIntrinsicHeight(paragraph.size.width);
+      expect(
+        paragraph.size.height,
+        moreOrLessEquals(needed, epsilon: 0.5),
+        reason: '"$label" is cut off',
+      );
+    }
   });
 }

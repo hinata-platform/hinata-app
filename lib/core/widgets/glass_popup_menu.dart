@@ -412,9 +412,15 @@ class _GlassMenuHostState<T> extends State<_GlassMenuHost<T>> {
       context,
     ).reduceTransparency;
     final highContrast = MediaQuery.highContrastOf(context);
+    // The text style the rows are drawn in, set on the Material below. A note
+    // is measured before the menu opens, so it has to be measured in this
+    // style and not in the one this route inherits (the fallback above any
+    // Material), or a hint that wraps comes out taller than its row.
+    final textStyle = Theme.of(context).textTheme.bodyMedium!;
     final rows = _MenuRows<T>(
       context: context,
       tokens: tokens,
+      textStyle: textStyle,
       width: width,
       onPick: (value) => _finish(_MenuResult<T>(value)),
     );
@@ -427,6 +433,7 @@ class _GlassMenuHostState<T> extends State<_GlassMenuHost<T>> {
           // it, its text falls back to the debug style (yellow underline).
           child: Material(
             type: MaterialType.transparency,
+            textStyle: textStyle,
             child: lg.GlassMenu(
               controller: _controller,
               trigger: const SizedBox.expand(),
@@ -469,12 +476,14 @@ class _MenuRows<T> {
   _MenuRows({
     required this.context,
     required this.tokens,
+    required this.textStyle,
     required this.width,
     required this.onPick,
   });
 
   final BuildContext context;
   final SearchTokens tokens;
+  final TextStyle textStyle;
   final double width;
   final ValueChanged<T> onPick;
 
@@ -490,7 +499,8 @@ class _MenuRows<T> {
             tokens: tokens,
             width: width,
             textScaler: MediaQuery.textScalerOf(context),
-            baseStyle: DefaultTextStyle.of(context).style,
+            baseStyle: textStyle,
+            boldText: MediaQuery.boldTextOf(context),
             textDirection: Directionality.of(context),
           ),
         },
@@ -556,11 +566,17 @@ class _GlassMenuNoteRow extends StatelessWidget implements PreferredSizeWidget {
     required double width,
     required TextScaler textScaler,
     required TextStyle baseStyle,
+    required bool boldText,
     required TextDirection textDirection,
   }) : preferredSize = Size.fromHeight(
          _measure(
            note,
-           baseStyle.merge(_style(note, tokens)),
+           // Text sets Bold Text on top of its style, so the measure does too.
+           baseStyle
+               .merge(_style(note, tokens))
+               .merge(
+                 boldText ? const TextStyle(fontWeight: FontWeight.bold) : null,
+               ),
            width,
            textScaler,
            textDirection,
