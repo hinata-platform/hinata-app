@@ -221,7 +221,10 @@ class _RegisterScreenState extends State<_RegisterScreenBody> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: context.t('register.password'),
-                hintText: context.t('register.passwordHint'),
+                hintText: context.t(
+                  'register.passwordHint',
+                  variables: {'min': passwordMin},
+                ),
                 prefixIcon: const Icon(LucideIcons.lock),
                 suffixIcon: IconButton(
                   tooltip: context.t(
