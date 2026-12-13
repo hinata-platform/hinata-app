@@ -3126,11 +3126,6 @@
     "gitScopes": "Requested scopes",
     "gitWebhookUrl": "Public API base URL",
     "gitWebhookUrlHint": "Your public /api/v1 URL, used for the OAuth callback and webhooks — e.g. https://track.example.com/api/v1. Register <base>/git/oauth/callback as the provider app's callback URL.",
-    "gitTokenSecret": "Token encryption secret",
-    "gitTokenSecretHint": "At least 16 characters — encrypts stored provider tokens at rest.",
-    "gitTokenSecretWarning": "Changing this makes already-connected repositories unreadable; they must be reconnected.",
-    "gitTokenSecretSet": "A custom secret is in effect.",
-    "gitTokenSecretDefault": "Using the built-in default — set your own before going live.",
     "security": "Security",
     "timeTracking": {
       "hint": "Extended time tracking is off by default. Every policy below may stay unset, and then the value from this server's environment applies. Switches that make one person's hours visible to another are off by default and carry a co-determination note.",

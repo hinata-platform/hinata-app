@@ -3126,11 +3126,6 @@
     "gitScopes": "Angeforderte Scopes",
     "gitWebhookUrl": "Öffentliche API-Basis-URL",
     "gitWebhookUrlHint": "Deine öffentliche /api/v1-URL für OAuth-Callback und Webhooks — z. B. https://track.example.com/api/v1. Registriere <basis>/git/oauth/callback als Callback-URL der Provider-App.",
-    "gitTokenSecret": "Token-Verschlüsselungsschlüssel",
-    "gitTokenSecretHint": "Mindestens 16 Zeichen — verschlüsselt gespeicherte Provider-Tokens.",
-    "gitTokenSecretWarning": "Eine Änderung macht bereits verbundene Repositories unlesbar; sie müssen neu verbunden werden.",
-    "gitTokenSecretSet": "Ein eigener Schlüssel ist aktiv.",
-    "gitTokenSecretDefault": "Standardschlüssel aktiv — vor dem Live-Betrieb eigenen setzen.",
     "security": "Sicherheit",
     "timeTracking": {
       "hint": "Die erweiterte Zeiterfassung ist standardmäßig aus. Jede Richtlinie darf leer bleiben, dann gilt der Wert aus der Umgebung dieses Servers. Schalter, die die Zeiten einer Person für andere sichtbar machen, sind standardmäßig aus und tragen einen Hinweis zur Mitbestimmung.",

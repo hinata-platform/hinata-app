@@ -3126,11 +3126,6 @@
     "gitScopes": "Portées demandées",
     "gitWebhookUrl": "URL de base publique de l'API",
     "gitWebhookUrlHint": "Votre URL publique /api/v1, utilisée pour le rappel OAuth et les webhooks — par ex. https://track.example.com/api/v1. Enregistrez <base>/git/oauth/callback comme URL de rappel de l'application du fournisseur.",
-    "gitTokenSecret": "Secret de chiffrement des jetons",
-    "gitTokenSecretHint": "Au moins 16 caractères — chiffre au repos les jetons de fournisseur enregistrés.",
-    "gitTokenSecretWarning": "Modifier ce secret rend illisibles les dépôts déjà connectés, qui devront être reconnectés.",
-    "gitTokenSecretSet": "Un secret personnalisé est en vigueur.",
-    "gitTokenSecretDefault": "Valeur par défaut intégrée — définissez la vôtre avant la mise en production.",
     "security": "Sécurité",
     "timeTracking": {
       "hint": "Le suivi du temps étendu est désactivé par défaut. Chaque règle ci-dessous peut rester sans valeur, et c’est alors la valeur de l’environnement de ce serveur qui s’applique. Les interrupteurs qui rendent les heures d’une personne visibles pour une autre sont désactivés par défaut et portent une note de cogestion.",

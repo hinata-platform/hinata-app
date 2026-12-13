@@ -3126,11 +3126,6 @@
     "gitScopes": "Ámbitos solicitados",
     "gitWebhookUrl": "URL base pública de la API",
     "gitWebhookUrlHint": "Tu URL pública /api/v1, usada para el callback de OAuth y los webhooks; p. ej. https://track.example.com/api/v1. Registra <base>/git/oauth/callback como URL de callback de la aplicación del proveedor.",
-    "gitTokenSecret": "Secreto de cifrado de tokens",
-    "gitTokenSecretHint": "Al menos 16 caracteres: cifra los tokens de proveedor guardados.",
-    "gitTokenSecretWarning": "Cambiarlo hace ilegibles los repositorios ya conectados; habrá que volver a conectarlos.",
-    "gitTokenSecretSet": "Hay un secreto propio en vigor.",
-    "gitTokenSecretDefault": "Se está usando el valor predeterminado: define el tuyo antes de pasar a producción.",
     "security": "Seguridad",
     "timeTracking": {
       "hint": "El registro de tiempo ampliado está desactivado por defecto. Cada política de abajo puede quedar sin valor, y entonces se aplica el valor del entorno de este servidor. Los interruptores que hacen visibles las horas de una persona para otra están desactivados por defecto y llevan una nota de cogestión.",

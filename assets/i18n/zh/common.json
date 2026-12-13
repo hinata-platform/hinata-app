@@ -3126,11 +3126,6 @@
     "gitScopes": "请求的权限范围",
     "gitWebhookUrl": "公开 API 基础 URL",
     "gitWebhookUrlHint": "你公开的 /api/v1 URL，用于 OAuth 回调和 webhook，例如 https://track.example.com/api/v1。请把 <base>/git/oauth/callback 注册为提供方应用的回调 URL。",
-    "gitTokenSecret": "令牌加密密钥",
-    "gitTokenSecretHint": "至少 16 个字符——用于加密静态存储的提供方令牌。",
-    "gitTokenSecretWarning": "更改它会使已连接的仓库无法读取，必须重新连接。",
-    "gitTokenSecretSet": "自定义密钥已生效。",
-    "gitTokenSecretDefault": "当前使用内置默认密钥——正式上线前请设置自己的密钥。",
     "security": "安全",
     "timeTracking": {
       "hint": "扩展工时功能默认关闭。下面每项策略都可以不设值，这时采用本服务器环境中的值。凡是让一个人的工时对他人可见的开关，默认都是关闭的，并附有共同决定权提示。",

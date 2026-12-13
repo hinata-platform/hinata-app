@@ -83,20 +83,6 @@ class AdminGitSection extends StatelessWidget {
               keyboardType: TextInputType.url,
               onChanged: (v) => git['webhookBaseUrl'] = v,
             ),
-            AdminField(
-              label: context.t('admin.gitTokenSecret'),
-              initialValue: '',
-              isSecret: true,
-              hint: context.t('admin.gitTokenSecretHint'),
-              onChanged: (v) => git['tokenSecret'] = v,
-            ),
-            _TokenSecretStatus(configured: _flag('tokenSecretConfigured')),
-            const SizedBox(height: 10),
-            AdminNote(
-              text: context.t('admin.gitTokenSecretWarning'),
-              icon: LucideIcons.triangleAlert,
-              tone: AdminNoteTone.warning,
-            ),
           ],
         ),
       },
@@ -309,40 +295,6 @@ class _ScopeRow extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Token-secret effective status: custom secret set (green) vs default (amber).
-class _TokenSecretStatus extends StatelessWidget {
-  const _TokenSecretStatus({required this.configured});
-
-  final bool configured;
-
-  @override
-  Widget build(BuildContext context) {
-    final hue = configured ? 155 : 45;
-    final label = context.t(
-      configured ? 'admin.gitTokenSecretSet' : 'admin.gitTokenSecretDefault',
-    );
-    return Row(
-      children: [
-        Icon(
-          configured ? LucideIcons.circleCheck : LucideIcons.circleAlert,
-          size: 14,
-          color: hueInk(hue),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: AppType.caption,
-              color: AppColors.inkSoft,
-            ),
-          ),
         ),
       ],
     );
