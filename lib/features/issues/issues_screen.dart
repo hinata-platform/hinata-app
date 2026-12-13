@@ -16,6 +16,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api/api_client.dart' show ApiFailure;
+import '../../core/view_preferences/view_choice.dart';
+import '../../core/view_preferences/view_pref_keys.dart';
 import '../../core/blocs/app_config_bloc.dart';
 import '../../core/blocs/auth_bloc.dart';
 import '../../core/blocs/paged_cubit.dart';
@@ -831,12 +833,30 @@ class _IssuesScreenState extends State<IssuesScreen> {
   }
 
   IssueFilter _filter = IssueFilter.empty;
-  IssueGrouping _grouping = IssueGrouping.none;
+
+  /// The grouping and the order the person last chose, kept on the account
+  /// (HP-39): every visit, on every device, opens the list that way.
+  late final ViewChoice<IssueGrouping> _groupingChoice = ViewChoice.of(
+    context,
+    key: ViewPrefKeys.issuesGrouping,
+    options: IssueGrouping.values,
+    fallback: IssueGrouping.none,
+    onChanged: _onGroupingChanged,
+  );
+  late final ViewChoice<IssueSort> _sortChoice = ViewChoice.of(
+    context,
+    key: ViewPrefKeys.issuesSort,
+    options: IssueSort.values,
+    fallback: IssueSort.defaultSort,
+    onChanged: _onSortChanged,
+  );
+
+  late IssueGrouping _grouping;
   IssueTimeRange _timeRange = IssueTimeRange.none;
 
   /// Server-side ordering. Changing it refetches from page 0 so the order is
   /// correct across the whole result set, not just the loaded pages.
-  IssueSort _sort = IssueSort.defaultSort;
+  late IssueSort _sort;
 
   // Memoized filter/section sweep. While a filter is active the screen pulls
   // every backend page in the background, and each intermediate rebuild would
@@ -873,6 +893,9 @@ class _IssuesScreenState extends State<IssuesScreen> {
       // Changes this screen made itself are already in its rows.
       if (!identical(origin, this)) _reload();
     });
+    // Read before the first load, which asks for the order chosen last.
+    _grouping = _groupingChoice.value;
+    _sort = _sortChoice.value;
     _issues = IssuesListCubit(
       issues: context.read<IssueRepository>(),
       projects: context.read<ProjectRepository>(),
@@ -891,6 +914,8 @@ class _IssuesScreenState extends State<IssuesScreen> {
   @override
   void dispose() {
     _issueSub?.cancel();
+    _groupingChoice.dispose();
+    _sortChoice.dispose();
     _keys.dispose();
     _scroll.dispose();
     _issues.close();
@@ -1218,14 +1243,19 @@ class _IssuesScreenState extends State<IssuesScreen> {
       ref.projectNames.isEmpty &&
       widget.projectId == null;
 
-  void _onGroupingChanged(IssueGrouping g) => setState(() {
-    _grouping = g;
-    _collapsed.clear();
-  });
+  void _onGroupingChanged(IssueGrouping g) {
+    _groupingChoice.choose(g);
+    if (g == _grouping) return;
+    setState(() {
+      _grouping = g;
+      _collapsed.clear();
+    });
+  }
 
   /// Sort is server-side: change the order and refetch from page 0 so it
   /// applies to the whole result set, not just the loaded pages.
   void _onSortChanged(IssueSort s) {
+    _sortChoice.choose(s);
     if (s == _sort) return;
     setState(() => _sort = s);
     _reloadFromStart();

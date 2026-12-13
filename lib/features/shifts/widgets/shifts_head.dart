@@ -11,6 +11,7 @@ import '../../../core/widgets/glass_filter_bar.dart'
 import '../../../core/widgets/glass_popup_menu.dart';
 import '../../../core/widgets/glass_scope_row.dart';
 import '../../../core/widgets/hive_widgets.dart' show PageHead;
+import '../../shell/nav_memory.dart';
 import '../shift_views.dart';
 
 List<GlassScope> _scopes(BuildContext context) => [
@@ -21,7 +22,11 @@ List<GlassScope> _scopes(BuildContext context) => [
 void _go(BuildContext context, ShiftsView current, String key) {
   final view = ShiftsView.byName(key);
   // Going, not pushing: the three are one place seen three ways.
-  if (view != null && view != current) context.go(view.route);
+  if (view != null && view != current) {
+    // The Shifts entry opens here next time (HP-39).
+    rememberShiftsView(context, view);
+    context.go(view.route);
+  }
 }
 
 /// The module's head on a wide window: its name, then the three scope pills

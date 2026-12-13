@@ -1,0 +1,52 @@
+/// The keys under which the account keeps how a page was last looked at
+/// (HP-39). One place, so two pages never share a key by accident and the
+/// server's alphabet (`[a-z][A-Za-z0-9]*` words joined by `:`, `-` or `_`,
+/// at most 96 characters) is kept in one spot.
+///
+/// A board's choices are its own: one board grouped by epic leaves the
+/// others as they were.
+abstract final class ViewPrefKeys {
+  /// Board or timeline, on a Kanban board.
+  static String boardView(String boardId) => 'board:$boardId:view';
+
+  /// The lanes of a board's wall (none, epic, assignee, …), Kanban and Scrum.
+  static String boardGrouping(String boardId) => 'board:$boardId:grouping';
+
+  /// Planning, active sprint or insights, on a Scrum board.
+  static String sprintTab(String boardId) => 'board:$boardId:sprintTab';
+
+  static const issuesGrouping = 'issues:grouping';
+  static const issuesSort = 'issues:sort';
+
+  static const ganttZoom = 'gantt:zoom';
+  static const ganttDependencies = 'gantt:dependencies';
+  static const ganttRelated = 'gantt:related';
+  static const ganttCriticalPath = 'gantt:criticalPath';
+
+  /// The time module's page last opened from the navigation.
+  static const timeView = 'time:view';
+  static const timeCalendarSpan = 'time:calendarSpan';
+
+  /// Whether the time calendar draws the events of subscribed calendars.
+  static const timeCalendarEvents = 'time:calendarEvents';
+  static const timeReportTab = 'time:reportTab';
+  static const timeReportGroupBy = 'time:reportGroupBy';
+  static const timeReportChart = 'time:reportChart';
+  static const timeAbsenceGroupBy = 'time:absenceGroupBy';
+  static const timeBillingKind = 'time:billingKind';
+  static const timeBillingGroupBy = 'time:billingGroupBy';
+
+  /// The shift planning's page last opened from the navigation.
+  static const shiftsView = 'shifts:view';
+  static const shiftsCalendarSpan = 'shifts:calendarSpan';
+
+  /// The team absence calendar: a quarter instead of a month, and only the
+  /// people who are away.
+  static const absencesQuarter = 'absences:quarter';
+  static const absencesAwayOnly = 'absences:awayOnly';
+
+  static const commentSort = 'comments:sort';
+
+  static const adminUsersSort = 'admin:usersSort';
+  static const adminUsersSortDesc = 'admin:usersSortDesc';
+}

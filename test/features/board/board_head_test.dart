@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hinata/core/blocs/auth_bloc.dart';
+import 'package:hinata/core/blocs/view_preferences_cubit.dart';
 import 'package:hinata/core/models/board_page_models.dart';
 import 'package:hinata/core/models/core_models.dart';
 import 'package:hinata/core/models/team_models.dart';
@@ -21,10 +22,16 @@ import 'package:hinata/core/widgets/glass_filter_bar.dart';
 import 'package:hinata/core/widgets/hive_widgets.dart' show PageHead;
 import 'package:hinata/features/board/board_header.dart';
 import 'package:hinata/features/board/board_screen.dart';
+import 'package:hinata/features/board/board_swimlanes.dart' show BoardGrouping;
+import 'package:hinata/features/board/head/board_head_cubit.dart';
 import 'package:hinata/features/board/wall/board_reads.dart';
 import 'package:hinata/features/shell/page_chrome.dart';
 import 'package:hinata/features/sprint/sprint_planning_surface.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
+
+import '../../support/timer_surface_fakes.dart';
 import '../../support/tooltip_finder.dart';
+import '../../support/view_preferences_fakes.dart';
 
 const _phone = Size(390, 844);
 const _wide = Size(1400, 1000);
@@ -49,6 +56,8 @@ void main() {
     WidgetTester tester, {
     required BoardType type,
     required Size size,
+    ViewPreferencesCubit? prefs,
+    _FakeBoardRepository? boards,
   }) async {
     tester.view
       ..physicalSize = size
@@ -67,7 +76,7 @@ void main() {
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider<BoardRepository>.value(
-            value: _FakeBoardRepository(board),
+            value: boards ?? _FakeBoardRepository(board),
           ),
           RepositoryProvider<ProjectRepository>.value(
             value: _FakeProjectRepository(),
@@ -85,8 +94,12 @@ void main() {
             value: _FakeSprintRepository(),
           ),
         ],
-        child: BlocProvider<AuthBloc>(
-          create: (_) => _FakeAuthBloc(),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>(create: (_) => _FakeAuthBloc()),
+            if (prefs != null)
+              BlocProvider<ViewPreferencesCubit>.value(value: prefs),
+          ],
           // A router above it, because PageChrome publishes into the shell by
           // asking GoRouterState where it is.
           child: MaterialApp.router(
@@ -122,6 +135,88 @@ void main() {
 
   Finder inBar(Finder finder) =>
       find.descendant(of: find.byType(_Bar), matching: finder);
+
+  group('how the person last looked at a board (HP-39)', () {
+    late ViewPreferencesCubit prefs;
+
+    setUp(() {
+      HydratedBloc.storage = MemoryStorage();
+      prefs = ViewPreferencesCubit(FakeViewPreferencesRepository());
+    });
+
+    tearDown(() => prefs.close());
+
+    BoardHeadCubit head(WidgetTester tester) => BlocProvider.of<BoardHeadCubit>(
+      tester.element(find.byType(BoardViewSwitch)),
+    );
+
+    AgileBoard kanban() => const AgileBoard(
+      id: 'b1',
+      name: 'Test Kanban Board',
+      projectIds: ['p1'],
+      type: BoardType.kanban,
+    );
+
+    testWidgets('opens grouped the way it was left, reading sub-tasks as '
+        'cards from the first read', (tester) async {
+      prefs.adopt({'board:b1:grouping': 'subtask'});
+      final boards = _FakeBoardRepository(kanban());
+
+      await open(
+        tester,
+        type: BoardType.kanban,
+        size: _wide,
+        prefs: prefs,
+        boards: boards,
+      );
+
+      expect(head(tester).state.grouping, BoardGrouping.subtask);
+      expect(boards.wallQueries.first.shape, BoardCardShape.subtasks);
+    });
+
+    testWidgets('remembers a grouping for this board alone', (tester) async {
+      await open(tester, type: BoardType.kanban, size: _wide, prefs: prefs);
+
+      head(tester).group(BoardGrouping.epic);
+      await tester.pumpAndSettle();
+
+      expect(prefs.state['board:b1:grouping'], 'epic');
+      expect(prefs.state['board:b2:grouping'], isNull);
+      head(tester).group(BoardGrouping.none);
+      await tester.pumpAndSettle();
+      expect(prefs.state.values.containsKey('board:b1:grouping'), isFalse);
+      // The write the choice waits for, before the test checks for timers.
+      await tester.pump(ViewPreferencesCubit.defaultSettle);
+    });
+
+    testWidgets('follows a grouping the account read brings after it '
+        'opened', (tester) async {
+      await open(tester, type: BoardType.kanban, size: _wide, prefs: prefs);
+      expect(head(tester).state.grouping, BoardGrouping.none);
+
+      prefs.adopt({'board:b1:grouping': 'assignee'});
+      await tester.pumpAndSettle();
+
+      expect(head(tester).state.grouping, BoardGrouping.assignee);
+    });
+
+    testWidgets('a Scrum board opens on the tab it was left on, and '
+        'remembers the next one', (tester) async {
+      prefs.adopt({'board:b1:sprintTab': 'insights'});
+
+      await open(tester, type: BoardType.scrum, size: _phone, prefs: prefs);
+
+      // The insights have no search and no new sprint.
+      expect(inBar(find.byType(GlassSearchButton)), findsNothing);
+      expect(find.text('action: sprint.createSprint'), findsNothing);
+
+      await tester.tap(findTooltip('sprint.tab.planning'));
+      await tester.pumpAndSettle();
+      expect(find.text('action: sprint.createSprint'), findsOneWidget);
+      expect(prefs.state.values.containsKey('board:b1:sprintTab'), isFalse);
+      await tester.pump(ViewPreferencesCubit.defaultSettle);
+    });
+  });
 
   group('the Kanban board', () {
     testWidgets(
@@ -262,6 +357,9 @@ class _FakeBoardRepository implements BoardRepository {
 
   final AgileBoard board;
 
+  /// What every read of the wall asked for, in order.
+  final List<BoardQuery> wallQueries = [];
+
   /// Searches the way the server does: the title holds the text, any case.
   List<Issue> _found(BoardQuery query) {
     final text = query.text.trim().toLowerCase();
@@ -278,6 +376,7 @@ class _FakeBoardRepository implements BoardRepository {
     int size = kBoardPageSize,
     BoardQuery query = BoardQuery.all,
   }) async {
+    wallQueries.add(query);
     final cards = _found(query);
     return BoardWallPage(
       board: board,

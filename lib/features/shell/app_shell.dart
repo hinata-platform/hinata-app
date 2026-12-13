@@ -63,6 +63,7 @@ import '../sprint/modals/glass_modal.dart'
 import '../time/timer_bar.dart';
 import 'floating_nav.dart';
 import 'page_chrome.dart';
+import 'nav_memory.dart';
 import 'shell_nav.dart';
 import 'swipe_back.dart';
 import '../../core/theme/glass_chrome.dart' show glassMorphSpeed, navGlass;

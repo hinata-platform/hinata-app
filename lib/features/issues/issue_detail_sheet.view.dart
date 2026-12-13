@@ -109,9 +109,10 @@ class IssueDetailBodyState extends State<IssueDetailBody>
   /// view).
   final GlobalKey _commentsLoaderKey = GlobalKey();
 
-  /// How top-level comments are ordered (newest-first by default). Reply threads
-  /// are always oldest-first, independent of this.
-  CommentSort _commentSort = CommentSort.newest;
+  /// How top-level comments are ordered (newest-first by default), as the
+  /// person last chose it for every issue (HP-39). Reply threads are always
+  /// oldest-first, independent of this.
+  late CommentSort _commentSort;
 
   /// Lazily-loaded reply threads, keyed by root comment id.
   final Map<String, ReplyThread> _replyThreads = {};
@@ -310,6 +311,13 @@ class IssueDetailBodyState extends State<IssueDetailBody>
   @override
   void initState() {
     super.initState();
+    // Read once: a sheet opened before the account read is a passing glance.
+    _commentSort = ViewChoice.read(
+      context,
+      key: ViewPrefKeys.commentSort,
+      options: CommentSort.values,
+      fallback: CommentSort.newest,
+    );
     final issues = context.read<IssueRepository>();
     _detail = IssueDetailCubit(
       issues: issues,
@@ -572,6 +580,12 @@ class IssueDetailBodyState extends State<IssueDetailBody>
   /// Switches the top-level sort and reloads from the first page.
   void _setCommentSort(CommentSort sort) {
     if (sort == _commentSort) return;
+    ViewChoice.write(
+      context,
+      key: ViewPrefKeys.commentSort,
+      value: sort,
+      fallback: CommentSort.newest,
+    );
     setState(() => _commentSort = sort);
     _reloadTopLevelComments();
   }

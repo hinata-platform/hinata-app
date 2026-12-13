@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/view_preferences/view_choice.dart';
+import '../../../core/view_preferences/view_pref_keys.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/blocs/app_config_bloc.dart';
 import '../../../core/blocs/auth_bloc.dart';
@@ -132,7 +134,19 @@ class _TimeReportsView extends StatefulWidget {
 
 class _TimeReportsViewState extends State<_TimeReportsView> {
   late final TimeReportsCubit _reports = context.read<TimeReportsCubit>();
-  final _query = ReportQueryCubit();
+
+  /// The tab, the grouping and the chart the person last chose, kept on the
+  /// account (HP-39). Only their own switches count: a saved report opened
+  /// or a drill-down into the entries changes what is shown, not what the
+  /// next visit opens on.
+  late final ViewChoice<ReportTab> _tabChoice;
+  late final ViewChoice<ReportGroupBy> _groupByChoice;
+  late final ViewChoice<ReportChart> _chartChoice;
+  late final ViewChoice<AbsenceReportGroupBy> _absenceGroupByChoice;
+
+  late final _query = ReportQueryCubit(
+    ReportQuery(groupBy: _groupByChoice.value, chart: _chartChoice.value),
+  );
   late final ReportGroupsCubit _groups = ReportGroupsCubit(
     (page, size) => _reports.summary(
       _query.state,
@@ -167,13 +181,12 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
 
   /// The absence report's question (HIN-119), held here because the head
   /// exports what that tab shows.
-  final _absenceQuery = ValueNotifier<AbsenceReportQuery>(
-    const AbsenceReportQuery(),
-  );
+  /// Grouped as the person last chose (HP-39); see [AbsenceReportTab].
+  late final ValueNotifier<AbsenceReportQuery> _absenceQuery;
 
   /// The question the lists last answered, to tell a new question from a new
   /// chart of the same answer.
-  ReportQuery _asked = const ReportQuery();
+  late ReportQuery _asked;
 
   /// Where the page opens: the overview, unless a link names another view. A
   /// saved or shared report opens the time report it describes.
@@ -181,7 +194,7 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
 
   ReportTab _initialTab() {
     final link = widget.link;
-    if (link == null) return ReportTab.overview;
+    if (link == null) return _tabChoice.value;
     if (link.startsWith('tab:')) {
       final key = link.substring('tab:'.length);
       return ReportTab.values.firstWhere(
@@ -211,6 +224,46 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
   @override
   void initState() {
     super.initState();
+    // A choice the account read brings after the page opened is shown too;
+    // the tab only when no link named one.
+    _tabChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeReportTab,
+      options: ReportTab.values,
+      fallback: ReportTab.overview,
+      onChanged: (tab) {
+        if (widget.link != null || tab == _tab || !mounted) return;
+        setState(() => _tab = tab);
+        _loadTab();
+      },
+    );
+    _groupByChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeReportGroupBy,
+      options: ReportGroupBy.values,
+      fallback: ReportGroupBy.project,
+      onChanged: (group) => _query.change((q) => q.copyWith(groupBy: group)),
+    );
+    _chartChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeReportChart,
+      options: ReportChart.values,
+      fallback: ReportChart.bar,
+      onChanged: (chart) => _query.change((q) => q.copyWith(chart: chart)),
+    );
+    _absenceGroupByChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeAbsenceGroupBy,
+      options: AbsenceReportGroupBy.values,
+      fallback: AbsenceReportGroupBy.person,
+      onChanged: (group) => _absenceQuery.value = _absenceQuery.value
+          .copyWith(groupBy: group),
+    );
+    _absenceQuery = ValueNotifier(
+      AbsenceReportQuery(groupBy: _absenceGroupByChoice.value),
+    );
+    // What the first read asks: the next question is told from it.
+    _asked = _query.state;
     _querySub = _query.stream.listen((next) {
       final before = _asked;
       _asked = next;
@@ -247,6 +300,10 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
     unawaited(_workload.close());
     unawaited(_saved.close());
     _absenceQuery.dispose();
+    _tabChoice.dispose();
+    _groupByChoice.dispose();
+    _chartChoice.dispose();
+    _absenceGroupByChoice.dispose();
     super.dispose();
   }
 
@@ -292,7 +349,9 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
   }
 
   void _switchTab(String key) {
-    setState(() => _tab = ReportTab.values.firstWhere((tab) => tab.key == key));
+    final tab = ReportTab.values.firstWhere((tab) => tab.key == key);
+    _tabChoice.choose(tab);
+    setState(() => _tab = tab);
     _loadTab();
   }
 
@@ -779,8 +838,10 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
                       ]
                     : null,
                 onGroupBy: grouping
-                    ? (group) =>
-                          _query.change((q) => q.copyWith(groupBy: group))
+                    ? (group) {
+                        _groupByChoice.choose(group);
+                        _query.change((q) => q.copyWith(groupBy: group));
+                      }
                     : null,
                 scope: scope,
               );
@@ -871,8 +932,10 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
                     totalMinutes: summary.totals.minutes,
                     chart: query.chart,
                     compact: compact,
-                    onChart: (chart) =>
-                        _query.change((q) => q.copyWith(chart: chart)),
+                    onChart: (chart) {
+                      _chartChoice.choose(chart);
+                      _query.change((q) => q.copyWith(chart: chart));
+                    },
                   ),
                 ),
               ),

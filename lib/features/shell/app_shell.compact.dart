@@ -1124,7 +1124,8 @@ class _MoreSheet extends StatelessWidget {
                     items[i].route,
                     advancedTime: advancedTime,
                   ),
-                  onTap: () => onNavigate(items[i].route),
+                  onTap: () =>
+                      onNavigate(rememberedRoute(context, items[i].route)),
                 ),
               ),
             ],

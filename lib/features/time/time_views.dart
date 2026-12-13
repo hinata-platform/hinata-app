@@ -18,6 +18,7 @@ import '../../core/widgets/glass_popup_menu.dart';
 import '../../core/widgets/glass_split_button.dart';
 import '../../core/widgets/glass_switch_chip.dart';
 import '../absences/absence_actions.dart';
+import '../shell/nav_memory.dart';
 import 'timer_bar.dart';
 
 /// The extended time module's ways of looking at the same hours.
@@ -232,7 +233,13 @@ class TimeViewSwitcher extends StatelessWidget {
                 // outside the module, not on the list you came through. The one
                 // you are on is not a button — null, so it does not ripple,
                 // take focus, or announce itself as one.
-                onTap: view == current ? null : () => context.go(view.route),
+                onTap: view == current
+                    ? null
+                    : () {
+                        // The Time entry opens here next time (HP-39).
+                        rememberTimeView(context, view);
+                        context.go(view.route);
+                      },
               ),
             ],
           ],
@@ -618,7 +625,10 @@ Future<T?> showTimeViewMenu<T extends Object>(
   if (view != null) {
     // The one you are already on is not a navigation; going anyway would
     // rebuild the page and throw away the month it is showing.
-    if (view != current && context.mounted) context.go(view.route);
+    if (view != current && context.mounted) {
+      rememberTimeView(context, view);
+      context.go(view.route);
+    }
     return null;
   }
   return chosen.extra;

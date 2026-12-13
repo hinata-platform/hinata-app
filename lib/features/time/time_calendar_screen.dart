@@ -6,6 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/view_preferences/view_choice.dart';
+import '../../core/view_preferences/view_pref_keys.dart';
 import '../../core/router/linked_target.dart';
 import '../../core/api/api_client.dart';
 import '../../core/blocs/my_absences_cubit.dart';
@@ -137,9 +139,14 @@ class _MonthWindow {
 class _TimeCalendarViewState extends State<_TimeCalendarView> {
   _Span _span = _Span.week;
 
-  /// Whether the events of the reader's own calendars are drawn (HIN-94).
-  /// Static, so the choice holds for the session across visits to the page.
-  static bool _showEvents = true;
+  /// Week or month, as the person last switched it, kept on the account
+  /// (HP-39). A link to a day still opens that day's week.
+  late final ViewChoice<_Span> _spanChoice;
+
+  /// Whether the events of the reader's own calendars are drawn (HIN-94),
+  /// kept on the account like the span (HP-39).
+  late final ViewChoice<ViewFlag> _eventsChoice;
+  late bool _showEvents;
 
   /// The held events by the days they touch, rebuilt with [_byDay].
   Map<int, List<TimeGridItem>> _eventsByDay = const {};
@@ -164,6 +171,36 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
     _linkedDay
       ..take(widget.date, widget.visit)
       ..drop();
+    final linked = widget.date != null || widget.entryId != null;
+    _spanChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeCalendarSpan,
+      options: _Span.values,
+      fallback: _Span.week,
+      // A link names its day: another device switching the span must not pull
+      // this visit away from it.
+      onChanged: (span) {
+        if (!linked) _setSpan(span);
+      },
+    );
+    _eventsChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeCalendarEvents,
+      options: ViewFlag.values,
+      fallback: ViewFlag.on,
+      onChanged: (shown) => setState(() {
+        _showEvents = shown.isOn;
+        _layerMemo.clear();
+      }),
+    );
+    _showEvents = _eventsChoice.value.isOn;
+    if (!linked && _spanChoice.value == _Span.month) {
+      _span = _Span.month;
+      // After the first frame: the fetch shows its spinner through setState.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_ensure([_monthAnchor]));
+      });
+    }
   }
 
   /// The month the scroller centres on when [_jump] is bumped. Never moved by a
@@ -399,6 +436,8 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
   @override
   void dispose() {
     _pager.dispose();
+    _spanChoice.dispose();
+    _eventsChoice.dispose();
     super.dispose();
   }
 
@@ -660,6 +699,7 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
   }
 
   void _setSpan(_Span span) {
+    _spanChoice.choose(span);
     if (span == _span) return;
     if (span == _Span.month) {
       setState(() {
@@ -780,6 +820,7 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
       case _MenuAction.today:
         _goToday();
       case _MenuAction.events:
+        _eventsChoice.choose(ViewFlag.of(!_showEvents));
         setState(() {
           _showEvents = !_showEvents;
           _layerMemo.clear();

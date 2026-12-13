@@ -48,6 +48,14 @@ class AccountRepository {
         as Map<String, dynamic>,
   );
 
+  /// Writes view choices (HP-39): a value sets its key, null forgets it, and
+  /// the keys not named keep theirs. Answers every choice the account holds.
+  Future<Map<String, String>> updateViewPreferences(
+    Map<String, String?> changes,
+  ) async => viewPreferencesFromJson(
+    await _api.patch('/api/v1/me/view-preferences', body: changes),
+  );
+
   /// Uploads a new profile picture; the server compresses + stores it and
   /// returns the (relative) avatar URL. [onProgress] reports 0–1 upload progress.
   Future<String> uploadAvatar(

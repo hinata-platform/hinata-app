@@ -7,6 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/view_preferences/view_choice.dart';
+import '../../../core/view_preferences/view_pref_keys.dart';
+import '../../shell/nav_memory.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/models/shift_models.dart';
 import '../../../core/repositories/project_repository.dart';
@@ -110,7 +113,16 @@ class ShiftCalendarPage extends StatelessWidget {
       create: (_) => ShiftCalendarCubit(
         context.read<ShiftRepository>(),
         focused: query.date ?? DateTime.now(),
-        span: query.span ?? ShiftCalendarSpan.week,
+        // The address's span, else the one the person last switched to
+        // (HP-39), else the week.
+        span:
+            query.span ??
+            ViewChoice.read(
+              context,
+              key: ViewPrefKeys.shiftsCalendarSpan,
+              options: ShiftCalendarSpan.values,
+              fallback: ShiftCalendarSpan.week,
+            ),
         projectId: query.projectId,
         projectNameOf: (id) async => (await projects.project(id)).name,
       )..start(),
@@ -186,6 +198,16 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
 
   ShiftCalendarCubit get _cubit => context.read<ShiftCalendarCubit>();
 
+  /// Week or month as the person last switched it, kept on the account
+  /// (HP-39). Only a switch is a choice: a day tapped in the month opens its
+  /// week without changing what the next visit opens on.
+  late final ViewChoice<ShiftCalendarSpan> _span;
+
+  void _setSpan(ShiftCalendarSpan span) {
+    _span.choose(span);
+    _cubit.setSpan(span);
+  }
+
   DateTime get _now => widget.now ?? DateTime.now();
 
   @override
@@ -193,6 +215,16 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
     super.initState();
     _origin = _cubit.state.focused;
     _pager = PageController(initialPage: _kOriginPage);
+    _span = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.shiftsCalendarSpan,
+      options: ShiftCalendarSpan.values,
+      fallback: ShiftCalendarSpan.week,
+      // A link that names its span keeps it, whatever another device chooses.
+      onChanged: (span) {
+        if (widget.query.span == null) _cubit.setSpan(span);
+      },
+    );
     _deviceZone = widget.deviceZone;
     if (_deviceZone == null) {
       unawaited(
@@ -218,6 +250,7 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
   @override
   void dispose() {
     _pager.dispose();
+    _span.dispose();
     super.dispose();
   }
 
@@ -758,9 +791,9 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
     if (picked == null || !mounted) return;
     switch (picked) {
       case 'week':
-        _cubit.setSpan(ShiftCalendarSpan.week);
+        _setSpan(ShiftCalendarSpan.week);
       case 'month':
-        _cubit.setSpan(ShiftCalendarSpan.month);
+        _setSpan(ShiftCalendarSpan.month);
       case 'today':
         _today();
       case 'project':
@@ -770,6 +803,7 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
       default:
         final view = ShiftsView.values.where((v) => v.name == picked);
         if (view.isNotEmpty && view.first != ShiftsView.calendar) {
+          rememberShiftsView(context, view.first);
           context.go(view.first.route);
         }
     }
@@ -855,9 +889,7 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
               _HeadNaming.activeSpan => state.span != each.span,
               _HeadNaming.none => true,
             },
-            onTap: each.span == state.span
-                ? null
-                : () => _cubit.setSpan(each.span),
+            onTap: each.span == state.span ? null : () => _setSpan(each.span),
           ),
         ],
       ],

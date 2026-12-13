@@ -40,6 +40,7 @@ import 'core/blocs/time_policy_cubit.dart';
 import 'core/blocs/time_privacy_cubit.dart';
 import 'core/blocs/time_preferences_cubit.dart';
 import 'core/blocs/tint_cubit.dart';
+import 'core/blocs/view_preferences_cubit.dart';
 import 'features/blocks/hidden_content_cubit.dart';
 import 'features/issues/attachments/attachment_viewer.dart'
     show clearViewerBytes;
@@ -148,6 +149,15 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
   /// The colour the account gives the app (HIN-150). App-wide because the
   /// theme is built from it; see [TintCubit].
   late final TintCubit _tint = TintCubit(widget.repositories.account);
+
+  /// How the account last looked at each page (HP-39). App-wide because every
+  /// page reads it; see [ViewPreferencesCubit].
+  late final ViewPreferencesCubit _viewPreferences = ViewPreferencesCubit(
+    widget.repositories.account,
+    // The same server-plus-person identity the timer is scoped to: a choice
+    // made under one account is never written under another.
+    scope: () => _timerIdentity,
+  );
 
   /// The operator's rules for the module — required fields, the lock date, who
   /// may coin a tag. App-wide for the same reason the rhythm is; see
@@ -397,6 +407,7 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
         // Settled, not `unknown` while the session is still being restored:
         // resetting then would throw the hydrated tint away on every start.
         _tint.reset();
+        _viewPreferences.reset();
         // The same holds for the shifts kept for offline: the session ended
         // while the app was closed, so the switch of accounts below never
         // sees it.
@@ -435,6 +446,8 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
       // token, and the answer to a request still out is ignored. The new
       // account's own tint arrives with its /me read below.
       _tint.reset();
+      // The same for how that account looked at its pages (HP-39).
+      _viewPreferences.reset();
     }
     // The knowledge base is held for the app's lifetime; what it loaded
     // belongs to the account that just left.
@@ -509,6 +522,7 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
       if (asked != _timerIdentity) return;
       _timePreferences.adopt(me.timePreferences);
       _tint.adopt(me.tint);
+      _viewPreferences.adopt(me.viewPreferences);
     } catch (_) {
       // What we have stands.
     }
@@ -864,6 +878,7 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
     _orgLogo.close();
     unawaited(_timeUsage.close());
     unawaited(_hiddenContent.close());
+    unawaited(_viewPreferences.close());
     super.dispose();
   }
 
@@ -931,6 +946,7 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
           BlocProvider.value(value: _shiftSnapshot),
           BlocProvider.value(value: _timePreferences),
           BlocProvider.value(value: _tint),
+          BlocProvider.value(value: _viewPreferences),
           BlocProvider.value(value: _timePolicy),
           BlocProvider.value(value: _myAbsences),
           BlocProvider.value(value: _timePrivacy),
