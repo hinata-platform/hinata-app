@@ -854,10 +854,7 @@
     },
     "sort": {
       "label": "並び替え",
-      "createdDesc": "新しい順",
-      "createdAsc": "古い順",
-      "updatedDesc": "更新が新しい順",
-      "updatedAsc": "更新が古い順"
+      "standard": "既定の順序"
     },
     "countFiltered": "{{total}} 件中 {{count}} 件の課題",
     "emptyFiltered": "条件に一致する課題はありません",
@@ -1068,7 +1065,27 @@
         "unsigned": "このメールには署名がないため、送信者を確認できません。そのため「常に読み込む」は使えません。",
         "unverified": "このメールの送信者を確認できませんでした。そのため「常に読み込む」は使えません。"
       }
-    }
+    },
+    "column": {
+      "key": "ID",
+      "title": "タイトル",
+      "type": "種類",
+      "state": "ステータス",
+      "priority": "優先度",
+      "assignee": "担当者",
+      "reporter": "報告者",
+      "project": "プロジェクト",
+      "sprint": "スプリント",
+      "start": "開始",
+      "due": "期限",
+      "points": "ポイント",
+      "estimate": "見積り",
+      "spent": "実績",
+      "resolved": "解決日",
+      "created": "作成日",
+      "updated": "更新日"
+    },
+    "columnChooser": "列"
   },
   "type": {
     "task": "タスク",
@@ -6529,5 +6546,10 @@
     "nextYear": "次の年",
     "previousYears": "前の年代",
     "nextYears": "後の年代"
+  },
+  "table": {
+    "sortedAscending": "昇順",
+    "sortedDescending": "降順",
+    "sortHint": "並び順を変更します"
   }
 }

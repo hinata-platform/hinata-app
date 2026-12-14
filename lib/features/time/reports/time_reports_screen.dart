@@ -142,6 +142,41 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
   late final ViewChoice<ReportTab> _tabChoice;
   late final ViewChoice<ReportGroupBy> _groupByChoice;
   late final ViewChoice<ReportChart> _chartChoice;
+  late final ViewChoice<ReportGroupOrder> _groupOrderChoice;
+
+  /// The order of the summary's groups, as the grouping in force honours it.
+  /// Only where the column heads are shown: a phone has no heads to show the
+  /// order or undo it with, so it lists the groups in the standard order.
+  ReportGroupOrder get _groupOrder => _headsShown
+      ? _groupOrderChoice.value.honouredFor(_query.state.groupBy)
+      : ReportGroupOrder.standard;
+
+  /// Whether the summary shows its column heads, i.e. the layout is not
+  /// compact; see [_groupOrder].
+  bool _headsShown = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = !context.isCompact;
+    if (shown == _headsShown) return;
+    final before = _groupOrder;
+    _headsShown = shown;
+    // A window resized across the compact line asks again, when the order
+    // the summary is in changes with it.
+    if (_groupOrder != before &&
+        _tab == ReportTab.summary &&
+        _fresh.contains(ReportTab.summary)) {
+      unawaited(_groups.load());
+    }
+  }
+
+  void _onGroupOrder(ReportGroupOrder order) {
+    _groupOrderChoice.choose(order);
+    setState(() {});
+    unawaited(_groups.load());
+  }
+
   late final ViewChoice<AbsenceReportGroupBy> _absenceGroupByChoice;
 
   late final _query = ReportQueryCubit(
@@ -153,6 +188,7 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
       page: page,
       size: size,
       weekStart: _weekStart,
+      order: _groupOrder,
     ),
   );
   late final PagedCubit<ReportEntry> _entries = PagedCubit<ReportEntry>(
@@ -251,6 +287,17 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
         _query.change((q) => q.copyWith(groupBy: group));
       },
     );
+    _groupOrderChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeReportGroupOrder,
+      options: ReportGroupOrder.values,
+      fallback: ReportGroupOrder.standard,
+      onChanged: (_) {
+        if (!mounted) return;
+        setState(() {});
+        if (_tab == ReportTab.summary) unawaited(_groups.load());
+      },
+    );
     _chartChoice = ViewChoice.of(
       context,
       key: ViewPrefKeys.timeReportChart,
@@ -313,6 +360,7 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
     _absenceQuery.dispose();
     _tabChoice.dispose();
     _groupByChoice.dispose();
+    _groupOrderChoice.dispose();
     _chartChoice.dispose();
     _absenceGroupByChoice.dispose();
     super.dispose();
@@ -962,7 +1010,11 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
                     child: ReportCardEdge(
                       top: true,
                       last: state.items.isEmpty,
-                      child: ReportGroupHead(groupBy: query.groupBy),
+                      child: ReportGroupHead(
+                        groupBy: query.groupBy,
+                        order: _groupOrder,
+                        onOrder: _onGroupOrder,
+                      ),
                     ),
                   ),
                 ),

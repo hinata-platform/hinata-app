@@ -50,10 +50,15 @@ class SprintRepository {
   /// All assignable (non-archived) sprints across every board of [projectId].
   /// A project can have several boards (e.g. a Kanban and a Scrum board); only
   /// the Scrum boards contribute sprints. Used by the issue form/detail pickers.
-  Future<List<Sprint>> sprintsForProject(String projectId) async {
+  Future<List<Sprint>> sprintsForProject(
+    String projectId, {
+    bool includeArchived = false,
+  }) async {
     final boardList = await _boards.boards(projectId: projectId);
     if (boardList.isEmpty) return const [];
-    final lists = await Future.wait(boardList.map((b) => sprints(b.id)));
+    final lists = await Future.wait(
+      boardList.map((b) => sprints(b.id, includeArchived: includeArchived)),
+    );
     final seen = <String>{};
     final out = <Sprint>[];
     for (final list in lists) {

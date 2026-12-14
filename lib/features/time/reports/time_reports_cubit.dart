@@ -24,7 +24,14 @@ class TimeReportsCubit extends Cubit<void> {
     required int page,
     required int size,
     required int weekStart,
-  }) => _reports.summary(query, page: page, size: size, weekStart: weekStart);
+    ReportGroupOrder order = ReportGroupOrder.standard,
+  }) => _reports.summary(
+    query,
+    page: page,
+    size: size,
+    weekStart: weekStart,
+    order: order,
+  );
 
   Future<({List<ReportEntry> items, int total})> detailed(
     ReportQuery query, {

@@ -19,28 +19,126 @@ enum IssuesInitialView { today, inProgress, backlog, done }
 /// headers.
 enum IssueGrouping { none, state, priority, assignee, project, type }
 
+/// A field of an issue the list can show as a column and order by (HP-66).
+/// [token] is the server's name for it in `?sort=`; [labelKey] the column's
+/// heading.
+enum IssueField {
+  key('key'),
+  title('title'),
+  type('type'),
+  state('state'),
+  priority('priority'),
+  assignee('assignee'),
+  reporter('reporter'),
+  project('project'),
+  sprint('sprint'),
+  start('start'),
+  due('due'),
+  points('points'),
+  estimate('estimate'),
+  spent('spent'),
+  resolved('resolved'),
+  created('created'),
+  updated('updated');
+
+  const IssueField(this.token);
+
+  /// The server's name for the field.
+  final String token;
+
+  String get labelKey => 'issues.column.$name';
+
+  /// The direction a field runs in when it is first chosen: the latest first
+  /// for the moments an issue was resolved, made or changed, which is what
+  /// a list of them is read for; every other field in the order the app
+  /// lists its values (A to Z, showstopper first, the earliest date first).
+  bool get startsAscending =>
+      this != created && this != updated && this != resolved;
+}
+
 /// Server-side ordering for the Issues list. Sorting runs on the backend so it
 /// is correct across the *whole* paginated result set (not just the pages
-/// currently scrolled into view); changing it refetches from page 0. Each value
-/// carries the [wire] token the backend `?sort=` param understands.
+/// currently scrolled into view); changing it refetches from page 0.
 ///
-/// [updatedDesc] is the default — it preserves the historical "most recently
-/// touched first" ordering, so existing behaviour is unchanged until the user
-/// picks something else.
+/// [standard] is the list's own order, the most recently changed first, and
+/// what a list shows until somebody picks another: a column head shows an
+/// arrow only for an order somebody chose (HP-66). Every other value is one
+/// [IssueField] in one direction. The names are what the account keeps
+/// (HP-39); the four orders there were before HP-66 kept theirs.
 enum IssueSort {
-  createdDesc('created'),
-  createdAsc('created_asc'),
-  updatedDesc('updated'),
-  updatedAsc('updated_asc');
+  standard(null, false),
+  keyAsc(IssueField.key, true),
+  keyDesc(IssueField.key, false),
+  titleAsc(IssueField.title, true),
+  titleDesc(IssueField.title, false),
+  typeAsc(IssueField.type, true),
+  typeDesc(IssueField.type, false),
+  stateAsc(IssueField.state, true),
+  stateDesc(IssueField.state, false),
+  priorityAsc(IssueField.priority, true),
+  priorityDesc(IssueField.priority, false),
+  assigneeAsc(IssueField.assignee, true),
+  assigneeDesc(IssueField.assignee, false),
+  reporterAsc(IssueField.reporter, true),
+  reporterDesc(IssueField.reporter, false),
+  projectAsc(IssueField.project, true),
+  projectDesc(IssueField.project, false),
+  sprintAsc(IssueField.sprint, true),
+  sprintDesc(IssueField.sprint, false),
+  startAsc(IssueField.start, true),
+  startDesc(IssueField.start, false),
+  dueAsc(IssueField.due, true),
+  dueDesc(IssueField.due, false),
+  pointsAsc(IssueField.points, true),
+  pointsDesc(IssueField.points, false),
+  estimateAsc(IssueField.estimate, true),
+  estimateDesc(IssueField.estimate, false),
+  spentAsc(IssueField.spent, true),
+  spentDesc(IssueField.spent, false),
+  resolvedAsc(IssueField.resolved, true),
+  resolvedDesc(IssueField.resolved, false),
+  createdAsc(IssueField.created, true),
+  createdDesc(IssueField.created, false),
+  updatedAsc(IssueField.updated, true),
+  updatedDesc(IssueField.updated, false);
 
-  const IssueSort(this.wire);
+  const IssueSort(this.field, this.ascending);
+
+  /// The field the list runs by; null for [standard].
+  final IssueField? field;
+  final bool ascending;
 
   /// The backend `?sort=` token.
-  final String wire;
+  String get wire => switch (field) {
+    null => 'updated',
+    final f => '${f.token}_${ascending ? 'asc' : 'desc'}',
+  };
 
-  static const defaultSort = IssueSort.updatedDesc;
+  static const defaultSort = IssueSort.standard;
 
   bool get isDefault => this == defaultSort;
+
+  /// The order by [field] in one direction.
+  static IssueSort by(IssueField field, {required bool ascending}) =>
+      values.firstWhere((s) => s.field == field && s.ascending == ascending);
+
+  /// The order after a click on [tapped]'s column head: the field in its
+  /// first direction, then the other way, then the list's own order again.
+  IssueSort afterHeadTap(IssueField tapped) {
+    if (field != tapped) {
+      return by(tapped, ascending: tapped.startsAscending);
+    }
+    if (ascending == tapped.startsAscending) {
+      return by(tapped, ascending: !ascending);
+    }
+    return standard;
+  }
+
+  /// The order after [chosen] is picked in the sort menu: a new field in its
+  /// first direction, the field already in force turned around.
+  IssueSort afterMenuPick(IssueField chosen) => field == chosen
+      ? by(chosen, ascending: !ascending)
+      : by(chosen, ascending: chosen.startsAscending);
 }
 
 /// Multi-criteria filter for the Issues overview. Empty sets mean "no

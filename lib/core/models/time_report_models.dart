@@ -42,6 +42,71 @@ enum ReportGroupBy {
   );
 }
 
+/// A column of the summary's list of groups the list can be ordered by
+/// (HP-66). The share is the total's, so it has no order of its own.
+enum ReportGroupColumn {
+  label,
+  total,
+  billable,
+  entries;
+
+  /// Names and days start from the first; figures from the largest.
+  bool get startsAscending => this == label;
+}
+
+/// How the summary lists its groups (HP-66): [standard] is the report's own
+/// order (days in order, everything else by size, people by name), every
+/// other value one column in one direction. The names are what the account
+/// keeps.
+enum ReportGroupOrder {
+  standard(null, false),
+  labelAsc(ReportGroupColumn.label, true),
+  labelDesc(ReportGroupColumn.label, false),
+  totalAsc(ReportGroupColumn.total, true),
+  totalDesc(ReportGroupColumn.total, false),
+  billableAsc(ReportGroupColumn.billable, true),
+  billableDesc(ReportGroupColumn.billable, false),
+  entriesAsc(ReportGroupColumn.entries, true),
+  entriesDesc(ReportGroupColumn.entries, false);
+
+  const ReportGroupOrder(this.column, this.ascending);
+
+  final ReportGroupColumn? column;
+  final bool ascending;
+
+  /// The server's `?sort=` token; none for the report's own order.
+  String? get wire => switch (column) {
+    null => null,
+    final c => '${c.name}_${ascending ? 'asc' : 'desc'}',
+  };
+
+  static ReportGroupOrder by(
+    ReportGroupColumn column, {
+    required bool ascending,
+  }) =>
+      values.firstWhere((o) => o.column == column && o.ascending == ascending);
+
+  /// The order after a click on [tapped]'s head: its first direction, then
+  /// the other way, then the report's own order again.
+  ReportGroupOrder afterHeadTap(ReportGroupColumn tapped) {
+    if (column != tapped) return by(tapped, ascending: tapped.startsAscending);
+    if (ascending == tapped.startsAscending) {
+      return by(tapped, ascending: !ascending);
+    }
+    return standard;
+  }
+
+  /// Whether [groupBy]'s list may run by [c]. People only ever by name: a
+  /// list of colleagues ranked by the hours they booked is a ranking nobody
+  /// asked for (R10), and the server keeps to the same rule.
+  static bool sortable(ReportGroupBy groupBy, ReportGroupColumn c) =>
+      groupBy != ReportGroupBy.user || c == ReportGroupColumn.label;
+
+  /// This order as [groupBy]'s list honours it.
+  ReportGroupOrder honouredFor(ReportGroupBy groupBy) =>
+      column == null || sortable(groupBy, column!) ? this : standard;
+}
+
 /// The window a report covers. Relative ones move with the day they are
 /// opened; [custom] keeps its two days.
 enum ReportRange {

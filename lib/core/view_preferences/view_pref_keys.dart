@@ -32,6 +32,9 @@ abstract final class ViewPrefKeys {
   static const timeReportTab = 'time:reportTab';
   static const timeReportGroupBy = 'time:reportGroupBy';
   static const timeReportChart = 'time:reportChart';
+
+  /// The order of the summary's groups (HP-66).
+  static const timeReportGroupOrder = 'time:reportGroupOrder';
   static const timeAbsenceGroupBy = 'time:absenceGroupBy';
   static const timeBillingKind = 'time:billingKind';
   static const timeBillingGroupBy = 'time:billingGroupBy';
