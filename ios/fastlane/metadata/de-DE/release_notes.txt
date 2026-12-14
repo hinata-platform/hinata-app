@@ -1,6 +1,7 @@
-• Die Issue-Liste nach jedem Feld sortieren, auf- und absteigend; auf breiten Bildschirmen direkt über die Spaltenköpfe
-• Weitere Spalten in der Issue-Tabelle, Zeitbericht nach seinen Zahlen sortieren
-• Jede Seite öffnet so, wie du sie zuletzt verlassen hast, auf allen Geräten
-• Beliebigen Zeitraum für die Berichtsübersicht wählen
-• Menütexte werden vollständig angezeigt
+• Die Issue-Liste nach jedem Feld sortieren, auf- und absteigend; auf breiten Bildschirmen über die Spaltenköpfe
+• Mehr Spalten in der Issue-Tabelle, Zeitbericht nach Zahlen sortieren
+• Jede Seite öffnet so, wie du sie verlassen hast, auf allen Geräten; alle Boards teilen Gruppierung und Ansicht
+• Berichtsdateien folgen deiner Sortierung
+• Beliebiger Zeitraum für die Berichtsübersicht
+• Menütexte vollständig sichtbar
 • Kleinere Korrekturen und Verbesserungen

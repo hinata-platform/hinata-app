@@ -1,6 +1,7 @@
 • Sort the issue list by any field, either way; on wider screens right from the column heads
 • Add more columns to the issue table and sort the time report by its figures
-• Every page opens the way you last left it, on all your devices
+• Every page opens the way you last left it, on all your devices; boards share one grouping and view
+• Report files list their groups in the order you sorted them
 • Pick any period for the report overview
 • Menu captions show in full
 • Smaller fixes and improvements
