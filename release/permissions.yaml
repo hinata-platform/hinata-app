@@ -2,8 +2,8 @@
 #
 # Every OS permission / entitlement / capability the app declares has exactly one
 # entry here, with the user-facing feature that needs it, the rationale, what (if
-# anything) leaves the device, and where each store declaration lands. Audited by
-# `scripts/permission_audit.py` before every submission.
+# anything) leaves the device, and where each store declaration lands. Checked
+# against the manifests, entitlements and store texts before every submission.
 #
 # Positioning note: Hinata is a CLIENT for a self-hosted Hinata Server. All app
 # data lives on the server the user connects to (their own instance) — the app
@@ -12,7 +12,7 @@
 
 app:
   bundle_id: com.ahmadre.hinata
-  version: 6.0.0
+  version: 11.3.0
   locales: [en, de]
   third_parties:
     - name: Firebase Cloud Messaging (Google)
@@ -187,3 +187,63 @@ permissions:
     usage_description:
       en: "Required to reach the Hinata Server you connect to."
       de: "Erforderlich, um den Hinata-Server zu erreichen, mit dem du dich verbindest."
+
+  - id: timer_alerts
+    platforms:
+      android:
+        - android.permission.SCHEDULE_EXACT_ALARM      # user-grantable, asked for in-app
+        - android.permission.RECEIVE_BOOT_COMPLETED    # re-arms the scheduled alert after a reboot
+        - android.permission.VIBRATE                   # the alert's buzz
+      ios: NSAlarmKitUsageDescription                  # iOS/iPadOS 26 AlarmKit, opt-in in the settings
+    feature: "Timer alerts"
+    rationale: "Rings the end of a countdown or focus/break interval on the minute. On Android without the exact-alarm grant the alert is scheduled inexactly; on iOS the alarm mode is off until switched on."
+    requested: in-context
+    data_collected: none
+    store_declarations:
+      play_data_safety: "n/a (on-device scheduling). No USE_EXACT_ALARM: that one is reserved for alarm and calendar apps."
+      apple_privacy_label: "n/a"
+    usage_description:
+      en: "Hinata rings the end of a countdown or Pomodoro interval as an alarm, if you switch this on in the settings."
+      de: "Hinata lässt das Ende eines Countdowns oder Pomodoro-Intervalls als Alarm klingeln, wenn du das in den Einstellungen einschaltest."
+
+  - id: timer_live_update
+    platforms:
+      android:
+        - android.permission.POST_PROMOTED_NOTIFICATIONS     # the running timer as a Live Update (Android 16+)
+        - android.permission.FOREGROUND_SERVICE              # reliability mode, off by default
+        - android.permission.FOREGROUND_SERVICE_SPECIAL_USE  # subtype declared in the manifest
+    feature: "Running timer in the notification"
+    rationale: "Shows the running timer as a notification. The reliability mode (off by default) holds it with a foreground service so a manufacturer's battery manager does not end it."
+    requested: n/a
+    data_collected: none
+    store_declarations:
+      play_data_safety: "n/a"
+      play_foreground_service: "specialUse: holds the timer the user started on screen while the device's battery manager would otherwise end it."
+    usage_description:
+      en: "Shows the timer you started in the notification area."
+      de: "Zeigt den gestarteten Timer im Benachrichtigungsbereich."
+
+  - id: widgets_app_group
+    platforms:
+      macos: com.apple.security.application-groups   # group.com.ahmadre.hinata
+    feature: "Widgets"
+    rationale: "Shares the one record the widgets on the desktop and in Notification Center show with the widget extension, and nothing else."
+    requested: n/a
+    data_collected: none
+    store_declarations:
+      apple_privacy_label: "n/a (stays on the device)"
+    usage_description:
+      en: "Lets Hinata's widgets show your timer and work."
+      de: "Damit die Widgets von Hinata deinen Timer und deine Arbeit zeigen."
+
+  - id: macos_debug_only
+    platforms:
+      macos:
+        - com.apple.security.cs.allow-jit       # DebugProfile.entitlements only: the Dart VM's JIT
+        - com.apple.security.network.server     # DebugProfile.entitlements only: Flutter's debug service
+    feature: "Debug builds only"
+    rationale: "Needed by Flutter's debug and profile builds; Release.entitlements, which the store build uses, has neither."
+    requested: n/a
+    data_collected: none
+    store_declarations:
+      apple_privacy_label: "n/a (not in the shipped build)"
