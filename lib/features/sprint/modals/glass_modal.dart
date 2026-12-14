@@ -1212,16 +1212,35 @@ class _DayRangeCalendarState extends State<_DayRangeCalendar> {
   /// Height of month [index] for a given day-[cell] size — a fixed label band
   /// plus one row per week. Summed to compute the initial scroll offset so the
   /// active range (or today) lands in view.
-  double _monthHeight(int index, double cell) {
+  double _monthHeight(int index, double cell, MaterialLocalizations l) {
     final m = _monthAt(index);
     final days = DateUtils.getDaysInMonth(m.year, m.month);
-    final offset = DateUtils.firstDayOffset(
-      m.year,
-      m.month,
-      MaterialLocalizations.of(context),
-    );
+    final offset = DateUtils.firstDayOffset(m.year, m.month, l);
     final weeks = ((offset + days) / 7).ceil();
     return _kMonthLabelHeight + weeks * cell;
+  }
+
+  /// Every month's height for the [cell] they were worked out for: the list
+  /// asks for them from the first month on every layout, so they are worked
+  /// out once per width and locale rather than on every scroll frame.
+  List<double> _heights = const [];
+  double? _heightsCell;
+  MaterialLocalizations? _heightsLocale;
+  DateTime? _heightsFirst;
+
+  List<double> _monthHeights(double cell, MaterialLocalizations l) {
+    if (cell != _heightsCell ||
+        !identical(l, _heightsLocale) ||
+        widget.firstDate != _heightsFirst ||
+        _heights.length != _monthCount) {
+      _heights = [
+        for (var i = 0; i < _monthCount; i++) _monthHeight(i, cell, l),
+      ];
+      _heightsCell = cell;
+      _heightsLocale = l;
+      _heightsFirst = widget.firstDate;
+    }
+    return _heights;
   }
 
   @override
@@ -1274,6 +1293,10 @@ class _DayRangeCalendarState extends State<_DayRangeCalendar> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final cell = constraints.maxWidth / 7;
+                  final heights = _monthHeights(
+                    cell,
+                    MaterialLocalizations.of(context),
+                  );
                   // One-shot jump so the active range (or today) is on screen.
                   if (!_jumped) {
                     _jumped = true;
@@ -1290,7 +1313,7 @@ class _DayRangeCalendarState extends State<_DayRangeCalendar> {
                     );
                     var offset = 0.0;
                     for (var i = 0; i < anchorIndex; i++) {
-                      offset += _monthHeight(i, cell);
+                      offset += heights[i];
                     }
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (_scroll.hasClients) {
@@ -1307,7 +1330,7 @@ class _DayRangeCalendarState extends State<_DayRangeCalendar> {
                     // Known heights, so the jump to a month thirty years in
                     // lays out that month alone, not every one before it.
                     itemExtentBuilder: (index, _) =>
-                        index < _monthCount ? _monthHeight(index, cell) : null,
+                        index < heights.length ? heights[index] : null,
                     itemBuilder: (context, index) => _MonthGrid(
                       month: _monthAt(index),
                       cell: cell,

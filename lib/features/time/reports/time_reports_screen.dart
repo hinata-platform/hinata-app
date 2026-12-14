@@ -192,6 +192,9 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
   /// saved or shared report opens the time report it describes.
   late ReportTab _tab = _initialTab();
 
+  /// Whether the time policy has loaded, and with it which tabs exist.
+  bool _policyKnown = false;
+
   ReportTab _initialTab() {
     final link = widget.link;
     if (link == null) return _tabChoice.value;
@@ -288,6 +291,7 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
     unawaited(
       context.read<TimePolicyCubit>().ensureLoaded().whenComplete(() {
         if (!mounted) return;
+        setState(() => _policyKnown = true);
         final link = widget.link;
         if (link != null && !link.startsWith('tab:')) {
           unawaited(_openLink(link));
@@ -628,9 +632,13 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
           (bloc) => bloc.state.meta?.billing ?? false,
         ) &&
         (billingAccess?.reports ?? false);
-    if (_tab == ReportTab.workload && !workload ||
-        _tab == ReportTab.absences && !absences ||
-        _tab == ReportTab.billing && !billing) {
+    // A tab the reader cannot have gives way to the overview, but only once
+    // that is known: the tab they left open comes back after the policy and
+    // their billing access have loaded, not before.
+    if (_policyKnown &&
+            (_tab == ReportTab.workload && !workload ||
+                _tab == ReportTab.absences && !absences) ||
+        billingAccess != null && _tab == ReportTab.billing && !billing) {
       _tab = ReportTab.overview;
     }
     // The overview and the budgets carry their own controls and their own

@@ -6522,7 +6522,7 @@
       "month": "Mois",
       "year": "Années"
     },
-    "prompt": "Touchez une fois pour une seule, deux fois pour une période",
+    "prompt": "Choisissez le début, puis la fin pour une période",
     "pickEnd": "choisissez la fin ou appliquez",
     "apply": "Appliquer",
     "previousYear": "Année précédente",

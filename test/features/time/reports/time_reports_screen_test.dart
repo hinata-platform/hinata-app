@@ -27,6 +27,7 @@ import 'package:hinata/core/util/file_pick.dart';
 import 'package:hinata/features/time/reports/report_actions.dart';
 import 'package:hinata/features/time/reports/report_filter_sheet.dart';
 import 'package:hinata/features/time/reports/report_import_wizard.dart';
+import 'package:hinata/features/reports/report_overview.dart';
 import 'package:hinata/features/time/reports/time_reports_screen.dart';
 
 import '../../absences/absence_test_support.dart';
@@ -50,6 +51,7 @@ void main() {
     // The time report itself; the page opens on the overview otherwise.
     Widget child = const TimeReportsScreen(link: 'tab:summary'),
     TimePolicySnapshot policy = TimePolicySnapshot.none,
+    TimePolicySnapshot? policyOnLoad,
     bool admin = false,
   }) => MultiRepositoryProvider(
     providers: [
@@ -61,7 +63,8 @@ void main() {
         BlocProvider<AuthBloc>.value(value: _FakeAuth(admin: admin)),
         BlocProvider<AppConfigBloc>.value(value: FakeAppConfig()),
         BlocProvider<TimePolicyCubit>(
-          create: (_) => FakeTimePolicyCubit(policy, _UnusedTime()),
+          create: (_) =>
+              FakeTimePolicyCubit(policy, _UnusedTime(), onLoad: policyOnLoad),
         ),
       ],
       child: MaterialApp(home: Scaffold(body: child)),
@@ -88,6 +91,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('time.reports.tab.workload'), findsOneWidget);
+  });
+
+  testWidgets('the tab left open waits for the policy that allows it', (
+    tester,
+  ) async {
+    wide(tester);
+    final reports = _FakeReports();
+    await tester.pumpWidget(
+      host(
+        reports,
+        child: const TimeReportsScreen(link: 'tab:workload'),
+        policyOnLoad: const TimePolicySnapshot(workloadReportsEnabled: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(reports.workloads, 1);
+    expect(find.byType(ReportOverviewView), findsNothing);
   });
 
   testWidgets('an empty period says so instead of drawing an empty chart', (
@@ -276,6 +297,21 @@ class _FakeReports implements TimeReportRepository {
   final ReportSummary answer;
   final ImportPreview? preview;
   int summaries = 0;
+  int workloads = 0;
+
+  @override
+  Future<WorkloadPage> workload(
+    ReportQuery query, {
+    String? projectId,
+    String? teamId,
+    int page = 0,
+    int size = 50,
+    int weekStart = DateTime.monday,
+  }) async {
+    workloads++;
+    return WorkloadPage.fromJson(const <String, dynamic>{});
+  }
+
   bool committed = false;
 
   @override

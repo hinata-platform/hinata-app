@@ -34,8 +34,17 @@ API_ORIGIN=$(printf '%s' "$HINATA_DEFAULT_SERVER" | sed 's#/*$##')
 # set up, a test domain, a cluster that comes up in any order), so the origin
 # goes through a variable and is resolved per request with the container's own
 # DNS server instead.
+#
+# Only a plain origin goes into the nginx config, so the value can never carry
+# a directive of its own; anything else leaves the challenge to the app's 404.
+if [ -n "$API_ORIGIN" ] && ! printf '%s' "$API_ORIGIN" |
+  grep -Eq '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$'; then
+  echo "hinata: challenge proxy off, HINATA_DEFAULT_SERVER is not a plain origin" >&2
+  API_ORIGIN=
+fi
 if [ -n "$API_ORIGIN" ]; then
-  RESOLVER=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf 2>/dev/null || true)
+  # A link-local nameserver's zone (fe80::1%eth0) is no address nginx reads.
+  RESOLVER=$(awk '/^nameserver/ { sub(/%.*/, "", $2); print $2; exit }' /etc/resolv.conf 2>/dev/null || true)
   case "$RESOLVER" in
     "") RESOLVER=127.0.0.11 ;;
     *:*) RESOLVER="[$RESOLVER]" ;;
@@ -47,6 +56,9 @@ location = /.well-known/hinata-connect-challenge {
     set \$hinata_api_origin "${API_ORIGIN}";
     proxy_pass \$hinata_api_origin/.well-known/hinata-connect-challenge;
     proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 3;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
     proxy_set_header Host \$proxy_host;
     proxy_connect_timeout 4s;
     proxy_read_timeout 4s;

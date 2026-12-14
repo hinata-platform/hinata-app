@@ -489,14 +489,14 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
 
   // ── head ────────────────────────────────────────────────────────────────
 
-  /// Shows [tab]. The tab coming back reads what changed while it was away:
-  /// the search or filter set meanwhile, or a change made elsewhere.
   /// The person picked [tab]: shown, and opened on next time (HP-39).
   void _pickTab(_Tab tab) {
     _tabChoice.choose(tab);
     _switchTab(tab);
   }
 
+  /// Shows [tab]. The tab coming back reads what changed while it was away:
+  /// the search or filter set meanwhile, or a change made elsewhere.
   void _switchTab(_Tab tab) {
     if (tab == _tab) return;
     setState(() => _tab = tab);
