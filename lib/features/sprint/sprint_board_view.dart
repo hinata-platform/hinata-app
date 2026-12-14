@@ -100,7 +100,7 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
       ? _Tab.active
       : _Tab.planning;
 
-  /// The tab the person last left this board on (HP-39).
+  /// The tab the person last left a Scrum board on, any of them (HP-39).
   late final ViewChoice<_Tab> _tabChoice;
   late _Tab _tab;
 
@@ -133,7 +133,7 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
     _issueSub = IssueEvents.instance.changes.listen((_) => _changedElsewhere());
     _tabChoice = ViewChoice.of(
       context,
-      key: ViewPrefKeys.sprintTab(widget.board.id),
+      key: ViewPrefKeys.sprintTab,
       options: _Tab.values,
       fallback: _defaultTab,
       onChanged: _switchTab,

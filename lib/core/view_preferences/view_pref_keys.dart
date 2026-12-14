@@ -3,17 +3,17 @@
 /// server's alphabet (`[a-z][A-Za-z0-9]*` words joined by `:`, `-` or `_`,
 /// at most 96 characters) is kept in one spot.
 ///
-/// A board's choices are its own: one board grouped by epic leaves the
-/// others as they were.
+/// A board choice holds for every board: grouped by epic on one board, every
+/// board opens grouped by epic, whichever project it belongs to.
 abstract final class ViewPrefKeys {
   /// Board or timeline, on a Kanban board.
-  static String boardView(String boardId) => 'board:$boardId:view';
+  static const boardView = 'board:view';
 
   /// The lanes of a board's wall (none, epic, assignee, …), Kanban and Scrum.
-  static String boardGrouping(String boardId) => 'board:$boardId:grouping';
+  static const boardGrouping = 'board:grouping';
 
   /// Planning, active sprint or insights, on a Scrum board.
-  static String sprintTab(String boardId) => 'board:$boardId:sprintTab';
+  static const sprintTab = 'board:sprintTab';
 
   static const issuesGrouping = 'issues:grouping';
   static const issuesSort = 'issues:sort';
