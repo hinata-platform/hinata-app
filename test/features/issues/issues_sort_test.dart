@@ -191,6 +191,31 @@ void main() {
     expect(repo.sorts.last, 'priority_asc');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the phone menu scrolls to the fields past the screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 640);
+    await open(tester, width: 390);
+    tester.view.physicalSize = const Size(390, 640);
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('issues.sort.label').first);
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 1));
+    final updated = find.text('issues.column.updated');
+    await tester.dragUntilVisible(
+      updated,
+      find.byType(Scrollable).last,
+      const Offset(0, -120),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(updated);
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(repo.sorts.last, 'updated_desc');
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _RecordingIssueRepository implements IssueRepository {

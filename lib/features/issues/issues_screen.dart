@@ -888,7 +888,9 @@ class _IssuesScreenState extends State<IssuesScreen> {
   final Set<String> _sprintProjectsAsked = {};
 
   /// Loads the sprints of the projects in [list] that have issues in a
-  /// sprint, once per project, when the sprint column is shown.
+  /// sprint, once per project, when the sprint column is shown: finished
+  /// sprints too, since their issues still name them. All projects are asked
+  /// together and answer with one rebuild.
   void _ensureSprintNames(List<Issue> list) {
     final wanted = <String>{
       for (final issue in list)
@@ -901,22 +903,24 @@ class _IssuesScreenState extends State<IssuesScreen> {
     _sprintProjectsAsked.addAll(wanted);
     final sprints = context.read<SprintRepository?>();
     if (sprints == null) return;
-    for (final projectId in wanted) {
-      unawaited(
-        sprints
-            .sprintsForProject(projectId)
-            .then((found) {
-              if (!mounted || found.isEmpty) return;
-              setState(() {
-                for (final sprint in found) {
-                  _sprintNames[sprint.id] = sprint.name;
-                }
-              });
-            })
-            // A project whose sprints cannot be read shows a dash.
-            .catchError((Object _) {}),
-      );
-    }
+    unawaited(
+      Future.wait(
+        wanted.map(
+          (projectId) => sprints
+              .sprintsForProject(projectId, includeArchived: true)
+              // A project whose sprints cannot be read shows a dash.
+              .catchError((Object _) => const <Sprint>[]),
+        ),
+      ).then((answers) {
+        final found = answers.expand((list) => list).toList();
+        if (!mounted || found.isEmpty) return;
+        setState(() {
+          for (final sprint in found) {
+            _sprintNames[sprint.id] = sprint.name;
+          }
+        });
+      }),
+    );
   }
 
   late IssueGrouping _grouping;
@@ -1106,8 +1110,16 @@ class _IssuesScreenState extends State<IssuesScreen> {
     _filter = IssueFilter(states: states, projects: scope);
   }
 
-  /// Pull-to-refresh / retry: reload the first page and the reference data.
+  /// Reload the first page and the reference data.
   Future<void> _reload() => Future.wait([_issues.load(), _loadRef()]);
+
+  /// Pull-to-refresh / retry: [_reload], and ask for sprint names afresh, as
+  /// sprints may have been added or renamed since.
+  Future<void> _refresh() {
+    _sprintProjectsAsked.clear();
+    _sprintNames.clear();
+    return _reload();
+  }
 
   /// Infinite scroll: pull the next page as the user nears the bottom. The
   /// cubit guards against overlapping or past-the-end requests.
@@ -1702,7 +1714,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
             child: Stack(
               children: [
                 RefreshIndicator(
-                  onRefresh: _reload,
+                  onRefresh: _refresh,
                   color: AppColors.accent,
                   edgeOffset: context.topGutter,
                   child: AsyncView(
@@ -1711,7 +1723,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
                         (_refLoading && _ref == null && !_refError),
                     hasData: state.hasData && (_ref != null || _refError),
                     errorKey: state.errorKey,
-                    onRetry: _reload,
+                    onRetry: _refresh,
                     builder: (context) {
                       final scroll = CustomScrollView(
                         controller: _scroll,
@@ -1812,7 +1824,13 @@ class _IssuesScreenState extends State<IssuesScreen> {
                                   final columns = table
                                       ? issueColumnsShown(
                                           chosen: _chosenColumns,
-                                          width: constraints.crossAxisExtent,
+                                          // The check box takes its room
+                                          // from the columns while selecting.
+                                          width:
+                                              constraints.crossAxisExtent -
+                                              (_selectionMode
+                                                  ? kIssueSelectBoxWidth
+                                                  : 0),
                                           scaler: MediaQuery.textScalerOf(
                                             context,
                                           ),

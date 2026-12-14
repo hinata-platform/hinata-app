@@ -27,6 +27,10 @@ class IssueColumnSpec {
 /// The key column's width; fixed, as the keys are short and mono.
 const double kIssueKeyWidth = 76;
 
+/// What the check box at the head of a line takes while selecting: the box
+/// and the gap after it.
+const double kIssueSelectBoxWidth = 28;
+
 /// What every table line spends outside its columns: the card's padding, and
 /// the chevron with the gap before it.
 const double _kRowChrome = 32 + 36;

@@ -145,8 +145,31 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
   late final ViewChoice<ReportGroupOrder> _groupOrderChoice;
 
   /// The order of the summary's groups, as the grouping in force honours it.
-  ReportGroupOrder get _groupOrder =>
-      _groupOrderChoice.value.honouredFor(_query.state.groupBy);
+  /// Only where the column heads are shown: a phone has no heads to show the
+  /// order or undo it with, so it lists the groups in the standard order.
+  ReportGroupOrder get _groupOrder => _headsShown
+      ? _groupOrderChoice.value.honouredFor(_query.state.groupBy)
+      : ReportGroupOrder.standard;
+
+  /// Whether the summary shows its column heads, i.e. the layout is not
+  /// compact; see [_groupOrder].
+  bool _headsShown = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = !context.isCompact;
+    if (shown == _headsShown) return;
+    final before = _groupOrder;
+    _headsShown = shown;
+    // A window resized across the compact line asks again, when the order
+    // the summary is in changes with it.
+    if (_groupOrder != before &&
+        _tab == ReportTab.summary &&
+        _fresh.contains(ReportTab.summary)) {
+      unawaited(_groups.load());
+    }
+  }
 
   void _onGroupOrder(ReportGroupOrder order) {
     _groupOrderChoice.choose(order);

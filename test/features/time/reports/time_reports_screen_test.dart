@@ -173,6 +173,35 @@ void main() {
     expect(reports.summaries, before);
   });
 
+  testWidgets('a phone, which has no heads, lists in the standard order', (
+    tester,
+  ) async {
+    wide(tester);
+    final reports = _FakeReports(
+      answer: const ReportSummary(
+        totals: ReportTotals(minutes: 60, filedMinutes: 60, entries: 1),
+        groups: [ReportGroup(key: 'p1', label: 'Apollo', minutes: 60)],
+        groupCount: 1,
+      ),
+    );
+    await tester.pumpWidget(host(reports));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TIME.REPORTS.TOTAL'));
+    await tester.pumpAndSettle();
+    expect(reports.orders.last, ReportGroupOrder.totalDesc);
+
+    // Compact, though wider than a phone: the keys render wider than words.
+    tester.view.physicalSize = const Size(600, 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('TIME.REPORTS.TOTAL'), findsNothing);
+    expect(reports.orders.last, ReportGroupOrder.standard);
+
+    // The choice stays on the account and is back where the heads are.
+    tester.view.physicalSize = const Size(2400, 1400);
+    await tester.pumpAndSettle();
+    expect(reports.orders.last, ReportGroupOrder.totalDesc);
+  });
+
   test('people are only ever ordered by name', () {
     expect(
       ReportGroupOrder.totalDesc.honouredFor(ReportGroupBy.user),

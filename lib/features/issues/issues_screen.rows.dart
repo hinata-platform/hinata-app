@@ -154,7 +154,7 @@ class _IssueTableHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       child: Row(
         children: [
-          if (selecting) const SizedBox(width: 28),
+          if (selecting) const SizedBox(width: kIssueSelectBoxWidth),
           ...issueTableCells(
             columns,
             (field) => SortableColumnHead(
@@ -387,7 +387,12 @@ class IssueRow extends StatelessWidget {
             ],
             ...issueTableCells(
               columns ?? _kDefaultColumnList,
-              (field) => _cell(context, field, due),
+              (field) => _cell(
+                context,
+                field,
+                due,
+                typeColumn: columns?.contains(IssueField.type) ?? false,
+              ),
             ),
             const SizedBox(width: 18),
             Icon(forwardChevron(context), size: 18, color: AppColors.inkFaint),
@@ -397,12 +402,14 @@ class IssueRow extends StatelessWidget {
     );
   }
 
-  /// What a table line shows in [field]'s column.
+  /// What a table line shows in [field]'s column. The title carries the
+  /// type's glyph unless the type has a column of its own ([typeColumn]).
   Widget _cell(
     BuildContext context,
     IssueField field,
-    ({String text, bool late})? due,
-  ) {
+    ({String text, bool late})? due, {
+    required bool typeColumn,
+  }) {
     Widget start(Widget child) =>
         Align(alignment: AlignmentDirectional.centerStart, child: child);
     Widget faint(String? text, {bool mono = false, bool end = false}) => Align(
@@ -429,8 +436,10 @@ class IssueRow extends StatelessWidget {
       case IssueField.title:
         return Row(
           children: [
-            TypeGlyph(type: issue.type),
-            const SizedBox(width: 9),
+            if (!typeColumn) ...[
+              TypeGlyph(type: issue.type),
+              const SizedBox(width: 9),
+            ],
             Flexible(
               child: Text(
                 issue.title,
