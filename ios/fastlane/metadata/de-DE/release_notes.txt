@@ -1,8 +1,6 @@
-• Issue-Liste nach jedem Feld sortieren, auf- und absteigend; breit über die Spaltenköpfe
-• Mehr Spalten in der Issue-Tabelle, Zeitbericht nach Zahlen sortieren
-• Seiten öffnen wie zuletzt verlassen, auf allen Geräten; Boards teilen Gruppierung und Ansicht
-• Berichtsdateien folgen deiner Sortierung
-• Beliebiger Zeitraum für die Berichtsübersicht
-• Menütexte vollständig sichtbar
-• „Antworten verbergen“ verdeckt keine Antwort mehr
-• Kleinere Korrekturen und Verbesserungen
+• Bessere Barrierefreiheit: stärkere Kontraste, größere Tippflächen, Beschriftungen für Screenreader
+• Text bleibt auch in doppelter Größe lesbar und wird nicht abgeschnitten
+• Ruhigere Schrift mit einer einheitlichen Größenskala
+• Einstellungen, Organisation und Adminbereich haben ein gemeinsames Layout mit einem Abschnitt pro Ansicht
+• Krankmeldung direkt aus den Abwesenheiten
+• Flüssigere Glaseffekte und mehrere kleinere Korrekturen
