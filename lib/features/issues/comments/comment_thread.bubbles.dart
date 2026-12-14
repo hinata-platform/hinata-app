@@ -538,31 +538,32 @@ class _ReplyThreadView extends StatelessWidget {
       highlight: highlightedId == reply.id,
     );
     final keyed = commentKeys?[reply.id];
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: _indent,
-            child: CustomPaint(
-              painter: _ReplyConnectorPainter(
-                last: last,
-                color: _branchLineColor(),
-              ),
+    // The reply sizes the row and the connector is pinned to its height, as the
+    // root's trunk is. Never measure the reply up front (IntrinsicHeight): the
+    // document renderer holds a LayoutBuilder, which reports no intrinsic
+    // height, so a release build counted the words as 0 tall and the next row
+    // drew into this one.
+    return Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: _indent, top: 8),
+          child: RepaintBoundary(
+            child: keyed == null ? row : KeyedSubtree(key: keyed, child: row),
+          ),
+        ),
+        PositionedDirectional(
+          start: 0,
+          top: 0,
+          bottom: 0,
+          width: _indent,
+          child: CustomPaint(
+            painter: _ReplyConnectorPainter(
+              last: last,
+              color: _branchLineColor(),
             ),
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: RepaintBoundary(
-                child: keyed == null
-                    ? row
-                    : KeyedSubtree(key: keyed, child: row),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
