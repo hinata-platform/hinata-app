@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/hive_widgets.dart' show fmtDuration;
 import '../../../core/widgets/soft_card.dart';
+import '../../../core/widgets/sortable_column_head.dart';
 import 'report_format.dart';
 import '../../../core/theme/app_type.dart';
 
@@ -25,7 +26,8 @@ import '../../../core/theme/app_type.dart';
 ///   transaction overview), and every chart has a list or a legend beside it
 ///   that says the same thing in words: colour never carries meaning alone.
 /// * People are listed by name. The groups arrive sorted by size for projects
-///   and activities, by name for people — never a ranking of colleagues.
+///   and activities, by name for people — never a ranking of colleagues. A
+///   reader may order them by a column head (HP-66), people by name only.
 
 /// The totals of a report: hours, billable hours, entries and — when rounding
 /// changed anything — the hours as recorded.
@@ -891,62 +893,75 @@ class ReportGroupRow extends StatelessWidget {
   }
 }
 
-/// The column heads over the wide list of groups.
+/// The column heads over the wide list of groups. The name and the figures
+/// order the list when clicked (HP-66): first way, the other way, then the
+/// report's own order again, with an arrow only on the column in force. The
+/// share is the total's, so it has no order of its own; a list of people
+/// runs by name only.
 class ReportGroupHead extends StatelessWidget {
-  const ReportGroupHead({super.key, required this.groupBy});
+  const ReportGroupHead({
+    super.key,
+    required this.groupBy,
+    this.order = ReportGroupOrder.standard,
+    this.onOrder,
+  });
 
   final ReportGroupBy groupBy;
+  final ReportGroupOrder order;
+  final ValueChanged<ReportGroupOrder>? onOrder;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: AppType.caption,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.3,
-      color: AppColors.inkSoft,
-    );
     final factor = textFactor(context);
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 5,
-              child: Text(context.t(groupBy.labelKey), style: style),
+    Widget head(String label, ReportGroupColumn? column, {bool end = false}) {
+      final sortable =
+          column != null &&
+          onOrder != null &&
+          ReportGroupOrder.sortable(groupBy, column);
+      return SortableColumnHead(
+        label: label,
+        ascending: sortable && order.column == column ? order.ascending : null,
+        alignEnd: end,
+        onTap: sortable ? () => onOrder!(order.afterHeadTap(column)) : null,
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 5,
+            child: head(context.t(groupBy.labelKey), ReportGroupColumn.label),
+          ),
+          const SizedBox(width: 16),
+          Expanded(flex: 3, child: head(context.t('time.reports.share'), null)),
+          SizedBox(width: 52 * factor),
+          SizedBox(
+            width: 110 * factor,
+            child: head(
+              context.t('time.reports.total'),
+              ReportGroupColumn.total,
+              end: true,
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              flex: 3,
-              child: Text(context.t('time.reports.share'), style: style),
+          ),
+          SizedBox(
+            width: 110 * factor,
+            child: head(
+              context.t('time.reports.billable'),
+              ReportGroupColumn.billable,
+              end: true,
             ),
-            SizedBox(width: 52 * factor),
-            SizedBox(
-              width: 110 * factor,
-              child: Text(
-                context.t('time.reports.total'),
-                textAlign: TextAlign.end,
-                style: style,
-              ),
+          ),
+          SizedBox(
+            width: 80 * factor,
+            child: head(
+              context.t('time.reports.entries'),
+              ReportGroupColumn.entries,
+              end: true,
             ),
-            SizedBox(
-              width: 110 * factor,
-              child: Text(
-                context.t('time.reports.billable'),
-                textAlign: TextAlign.end,
-                style: style,
-              ),
-            ),
-            SizedBox(
-              width: 80 * factor,
-              child: Text(
-                context.t('time.reports.entries'),
-                textAlign: TextAlign.end,
-                style: style,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

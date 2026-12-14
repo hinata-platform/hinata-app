@@ -81,6 +81,44 @@ void main() {
     },
   );
 
+  testWidgets('a column head orders the directory, then lets go (HP-66)', (
+    tester,
+  ) async {
+    window(tester, desktop);
+    _orders.clear();
+    await tester.pumpWidget(
+      providers(const MaterialApp(home: Scaffold(body: AdminScreen()))),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('admin.users'));
+    await tester.pumpAndSettle();
+
+    Finder arrow(IconData icon) =>
+        find.descendant(of: usersInPane(), matching: find.byIcon(icon));
+    // The directory's own order, and no arrow saying anybody chose it.
+    expect(_orders.last, (UserSortKey.lastActive, true));
+    expect(arrow(LucideIcons.arrowDown), findsNothing);
+    expect(arrow(LucideIcons.arrowUp), findsNothing);
+
+    final role = find.text('ADMIN.UM.COLROLE');
+    await tester.tap(role);
+    await tester.pumpAndSettle();
+    expect(_orders.last, (UserSortKey.role, true));
+    expect(arrow(LucideIcons.arrowDown), findsOneWidget);
+
+    await tester.tap(role);
+    await tester.pumpAndSettle();
+    expect(_orders.last, (UserSortKey.role, false));
+    expect(arrow(LucideIcons.arrowUp), findsOneWidget);
+
+    await tester.tap(role);
+    await tester.pumpAndSettle();
+    expect(_orders.last, (UserSortKey.lastActive, true));
+    expect(arrow(LucideIcons.arrowDown), findsNothing);
+    expect(arrow(LucideIcons.arrowUp), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('/admin/users opens the admin area with Benutzer selected', (
     tester,
   ) async {
@@ -173,13 +211,16 @@ class _FakeAdmin implements AdminRepository {
     bool desc = true,
     int page = 1,
     int perPage = 25,
-  }) async => AdminUserPage(
-    items: const [_mira],
-    total: 1,
-    page: 1,
-    perPage: perPage,
-    counts: AdminUserCounts.empty,
-  );
+  }) async {
+    _orders.add((sort, desc));
+    return AdminUserPage(
+      items: const [_mira],
+      total: 1,
+      page: 1,
+      perPage: perPage,
+      counts: AdminUserCounts.empty,
+    );
+  }
 
   @override
   Future<AdminUser> adminUser(String id) async => _mira;
@@ -188,6 +229,9 @@ class _FakeAdmin implements AdminRepository {
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName} is not faked');
 }
+
+/// Every order the directory asked the server for, newest last.
+final _orders = <(UserSortKey, bool)>[];
 
 /// The holiday region field on the general page lists no regions here.
 class _NoRegions implements AvailabilityRepository {

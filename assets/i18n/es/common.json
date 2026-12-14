@@ -854,10 +854,7 @@
     },
     "sort": {
       "label": "Ordenar",
-      "createdDesc": "Más recientes primero",
-      "createdAsc": "Más antiguas primero",
-      "updatedDesc": "Última modificación (reciente)",
-      "updatedAsc": "Última modificación (antigua)"
+      "standard": "Orden predeterminado"
     },
     "countFiltered": "{{count}} de {{total}} incidencias",
     "emptyFiltered": "Ninguna incidencia coincide con tus filtros",
@@ -1068,7 +1065,27 @@
         "unsigned": "Este correo no está firmado, así que no se puede confirmar su remitente. Por eso no aparece «Cargar siempre».",
         "unverified": "No se pudo confirmar el remitente de este correo. Por eso no aparece «Cargar siempre»."
       }
-    }
+    },
+    "column": {
+      "key": "ID",
+      "title": "Título",
+      "type": "Tipo",
+      "state": "Estado",
+      "priority": "Prioridad",
+      "assignee": "Responsable",
+      "reporter": "Informador",
+      "project": "Proyecto",
+      "sprint": "Sprint",
+      "start": "Inicio",
+      "due": "Vence",
+      "points": "Puntos",
+      "estimate": "Estimación",
+      "spent": "Dedicado",
+      "resolved": "Resuelta",
+      "created": "Creada",
+      "updated": "Actualizada"
+    },
+    "columnChooser": "Columnas"
   },
   "type": {
     "task": "Tarea",
@@ -6529,5 +6546,10 @@
     "nextYear": "Año siguiente",
     "previousYears": "Años anteriores",
     "nextYears": "Años posteriores"
+  },
+  "table": {
+    "sortedAscending": "orden ascendente",
+    "sortedDescending": "orden descendente",
+    "sortHint": "Cambia el orden"
   }
 }

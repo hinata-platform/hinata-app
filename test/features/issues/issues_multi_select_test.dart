@@ -266,7 +266,7 @@ void main() {
       // The menu's glass grows out of the chip on a spring before its rows
       // take a tap.
       await settle(tester, 8);
-      await tester.tap(find.text('issues.sort.createdAsc').last);
+      await tester.tap(find.text('issues.column.created').last);
       await settle(tester);
 
       // What was ticked in the old order does not survive the new one.
@@ -277,7 +277,7 @@ void main() {
       tester,
     ) async {
       await open(tester, width: 1400);
-      final tools = tester.getRect(find.text('issues.sort.label'));
+      final tools = tester.getRect(find.text('issues.columnChooser'));
 
       await tester.longPress(find.text('Issue number 2'));
       await settle(tester, 4);
@@ -290,9 +290,9 @@ void main() {
         lessThan(tester.getTopLeft(find.text('Issue number 1')).dy),
       );
       // The tools give way instead of sitting under the bar.
-      expect(find.text('issues.sort.label').hitTestable(), findsNothing);
+      expect(find.text('issues.columnChooser').hitTestable(), findsNothing);
       // And the list stays where it was.
-      expect(tester.getRect(find.text('issues.sort.label')), tools);
+      expect(tester.getRect(find.text('issues.columnChooser')), tools);
     });
 
     testWidgets('clears the deadline of every ticked issue', (tester) async {

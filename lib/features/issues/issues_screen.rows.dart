@@ -130,54 +130,40 @@ String _enumLabel(BuildContext context, String prefix, String code) {
 
 // ───────────────────────────── table ────────────────────────────────────
 
-/// The due column was a fixed 60px — enough for English `17d overdue`, and for
-/// nothing else. Every other language spells the unit out (`17 T. überfällig`,
-/// `просрочено на 17 дн.`, `متأخرة 17 ي`), so the text was cut mid-word.
-///
-/// It is a flex column now rather than a wider fixed one: header and row must
-/// resolve to the same width or every flex column between them stops lining up,
-/// and a shared flex guarantees that where two independently-computed pixel
-/// widths would not. It also grows with the window instead of staying at the
-/// width the shortest language needs.
-const int _kDueFlex = 2;
-
+/// The column heads of the wide issue table. Each orders the list when
+/// clicked (HP-66): its field in its first direction, then the other way, then
+/// the list's own order again. An arrow marks the column the list runs by, and
+/// only once somebody chose one. While selecting, the heads move over by the
+/// check box the rows gain, so every head stays over its column.
 class _IssueTableHeader extends StatelessWidget {
-  const _IssueTableHeader();
+  const _IssueTableHeader({
+    required this.columns,
+    required this.sort,
+    required this.onSort,
+    required this.selecting,
+  });
+
+  final List<IssueField> columns;
+  final IssueSort sort;
+  final ValueChanged<IssueSort> onSort;
+  final bool selecting;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: AppType.caption,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.6,
-      color: AppColors.inkFaint,
-    );
-    Widget cell(String key, {int? flex, double? width}) {
-      final text = Text(
-        context.t(key).toUpperCase(),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: style,
-      );
-      if (width != null) return SizedBox(width: width, child: text);
-      return Expanded(flex: flex!, child: text);
-    }
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       child: Row(
         children: [
-          cell('issues.colId', width: 76),
-          const SizedBox(width: 12),
-          cell('issues.colTitle', flex: 5),
-          const SizedBox(width: 12),
-          cell('issues.colStatus', flex: 3),
-          const SizedBox(width: 8),
-          cell('issues.colPriority', flex: 3),
-          const SizedBox(width: 8),
-          cell('issues.colAssignee', flex: 3),
-          const SizedBox(width: 8),
-          cell('issues.colDue', flex: _kDueFlex),
+          if (selecting) const SizedBox(width: kIssueSelectBoxWidth),
+          ...issueTableCells(
+            columns,
+            (field) => SortableColumnHead(
+              label: context.t(field.labelKey),
+              ascending: sort.field == field ? sort.ascending : null,
+              alignEnd: issueColumnSpecs[field]!.alignEnd,
+              onTap: () => onSort(sort.afterHeadTap(field)),
+            ),
+          ),
           // 18 gap + the row's 18px chevron, so the header sits over its column.
           const SizedBox(width: 36),
         ],
@@ -208,14 +194,25 @@ const double kIssueTableMinWidth = 1000;
 bool issueTableFits(BuildContext context, double width) =>
     width >= MediaQuery.textScalerOf(context).scale(kIssueTableMinWidth);
 
+/// The table's columns for a line nobody gave any: the default ones.
+final List<IssueField> _kDefaultColumnList = [
+  for (final field in IssueField.values)
+    if (kIssueDefaultColumns.contains(field)) field,
+];
+
 class IssueRow extends StatelessWidget {
   const IssueRow({
     super.key,
     required this.issue,
     this.table,
+    this.columns,
     this.assignee,
     this.assigneeAvatar,
     this.assigneePronouns,
+    this.reporter,
+    this.reporterAvatar,
+    this.projectName,
+    this.sprintName,
     this.onTap,
     this.palette,
     this.selectionMode = false,
@@ -231,9 +228,22 @@ class IssueRow extends StatelessWidget {
   /// left null, the row falls back to the window's layout class.
   final bool? table;
 
+  /// The columns of a table line, in order; null for the table's default
+  /// columns. The host list works them out once, with
+  /// [issueColumnsShown], so every line and the header agree.
+  final List<IssueField>? columns;
+
   final String? assignee;
   final String? assigneeAvatar;
   final String? assigneePronouns;
+
+  /// The reporter's name and picture, the project's name and the sprint's,
+  /// for the columns that show them.
+  final String? reporter;
+  final String? reporterAvatar;
+  final String? projectName;
+  final String? sprintName;
+
   final VoidCallback? onTap;
 
   final ProjectPalette? palette;
@@ -375,103 +385,13 @@ class IssueRow extends StatelessWidget {
               _SelectBox(selected: selected),
               const SizedBox(width: 10),
             ],
-            SizedBox(width: 76, child: IdMono(issue.readableId)),
-            const SizedBox(width: 12),
-            // title
-            Expanded(
-              flex: 5,
-              child: Row(
-                children: [
-                  TypeGlyph(type: issue.type),
-                  const SizedBox(width: 9),
-                  Flexible(
-                    child: Text(
-                      issue.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppType.label,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  if (issue.tags.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: LabelTag(
-                        issue.tags.first,
-                        hue: palette?.labelHue(issue.tags.first),
-                      ),
-                    ),
-                  ],
-                  if (issue.hasSubtasks) ...[
-                    const SizedBox(width: 8),
-                    SubtaskBadge(issue: issue),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 3,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: StateDotBadge(
-                  state: issue.state,
-                  color: palette?.stateColor(issue.state),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 3,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: PriorityFlag(priority: issue.priority, withLabel: true),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: 3,
-              child: name.isEmpty
-                  ? Text('—', style: TextStyle(color: AppColors.inkFaint))
-                  : Row(
-                      children: [
-                        HiveAvatar(
-                          name: name,
-                          imageUrl: assigneeAvatar,
-                          pronouns: assigneePronouns,
-                          size: 24,
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            name.split(' ').first,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: AppType.label,
-                              color: AppColors.inkSoft,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              flex: _kDueFlex,
-              child: Text(
-                due?.text ?? '—',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: AppTheme.fontMono,
-                  fontSize: AppType.caption,
-                  color: due != null && due.late
-                      ? AppColors.dangerInk
-                      : AppColors.inkSoft,
-                ),
+            ...issueTableCells(
+              columns ?? _kDefaultColumnList,
+              (field) => _cell(
+                context,
+                field,
+                due,
+                typeColumn: columns?.contains(IssueField.type) ?? false,
               ),
             ),
             const SizedBox(width: 18),
@@ -479,6 +399,162 @@ class IssueRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// What a table line shows in [field]'s column. The title carries the
+  /// type's glyph unless the type has a column of its own ([typeColumn]).
+  Widget _cell(
+    BuildContext context,
+    IssueField field,
+    ({String text, bool late})? due, {
+    required bool typeColumn,
+  }) {
+    Widget start(Widget child) =>
+        Align(alignment: AlignmentDirectional.centerStart, child: child);
+    Widget faint(String? text, {bool mono = false, bool end = false}) => Align(
+      alignment: end
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: Text(
+        text == null || text.isEmpty ? '—' : text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: mono ? AppTheme.fontMono : null,
+          fontSize: mono ? AppType.caption : AppType.label,
+          color: text == null || text.isEmpty
+              ? AppColors.inkFaint
+              : AppColors.inkSoft,
+        ),
+      ),
+    );
+    String? day(DateTime? at) => at == null ? null : recentDay(context, at);
+    switch (field) {
+      case IssueField.key:
+        return IdMono(issue.readableId);
+      case IssueField.title:
+        return Row(
+          children: [
+            if (!typeColumn) ...[
+              TypeGlyph(type: issue.type),
+              const SizedBox(width: 9),
+            ],
+            Flexible(
+              child: Text(
+                issue.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: AppType.label,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (issue.tags.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: LabelTag(
+                  issue.tags.first,
+                  hue: palette?.labelHue(issue.tags.first),
+                ),
+              ),
+            ],
+            if (issue.hasSubtasks) ...[
+              const SizedBox(width: 8),
+              SubtaskBadge(issue: issue),
+            ],
+          ],
+        );
+      case IssueField.type:
+        return Row(
+          children: [
+            TypeGlyph(type: issue.type),
+            const SizedBox(width: 6),
+            Flexible(
+              child: faint(
+                _enumLabel(context, 'type', issue.type.toUpperCase()),
+              ),
+            ),
+          ],
+        );
+      case IssueField.state:
+        return start(
+          StateDotBadge(
+            state: issue.state,
+            color: palette?.stateColor(issue.state),
+          ),
+        );
+      case IssueField.priority:
+        return start(PriorityFlag(priority: issue.priority, withLabel: true));
+      case IssueField.assignee:
+        return _person(assignee, assigneeAvatar, assigneePronouns);
+      case IssueField.reporter:
+        return _person(reporter, reporterAvatar, null);
+      case IssueField.project:
+        return faint(projectName);
+      case IssueField.sprint:
+        return faint(issue.sprintId == null ? null : sprintName);
+      case IssueField.start:
+        return faint(day(issue.startDate), mono: true);
+      case IssueField.due:
+        return Text(
+          due?.text ?? '—',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: AppTheme.fontMono,
+            fontSize: AppType.caption,
+            color: due != null && due.late
+                ? AppColors.dangerInk
+                : AppColors.inkSoft,
+          ),
+        );
+      case IssueField.points:
+        return faint(issue.storyPoints?.toString(), mono: true, end: true);
+      case IssueField.estimate:
+        return faint(
+          issue.estimateMinutes == null
+              ? null
+              : fmtDuration(context, issue.estimateMinutes),
+          mono: true,
+          end: true,
+        );
+      case IssueField.spent:
+        return faint(
+          issue.spentMinutes == 0
+              ? null
+              : fmtDuration(context, issue.spentMinutes),
+          mono: true,
+          end: true,
+        );
+      case IssueField.resolved:
+        return faint(day(issue.resolvedAt), mono: true);
+      case IssueField.created:
+        return faint(day(issue.createdAt), mono: true);
+      case IssueField.updated:
+        return faint(day(issue.updatedAt), mono: true);
+    }
+  }
+
+  /// A person's picture and first name, or a dash for nobody.
+  Widget _person(String? name, String? avatar, String? pronouns) {
+    if (name == null || name.isEmpty) {
+      return Text('—', style: TextStyle(color: AppColors.inkFaint));
+    }
+    return Row(
+      children: [
+        HiveAvatar(name: name, imageUrl: avatar, pronouns: pronouns, size: 24),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            name.split(' ').first,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: AppType.label, color: AppColors.inkSoft),
+          ),
+        ),
+      ],
     );
   }
 
