@@ -111,8 +111,10 @@ class _BillingReportTabState extends State<BillingReportTab> {
         ? kind
         : BillingReportKind.billing;
     final group = _groupByChoice.value;
+    // The default needs no permission; only a stored grouping does.
     _groupBy =
-        BillingGroupBy.forKind(_kind, people: _seesPeople).contains(group)
+        group == BillingGroupBy.project ||
+            BillingGroupBy.forKind(_kind, people: _seesPeople).contains(group)
         ? group
         : BillingGroupBy.project;
   }
