@@ -1,7 +1,8 @@
-• Sort the issue list by any field, either way; on wider screens right from the column heads
-• Add more columns to the issue table and sort the time report by its figures
-• Every page opens the way you last left it, on all your devices; boards share one grouping and view
-• Report files list their groups in the order you sorted them
+• Sort the issue list by any field, either way; on wide screens from the column heads
+• More columns in the issue table; sort the time report by its figures
+• Pages open the way you left them, on all your devices; boards share one grouping and view
+• Report files follow your sort order
 • Pick any period for the report overview
 • Menu captions show in full
+• “Hide replies” no longer covers the last reply
 • Smaller fixes and improvements

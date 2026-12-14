@@ -1,7 +1,8 @@
-• Die Issue-Liste nach jedem Feld sortieren, auf- und absteigend; auf breiten Bildschirmen über die Spaltenköpfe
+• Issue-Liste nach jedem Feld sortieren, auf- und absteigend; breit über die Spaltenköpfe
 • Mehr Spalten in der Issue-Tabelle, Zeitbericht nach Zahlen sortieren
-• Jede Seite öffnet so, wie du sie verlassen hast, auf allen Geräten; alle Boards teilen Gruppierung und Ansicht
+• Seiten öffnen wie zuletzt verlassen, auf allen Geräten; Boards teilen Gruppierung und Ansicht
 • Berichtsdateien folgen deiner Sortierung
 • Beliebiger Zeitraum für die Berichtsübersicht
 • Menütexte vollständig sichtbar
+• „Antworten verbergen“ verdeckt keine Antwort mehr
 • Kleinere Korrekturen und Verbesserungen
