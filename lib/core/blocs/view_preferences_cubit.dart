@@ -139,6 +139,8 @@ class ViewPreferencesCubit extends HydratedCubit<ViewPreferences> {
   void remember(String key, String? value) {
     if (state[key] == value && !state.pending.containsKey(key)) return;
     if (state.pending.isEmpty) _pendingScope = _scope?.call();
+    // Chosen again: the server decides anew, the refusal no longer stands.
+    if (_kept.containsKey(key)) _kept = {..._kept}..remove(key);
     final pending = {...state.pending, key: value};
     _show(ViewPreferences.merged(_withKept(_serverOrShown()), pending));
     _collect?.cancel();
@@ -204,12 +206,14 @@ class ViewPreferencesCubit extends HydratedCubit<ViewPreferences> {
     }
   }
 
-  /// A 4xx the same body would meet again. 404 (a server without the
-  /// endpoint yet), 408 and 429 pass, and the choice is sent again later.
+  /// A 4xx the same body would meet again. 401 (a session that ends or is
+  /// being renewed), 404 (a server without the endpoint yet), 408 and 429
+  /// pass, and the choice is sent again later.
   static bool _refusedForGood(int? status) =>
       status != null &&
       status >= 400 &&
       status < 500 &&
+      status != 401 &&
       status != 404 &&
       status != 408 &&
       status != 429;

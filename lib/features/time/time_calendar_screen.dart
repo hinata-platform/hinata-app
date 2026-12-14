@@ -171,7 +171,7 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
     _linkedDay
       ..take(widget.date, widget.visit)
       ..drop();
-    final linked = widget.date != null || widget.entryId != null;
+    _linked = widget.date != null || widget.entryId != null;
     _spanChoice = ViewChoice.of(
       context,
       key: ViewPrefKeys.timeCalendarSpan,
@@ -180,7 +180,7 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
       // A link names its day: another device switching the span must not pull
       // this visit away from it.
       onChanged: (span) {
-        if (!linked) _setSpan(span);
+        if (!_linked) _setSpan(span);
       },
     );
     _eventsChoice = ViewChoice.of(
@@ -194,7 +194,7 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
       }),
     );
     _showEvents = _eventsChoice.value.isOn;
-    if (!linked && _spanChoice.value == _Span.month) {
+    if (!_linked && _spanChoice.value == _Span.month) {
       _span = _Span.month;
       // After the first frame: the fetch shows its spinner through setState.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -384,6 +384,10 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
     _layerMemo.clear();
   }
 
+  /// Opened on a link, then or later: the span the account remembers no
+  /// longer moves this visit away from the linked day.
+  bool _linked = false;
+
   /// A link while the calendar is on screen, another one or the same one
   /// again: the module keeps this page, so the target is shown from here.
   @override
@@ -392,6 +396,7 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
     final day = _linkedDay.take(widget.date, widget.visit);
     final entry = _linkedEntry.take(widget.entryId, widget.visit);
     if (!day && !entry) return;
+    _linked = true;
     // After the frame: moving the pager is a scroll, which must not happen
     // while this widget is being rebuilt.
     _linkedDay.openWhen(

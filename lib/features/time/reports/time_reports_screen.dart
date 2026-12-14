@@ -242,22 +242,29 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
       key: ViewPrefKeys.timeReportGroupBy,
       options: ReportGroupBy.values,
       fallback: ReportGroupBy.project,
-      onChanged: (group) => _query.change((q) => q.copyWith(groupBy: group)),
+      // A saved or shared report keeps its own grouping and chart.
+      onChanged: (group) {
+        if (widget.link != null) return;
+        _query.change((q) => q.copyWith(groupBy: group));
+      },
     );
     _chartChoice = ViewChoice.of(
       context,
       key: ViewPrefKeys.timeReportChart,
       options: ReportChart.values,
       fallback: ReportChart.bar,
-      onChanged: (chart) => _query.change((q) => q.copyWith(chart: chart)),
+      onChanged: (chart) {
+        if (widget.link != null) return;
+        _query.change((q) => q.copyWith(chart: chart));
+      },
     );
     _absenceGroupByChoice = ViewChoice.of(
       context,
       key: ViewPrefKeys.timeAbsenceGroupBy,
       options: AbsenceReportGroupBy.values,
       fallback: AbsenceReportGroupBy.person,
-      onChanged: (group) => _absenceQuery.value = _absenceQuery.value
-          .copyWith(groupBy: group),
+      onChanged: (group) =>
+          _absenceQuery.value = _absenceQuery.value.copyWith(groupBy: group),
     );
     _absenceQuery = ValueNotifier(
       AbsenceReportQuery(groupBy: _absenceGroupByChoice.value),

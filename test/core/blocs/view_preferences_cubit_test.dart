@@ -153,20 +153,39 @@ void main() {
     },
   );
 
-  test('a server without the endpoint yet, or one that asks to wait, keeps '
-      'the choice pending for the next write', () async {
-    for (final status in [404, 408, 429]) {
-      final prefs = cubit();
-      account.failWith = status;
-      prefs.remember('gantt:zoom', 'month');
-      await _settled();
+  test('a refused choice made again goes to the server and is no longer '
+      'held over its answer', () async {
+    final prefs = cubit();
+    account.failWith = 409;
+    prefs.remember('gantt:zoom', 'month');
+    await _settled();
 
-      expect(prefs.state.pending, {'gantt:zoom': 'month'}, reason: '$status');
-      account.failWith = null;
-      prefs.reset();
-      await prefs.close();
-    }
+    account.failWith = null;
+    prefs.remember('gantt:zoom', null);
+    await _settled();
+
+    expect(account.writes.last, {'gantt:zoom': null});
+    expect(prefs.state['gantt:zoom'], isNull);
+    await prefs.close();
   });
+
+  test(
+    'a session being renewed, a server without the endpoint yet, or one '
+    'that asks to wait keeps the choice pending for the next write',
+    () async {
+      for (final status in [401, 404, 408, 429]) {
+        final prefs = cubit();
+        account.failWith = status;
+        prefs.remember('gantt:zoom', 'month');
+        await _settled();
+
+        expect(prefs.state.pending, {'gantt:zoom': 'month'}, reason: '$status');
+        account.failWith = null;
+        prefs.reset();
+        await prefs.close();
+      }
+    },
+  );
 
   test(
     'a choice made under one account is never written under the next',
