@@ -1,5 +1,6 @@
-• Gespeicherte Anmeldedaten füllen nach der biometrischen Bestätigung wieder beide Felder
-• Passwörter werden erst nach erfolgreicher Anmeldung zum Speichern angeboten
-• Passwörter und Zugangstoken beim Eingeben ein- und ausblenden
-• Verfeinerte Glas-Komponenten
+• Die Issue-Liste nach jedem Feld sortieren, auf- und absteigend; auf breiten Bildschirmen direkt über die Spaltenköpfe
+• Weitere Spalten in der Issue-Tabelle, Zeitbericht nach seinen Zahlen sortieren
+• Jede Seite öffnet so, wie du sie zuletzt verlassen hast, auf allen Geräten
+• Beliebigen Zeitraum für die Berichtsübersicht wählen
+• Menütexte werden vollständig angezeigt
 • Kleinere Korrekturen und Verbesserungen
