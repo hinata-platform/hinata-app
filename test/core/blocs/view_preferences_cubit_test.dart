@@ -214,6 +214,36 @@ void main() {
     },
   );
 
+  test('a server without the endpoint is asked once a run', () async {
+    final prefs = cubit();
+    account.failWith = 404;
+    prefs.remember('gantt:zoom', 'month');
+    await _settled();
+    prefs.remember('issues:sort', 'priority');
+    prefs.adopt(const {});
+    await _settled();
+
+    expect(account.writes, hasLength(1));
+    expect(prefs.state.pending, {
+      'gantt:zoom': 'month',
+      'issues:sort': 'priority',
+    });
+    account.failWith = null;
+    await prefs.close();
+  });
+
+  test('a choice made while nobody is signed in is never written', () async {
+    String? scope;
+    final prefs = cubit(scope: () => scope);
+    prefs.remember('gantt:zoom', 'month');
+    scope = 'https://a.example#u1';
+    await _settled();
+
+    expect(account.writes, isEmpty);
+    expect(prefs.state.pending, isEmpty);
+    await prefs.close();
+  });
+
   test('pending choices carry their account across runs', () async {
     storage.values['ViewPreferencesCubit'] = {
       'values': {'gantt:zoom': 'month'},

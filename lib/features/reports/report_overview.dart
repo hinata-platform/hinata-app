@@ -165,7 +165,9 @@ class _OverviewState extends State<_Overview> {
       if (!mounted || request != _request) return;
       setState(() {
         _overview = overview;
-        _shown = _period;
+        // A server from before chosen periods answers for its last days
+        // alone, without a first day: the label says what it counted.
+        _shown = overview.from == null ? LastDays(overview.days) : _period;
         _names = {for (final user in named) user.id: user.displayName};
         _loading = false;
       });
@@ -261,14 +263,17 @@ class _OverviewState extends State<_Overview> {
   /// by its days, months or years.
   String _periodLabel(ReportPeriod period) {
     final today = utcToday();
-    final presets = ReportPeriod.presets(today);
     return switch (period) {
       LastDays(:final days) => context.t(
         'reports.period.lastDays',
         variables: {'days': '$days'},
       ),
-      _ when period == presets[3] => context.t('reports.period.thisMonth'),
-      _ when period == presets[4] => context.t('reports.period.thisYear'),
+      _ when period == ReportPeriod.thisMonth(today) => context.t(
+        'reports.period.thisMonth',
+      ),
+      _ when period == ReportPeriod.thisYear(today) => context.t(
+        'reports.period.thisYear',
+      ),
       ChosenPeriod(:final period) => period.label(
         Localizations.localeOf(context).toString(),
       ),

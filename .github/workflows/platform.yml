@@ -15,6 +15,8 @@ concurrency:
 
 jobs:
   build:
+    # Run by hand too, but only ever from main: what goes out is what was merged.
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write

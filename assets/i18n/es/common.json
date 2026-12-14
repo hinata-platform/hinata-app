@@ -6539,7 +6539,7 @@
       "month": "Meses",
       "year": "Años"
     },
-    "prompt": "Toca una vez para uno, dos veces para un intervalo",
+    "prompt": "Elige el inicio; para un intervalo, después el final",
     "pickEnd": "elige el final o aplica",
     "apply": "Aplicar",
     "previousYear": "Año anterior",

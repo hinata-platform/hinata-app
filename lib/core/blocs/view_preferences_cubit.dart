@@ -99,6 +99,9 @@ class ViewPreferencesCubit extends HydratedCubit<ViewPreferences> {
   /// The account the pending choices were made under; persisted with them.
   String? _pendingScope;
 
+  /// The scope of choices made while nobody was signed in; no account has it.
+  static const _kNoAccount = '#';
+
   /// Choices the server refused for good, kept on this device for this run.
   Map<String, String?> _kept = const {};
 
@@ -124,6 +127,10 @@ class ViewPreferencesCubit extends HydratedCubit<ViewPreferences> {
   /// account that left, and its answer is dropped.
   int _generation = 0;
 
+  /// Set once the server answered that it keeps no view choices (404): the
+  /// choices stay pending on this device, and no more writes go out this run.
+  bool _unsupported = false;
+
   /// Takes the choices an account read brought. What this device chose and
   /// has not written yet stays on top of them, and goes out now.
   void adopt(Map<String, String> fromServer) {
@@ -138,7 +145,11 @@ class ViewPreferencesCubit extends HydratedCubit<ViewPreferences> {
   /// to the account a moment later.
   void remember(String key, String? value) {
     if (state[key] == value && !state.pending.containsKey(key)) return;
-    if (state.pending.isEmpty) _pendingScope = _scope?.call();
+    if (state.pending.isEmpty) {
+      // Made while no account is signed in: shown here, never sent under the
+      // account that signs in next.
+      _pendingScope = _scope == null ? null : (_scope() ?? _kNoAccount);
+    }
     // Chosen again: the server decides anew, the refusal no longer stands.
     if (_kept.containsKey(key)) _kept = {..._kept}..remove(key);
     final pending = {...state.pending, key: value};
@@ -159,7 +170,7 @@ class ViewPreferencesCubit extends HydratedCubit<ViewPreferences> {
       _again = true;
       return running;
     }
-    if (state.pending.isEmpty) return Future.value();
+    if (state.pending.isEmpty || _unsupported) return Future.value();
     if (_scope case final current?) {
       final scope = current();
       if (scope == null) return Future.value();
@@ -186,6 +197,9 @@ class ViewPreferencesCubit extends HydratedCubit<ViewPreferences> {
       _show(ViewPreferences.merged(_withKept(saved), _without(sent)));
     } on ApiFailure catch (error) {
       if (generation != _generation || isClosed) return;
+      // A server without the endpoint yet: asked again on the next start,
+      // when it may have been updated, not on every choice until then.
+      if (error.statusCode == 404) _unsupported = true;
       if (_refusedForGood(error.statusCode)) {
         // Kept here as the values show them, no longer pending.
         _kept = {..._kept, ...sent};
@@ -252,6 +266,7 @@ class ViewPreferencesCubit extends HydratedCubit<ViewPreferences> {
     _again = false;
     _server = null;
     _kept = const {};
+    _unsupported = false;
     _pendingScope = null;
     _show(ViewPreferences.empty);
   }

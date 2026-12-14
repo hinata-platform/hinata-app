@@ -47,8 +47,19 @@ class DashboardRepository {
             'projectId': projectId,
             'from': formatDateOnly(from),
             'to': formatDateOnly(to),
+            // What a server from before chosen periods reads instead; one that
+            // reads from and to ignores it.
+            'days': '${_daysBetween(from, to) + 1}',
           },
         )
         as Map<String, dynamic>,
   );
 }
+
+/// Whole calendar days from [from] to [to], counted in UTC so a change of
+/// daylight saving time in between counts no hour short.
+int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;

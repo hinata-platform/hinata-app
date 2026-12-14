@@ -14,9 +14,17 @@ sealed class ReportPeriod {
     const LastDays(7),
     const LastDays(30),
     const LastDays(90),
-    ChosenPeriod(GlassPeriod(unit: GlassPeriodUnit.month, start: today)),
-    ChosenPeriod(GlassPeriod(unit: GlassPeriodUnit.year, start: today)),
+    thisMonth(today),
+    thisYear(today),
   ];
+
+  /// The month [today] falls in.
+  static ReportPeriod thisMonth(DateTime today) =>
+      ChosenPeriod(GlassPeriod(unit: GlassPeriodUnit.month, start: today));
+
+  /// The year [today] falls in.
+  static ReportPeriod thisYear(DateTime today) =>
+      ChosenPeriod(GlassPeriod(unit: GlassPeriodUnit.year, start: today));
 
   /// The first and the last day this period covers on [today], the last never
   /// after today: the rest of this month has nothing to count yet.
