@@ -22,7 +22,8 @@ import 'package:hinata/core/widgets/glass_filter_bar.dart';
 import 'package:hinata/core/widgets/hive_widgets.dart' show PageHead;
 import 'package:hinata/features/board/board_header.dart';
 import 'package:hinata/features/board/board_screen.dart';
-import 'package:hinata/features/board/board_swimlanes.dart' show BoardGrouping;
+import 'package:hinata/features/board/board_swimlanes.dart'
+    show BoardGroupByButton, BoardGrouping;
 import 'package:hinata/features/board/head/board_head_cubit.dart';
 import 'package:hinata/features/board/wall/board_reads.dart';
 import 'package:hinata/features/shell/page_chrome.dart';
@@ -159,7 +160,7 @@ void main() {
 
     testWidgets('opens grouped the way it was left, reading sub-tasks as '
         'cards from the first read', (tester) async {
-      prefs.adopt({'board:b1:grouping': 'subtask'});
+      prefs.adopt({'board:grouping': 'subtask'});
       final boards = _FakeBoardRepository(kanban());
 
       await open(
@@ -174,17 +175,18 @@ void main() {
       expect(boards.wallQueries.first.shape, BoardCardShape.subtasks);
     });
 
-    testWidgets('remembers a grouping for this board alone', (tester) async {
+    testWidgets('remembers a grouping for every board, under one key', (
+      tester,
+    ) async {
       await open(tester, type: BoardType.kanban, size: _wide, prefs: prefs);
 
       head(tester).group(BoardGrouping.epic);
       await tester.pumpAndSettle();
 
-      expect(prefs.state['board:b1:grouping'], 'epic');
-      expect(prefs.state['board:b2:grouping'], isNull);
+      expect(prefs.state.values, {'board:grouping': 'epic'});
       head(tester).group(BoardGrouping.none);
       await tester.pumpAndSettle();
-      expect(prefs.state.values.containsKey('board:b1:grouping'), isFalse);
+      expect(prefs.state.values.containsKey('board:grouping'), isFalse);
       // The write the choice waits for, before the test checks for timers.
       await tester.pump(ViewPreferencesCubit.defaultSettle);
     });
@@ -194,15 +196,30 @@ void main() {
       await open(tester, type: BoardType.kanban, size: _wide, prefs: prefs);
       expect(head(tester).state.grouping, BoardGrouping.none);
 
-      prefs.adopt({'board:b1:grouping': 'assignee'});
+      prefs.adopt({'board:grouping': 'assignee'});
       await tester.pumpAndSettle();
 
       expect(head(tester).state.grouping, BoardGrouping.assignee);
     });
 
+    testWidgets('grouped by project elsewhere, a board of one project shows '
+        'no lanes and keeps the choice for the others', (tester) async {
+      prefs.adopt({'board:grouping': 'project'});
+
+      await open(tester, type: BoardType.kanban, size: _wide, prefs: prefs);
+      await tester.pump(ViewPreferencesCubit.defaultSettle);
+      await tester.pumpAndSettle();
+
+      final button = tester.widget<BoardGroupByButton>(
+        find.byType(BoardGroupByButton),
+      );
+      expect(button.value, BoardGrouping.none);
+      expect(prefs.state['board:grouping'], 'project');
+    });
+
     testWidgets('a Scrum board opens on the tab it was left on, and '
         'remembers the next one', (tester) async {
-      prefs.adopt({'board:b1:sprintTab': 'insights'});
+      prefs.adopt({'board:sprintTab': 'insights'});
 
       await open(tester, type: BoardType.scrum, size: _phone, prefs: prefs);
 
@@ -213,7 +230,7 @@ void main() {
       await tester.tap(findTooltip('sprint.tab.planning'));
       await tester.pumpAndSettle();
       expect(find.text('action: sprint.createSprint'), findsOneWidget);
-      expect(prefs.state.values.containsKey('board:b1:sprintTab'), isFalse);
+      expect(prefs.state.values.containsKey('board:sprintTab'), isFalse);
       await tester.pump(ViewPreferencesCubit.defaultSettle);
     });
   });

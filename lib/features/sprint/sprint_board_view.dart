@@ -100,7 +100,7 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
       ? _Tab.active
       : _Tab.planning;
 
-  /// The tab the person last left this board on (HP-39).
+  /// The tab the person last left a Scrum board on, any of them (HP-39).
   late final ViewChoice<_Tab> _tabChoice;
   late _Tab _tab;
 
@@ -133,7 +133,7 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
     _issueSub = IssueEvents.instance.changes.listen((_) => _changedElsewhere());
     _tabChoice = ViewChoice.of(
       context,
-      key: ViewPrefKeys.sprintTab(widget.board.id),
+      key: ViewPrefKeys.sprintTab,
       options: _Tab.values,
       fallback: _defaultTab,
       onChanged: _switchTab,
@@ -190,6 +190,10 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
   ];
 
   bool get _crossProject => widget.board.projectIds.length > 1;
+
+  /// The grouping this board shows for the one the person chose.
+  BoardGrouping _shown(BoardHeadState head) =>
+      boardGroupingOn(head.grouping, crossProject: _crossProject);
 
   // ── loading ─────────────────────────────────────────────────────────────
 
@@ -714,18 +718,18 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
   }) => BlocBuilder<BoardWallCubit, BoardWallState>(
     buildWhen: (previous, next) =>
         boardWallReshaped(previous, next) ||
-        (headState.grouping != BoardGrouping.none &&
+        (_shown(headState) != BoardGrouping.none &&
             !identical(previous.columns, next.columns)),
     builder: (context, wall) {
       final people = _wallPeople.of(wall.users, headState.facets.users);
-      final grouped = headState.grouping != BoardGrouping.none;
+      final grouped = _shown(headState) != BoardGrouping.none;
       return BoardWallDimmed(
         child: SprintActiveSurface(
           topInset: top,
           sprint: active,
           columns: wall.columns,
           onLoadMore: _wall.loadMore,
-          grouping: headState.grouping,
+          grouping: _shown(headState),
           // Only lanes look cards' parents up.
           issuesById: grouped ? _cardsById.of(wall) : const {},
           epics: boardEpics(headState.facets.epics, wall.refs.values),

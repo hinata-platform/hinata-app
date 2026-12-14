@@ -523,6 +523,7 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
       query: _query.state,
       file: file,
       weekStart: _weekStart,
+      order: _groupOrder,
       anchor: anchor,
     );
   }
@@ -641,6 +642,7 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
         query: _query.state,
         file: chosen,
         weekStart: _weekStart,
+        order: _groupOrder,
         anchor: anchor,
       );
     } else if (chosen == import) {

@@ -99,6 +99,7 @@ Future<void> exportReport(
   required ReportQuery query,
   required ReportFile file,
   required int weekStart,
+  ReportGroupOrder order = ReportGroupOrder.standard,
   Rect? anchor,
 }) async {
   final reports = context.read<TimeReportsCubit>();
@@ -106,7 +107,12 @@ Future<void> exportReport(
   final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
   try {
     if (file == ReportFile.print) {
-      final pdf = await reports.export(query, 'pdf', weekStart: weekStart);
+      final pdf = await reports.export(
+        query,
+        'pdf',
+        weekStart: weekStart,
+        order: order,
+      );
       // layoutPdf opens the print dialog; the bytes are handed back on every
       // page-format change instead of being rendered again on the server.
       await Printing.layoutPdf(
@@ -123,6 +129,7 @@ Future<void> exportReport(
         query,
         file.extension!,
         weekStart: weekStart,
+        order: order,
       );
       truncated = bytes.truncated;
       result = await downloadBytes(
@@ -140,6 +147,7 @@ Future<void> exportReport(
           file.extension!,
           path,
           weekStart: weekStart,
+          order: order,
         );
       }, sharePositionOrigin: origin);
     }

@@ -45,16 +45,16 @@ void main() {
     () async {
       {
         final prefs = cubit();
-        prefs.remember('board:b1:grouping', 'epic');
-        prefs.remember('board:b1:grouping', 'assignee');
+        prefs.remember('board:grouping', 'epic');
+        prefs.remember('board:grouping', 'assignee');
         prefs.remember('gantt:zoom', 'month');
-        expect(prefs.state['board:b1:grouping'], 'assignee');
+        expect(prefs.state['board:grouping'], 'assignee');
         expect(account.writes, isEmpty);
 
         await _settled();
 
         expect(account.writes, [
-          {'board:b1:grouping': 'assignee', 'gantt:zoom': 'month'},
+          {'board:grouping': 'assignee', 'gantt:zoom': 'month'},
         ]);
         expect(prefs.state.pending, isEmpty);
         await prefs.close();

@@ -83,7 +83,7 @@ mixin BoardHeadHost<T extends StatefulWidget> on State<T> {
     required bool crossProject,
     bool compact = false,
   }) => BoardGroupByButton(
-    value: state.grouping,
+    value: boardGroupingOn(state.grouping, crossProject: crossProject),
     compact: compact,
     options: boardGroupingsFor(crossProject: crossProject),
     onChanged: head.group,

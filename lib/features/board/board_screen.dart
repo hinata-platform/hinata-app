@@ -72,10 +72,10 @@ class KanbanBoardScreen extends StatelessWidget {
   /// The navigation that named [sprintId] (see [LinkedTarget]).
   final LinkVisit? visit;
 
-  /// How the person last grouped this board's wall (HP-39).
+  /// How the person last grouped a board's wall, any of them (HP-39).
   BoardGrouping _grouping(BuildContext context) => ViewChoice.read(
     context,
-    key: ViewPrefKeys.boardGrouping(boardId),
+    key: ViewPrefKeys.boardGrouping,
     options: BoardGrouping.values,
     fallback: BoardGrouping.none,
   );
@@ -148,14 +148,14 @@ class _BoardScreenBodyState extends State<_BoardScreenBody> {
     unawaited(_wall.load());
     _grouping = ViewChoice.of(
       context,
-      key: ViewPrefKeys.boardGrouping(_wall.boardId),
+      key: ViewPrefKeys.boardGrouping,
       options: BoardGrouping.values,
       fallback: BoardGrouping.none,
       onChanged: context.read<BoardHeadCubit>().group,
     );
   }
 
-  /// How the person groups this board's wall, kept on the account (HP-39):
+  /// How the person groups every board's wall, kept on the account (HP-39):
   /// the head started on it, a choice made on another device moves it.
   late final ViewChoice<BoardGrouping> _grouping;
 
@@ -310,7 +310,7 @@ class _KanbanViewState extends State<_KanbanView>
 
   late final BoardTimelineCubit _timeline = context.read<BoardTimelineCubit>();
 
-  /// Board or timeline, as the person last left this board (HP-39).
+  /// Board or timeline, as the person last left a Kanban board (HP-39).
   late final ViewChoice<BoardViewMode> _view;
   late BoardViewMode _mode;
 
@@ -332,7 +332,7 @@ class _KanbanViewState extends State<_KanbanView>
     _issueSub = IssueEvents.instance.changes.listen((_) => _changedElsewhere());
     _view = ViewChoice.of(
       context,
-      key: ViewPrefKeys.boardView(widget.board.id),
+      key: ViewPrefKeys.boardView,
       options: BoardViewMode.values,
       fallback: BoardViewMode.board,
       onChanged: _switchMode,
@@ -409,6 +409,10 @@ class _KanbanViewState extends State<_KanbanView>
   /// Whether this board spans more than one project — the signal that turns on
   /// the cross-project affordances (column ownership marks, project swimlane).
   bool get _crossProject => widget.board.projectIds.length > 1;
+
+  /// The grouping this board shows for the one the person chose.
+  BoardGrouping _shown(BoardHeadState head) =>
+      boardGroupingOn(head.grouping, crossProject: _crossProject);
 
   /// Whether [column] is a legal drop for [issue] — a different column that
   /// carries a workflow state this card's own project actually defines. Drives
@@ -733,7 +737,7 @@ class _KanbanViewState extends State<_KanbanView>
     BoardPeople people,
   ) => switch (_mode) {
     BoardViewMode.board => BoardWallDimmed(
-      child: headState.grouping == BoardGrouping.none
+      child: _shown(headState) == BoardGrouping.none
           ? _flatWall(wall, people)
           : _lanes(headState, people),
     ),
@@ -817,7 +821,7 @@ class _KanbanViewState extends State<_KanbanView>
             !identical(previous.columns, next.columns) ||
             !identical(previous.refs, next.refs),
         builder: (context, wall) {
-          final grouping = headState.grouping;
+          final grouping = _shown(headState);
           final lanes = computeBoardLanes(
             context: context,
             grouping: grouping,

@@ -36,6 +36,17 @@ List<BoardGrouping> boardGroupingsFor({required bool crossProject}) => [
     if (crossProject || g != BoardGrouping.project) g,
 ];
 
+/// The grouping a board shows for the one the person [chosen], which holds for
+/// every board: by project only where the board spans projects. On a board of
+/// one project that would be a single lane, so it shows ungrouped, and the
+/// choice stays as it is for the boards that do span projects.
+BoardGrouping boardGroupingOn(
+  BoardGrouping chosen, {
+  required bool crossProject,
+}) => chosen == BoardGrouping.project && !crossProject
+    ? BoardGrouping.none
+    : chosen;
+
 /// The "Group by" control shared by the Kanban board and the Scrum active
 /// surface: a glass pill beside the board's filter pill, opening a glass menu.
 class BoardGroupByButton extends StatelessWidget {

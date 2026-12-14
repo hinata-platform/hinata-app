@@ -90,7 +90,8 @@ class TimeReportsCubit extends Cubit<void> {
     ReportQuery query,
     String format, {
     required int weekStart,
-  }) => _reports.export(query, format, weekStart: weekStart);
+    ReportGroupOrder order = ReportGroupOrder.standard,
+  }) => _reports.export(query, format, weekStart: weekStart, order: order);
 
   /// The report as a [format] file, written to [path]. True when cut short.
   Future<bool> exportTo(
@@ -98,7 +99,14 @@ class TimeReportsCubit extends Cubit<void> {
     String format,
     String path, {
     required int weekStart,
-  }) => _reports.exportTo(query, format, path, weekStart: weekStart);
+    ReportGroupOrder order = ReportGroupOrder.standard,
+  }) => _reports.exportTo(
+    query,
+    format,
+    path,
+    weekStart: weekStart,
+    order: order,
+  );
 
   Future<List<DirectoryUser>> usersByIds(List<String> ids) =>
       _users.usersByIds(ids);
