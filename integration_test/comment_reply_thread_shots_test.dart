@@ -40,14 +40,17 @@ Future<void> _shot(WidgetTester tester, String name) async {
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     final client = HttpClient();
-    final request = await client.putUrl(
-      Uri.parse('http://127.0.0.1:5602/${_prefix}_$name.png'),
-    );
-    final data = bytes!.buffer.asUint8List();
-    request.contentLength = data.length;
-    request.add(data);
-    await (await request.close()).drain<void>();
-    client.close();
+    try {
+      final request = await client.putUrl(
+        Uri.parse('http://127.0.0.1:5602/${_prefix}_$name.png'),
+      );
+      final data = bytes!.buffer.asUint8List();
+      request.contentLength = data.length;
+      request.add(data);
+      await (await request.close()).drain<void>();
+    } finally {
+      client.close();
+    }
   } catch (e) {
     debugPrint('SHOT $name skipped: $e');
   }
@@ -56,8 +59,8 @@ Future<void> _shot(WidgetTester tester, String name) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  for (final dark in [true, false]) {
-    final mode = dark ? 'dark' : 'light';
+  for (final (dark, rtl) in [(true, false), (false, false), (true, true)]) {
+    final mode = '${dark ? 'dark' : 'light'}${rtl ? '_rtl' : ''}';
     testWidgets('the hide control sits below the last reply ($mode)', (
       tester,
     ) async {
@@ -69,6 +72,10 @@ void main() {
           locale: const Locale('de'),
           supportedLocales: I18n.supportedLocales,
           localizationsDelegates: I18n.delegates(),
+          builder: (context, child) => Directionality(
+            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+            child: child!,
+          ),
           home: const Scaffold(
             body: SafeArea(
               child: SingleChildScrollView(

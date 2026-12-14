@@ -124,8 +124,8 @@ class CommentBubbleRow extends StatelessWidget {
       row = Stack(
         children: [
           row,
-          Positioned(
-            left: 15.25, // 32/2 − half of the 1.5px stroke
+          PositionedDirectional(
+            start: 15.25, // 32/2 − half of the 1.5px stroke
             top: 35, // just below the 32px avatar
             bottom: 0,
             child: Container(width: 1.5, color: _branchLineColor()),
@@ -498,6 +498,7 @@ class _ReplyThreadView extends StatelessWidget {
         children: [
           for (var i = 0; i < replies.length; i++)
             _replyRow(
+              context,
               replies[i],
               last: i == replies.length - 1 && !thread.hasMore,
             ),
@@ -527,7 +528,11 @@ class _ReplyThreadView extends StatelessWidget {
     );
   }
 
-  Widget _replyRow(IssueComment reply, {required bool last}) {
+  Widget _replyRow(
+    BuildContext context,
+    IssueComment reply, {
+    required bool last,
+  }) {
     final row = CommentBubbleRow(
       comment: reply,
       interactions: interactions,
@@ -560,6 +565,7 @@ class _ReplyThreadView extends StatelessWidget {
             painter: _ReplyConnectorPainter(
               last: last,
               color: _branchLineColor(),
+              textDirection: Directionality.of(context),
             ),
           ),
         ),
@@ -581,10 +587,15 @@ Color _branchLineColor() {
 /// Draws the reply connector: a vertical rail down the gutter with a curved
 /// elbow into each reply's avatar. The rail stops at the elbow on the last row.
 class _ReplyConnectorPainter extends CustomPainter {
-  _ReplyConnectorPainter({required this.last, required this.color});
+  _ReplyConnectorPainter({
+    required this.last,
+    required this.color,
+    required this.textDirection,
+  });
 
   final bool last;
   final Color color;
+  final TextDirection textDirection;
 
   // Where the elbow meets the avatar row (aligns with the reply avatar centre:
   // 8px top padding + ~13 to the avatar's vertical middle).
@@ -601,6 +612,13 @@ class _ReplyConnectorPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // The geometry is laid out from the start edge; right-to-left mirrors it so
+    // the rail stays under the root's avatar and the elbow reaches the reply's.
+    if (textDirection == TextDirection.rtl) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
     final paint = Paint()
       ..color = color
       ..strokeWidth = 1.5
@@ -625,7 +643,9 @@ class _ReplyConnectorPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ReplyConnectorPainter old) =>
-      old.last != last || old.color != color;
+      old.last != last ||
+      old.color != color ||
+      old.textDirection != textDirection;
 }
 
 /// A subtle text-button used by the reply thread ("show replies", "load more",
