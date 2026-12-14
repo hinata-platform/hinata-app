@@ -2,8 +2,8 @@
 #
 # Every OS permission / entitlement / capability the app declares has exactly one
 # entry here, with the user-facing feature that needs it, the rationale, what (if
-# anything) leaves the device, and where each store declaration lands. Audited by
-# `scripts/permission_audit.py` before every submission.
+# anything) leaves the device, and where each store declaration lands. Checked
+# against the manifests, entitlements and store texts before every submission.
 #
 # Positioning note: Hinata is a CLIENT for a self-hosted Hinata Server. All app
 # data lives on the server the user connects to (their own instance) — the app
@@ -204,7 +204,7 @@ permissions:
       apple_privacy_label: "n/a"
     usage_description:
       en: "Hinata rings the end of a countdown or Pomodoro interval as an alarm, if you switch this on in the settings."
-      de: "Hinata meldet das Ende eines Countdowns oder Pomodoro-Intervalls als Wecker, wenn du das in den Einstellungen einschaltest."
+      de: "Hinata lässt das Ende eines Countdowns oder Pomodoro-Intervalls als Alarm klingeln, wenn du das in den Einstellungen einschaltest."
 
   - id: timer_live_update
     platforms:
