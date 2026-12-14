@@ -22,7 +22,8 @@ import 'package:hinata/core/widgets/glass_filter_bar.dart';
 import 'package:hinata/core/widgets/hive_widgets.dart' show PageHead;
 import 'package:hinata/features/board/board_header.dart';
 import 'package:hinata/features/board/board_screen.dart';
-import 'package:hinata/features/board/board_swimlanes.dart' show BoardGrouping;
+import 'package:hinata/features/board/board_swimlanes.dart'
+    show BoardGroupByButton, BoardGrouping;
 import 'package:hinata/features/board/head/board_head_cubit.dart';
 import 'package:hinata/features/board/wall/board_reads.dart';
 import 'package:hinata/features/shell/page_chrome.dart';
@@ -199,6 +200,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(head(tester).state.grouping, BoardGrouping.assignee);
+    });
+
+    testWidgets('grouped by project elsewhere, a board of one project shows '
+        'no lanes and keeps the choice for the others', (tester) async {
+      prefs.adopt({'board:grouping': 'project'});
+
+      await open(tester, type: BoardType.kanban, size: _wide, prefs: prefs);
+      await tester.pump(ViewPreferencesCubit.defaultSettle);
+      await tester.pumpAndSettle();
+
+      final button = tester.widget<BoardGroupByButton>(
+        find.byType(BoardGroupByButton),
+      );
+      expect(button.value, BoardGrouping.none);
+      expect(prefs.state['board:grouping'], 'project');
     });
 
     testWidgets('a Scrum board opens on the tab it was left on, and '

@@ -5,6 +5,10 @@
 ///
 /// A board choice holds for every board: grouped by epic on one board, every
 /// board opens grouped by epic, whichever project it belongs to.
+///
+/// Keys of the form `board:<id>:view`, `board:<id>:grouping` and
+/// `board:<id>:sprintTab` are how apps before 11.3.1 named a board's choice;
+/// the server keeps them under the topic's key, so never use that form again.
 abstract final class ViewPrefKeys {
   /// Board or timeline, on a Kanban board.
   static const boardView = 'board:view';

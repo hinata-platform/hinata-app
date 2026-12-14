@@ -191,6 +191,10 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
 
   bool get _crossProject => widget.board.projectIds.length > 1;
 
+  /// The grouping this board shows for the one the person chose.
+  BoardGrouping _shown(BoardHeadState head) =>
+      boardGroupingOn(head.grouping, crossProject: _crossProject);
+
   // ── loading ─────────────────────────────────────────────────────────────
 
   bool _planningRead(SprintPlanningState previous, SprintPlanningState next) =>
@@ -714,18 +718,18 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
   }) => BlocBuilder<BoardWallCubit, BoardWallState>(
     buildWhen: (previous, next) =>
         boardWallReshaped(previous, next) ||
-        (headState.grouping != BoardGrouping.none &&
+        (_shown(headState) != BoardGrouping.none &&
             !identical(previous.columns, next.columns)),
     builder: (context, wall) {
       final people = _wallPeople.of(wall.users, headState.facets.users);
-      final grouped = headState.grouping != BoardGrouping.none;
+      final grouped = _shown(headState) != BoardGrouping.none;
       return BoardWallDimmed(
         child: SprintActiveSurface(
           topInset: top,
           sprint: active,
           columns: wall.columns,
           onLoadMore: _wall.loadMore,
-          grouping: headState.grouping,
+          grouping: _shown(headState),
           // Only lanes look cards' parents up.
           issuesById: grouped ? _cardsById.of(wall) : const {},
           epics: boardEpics(headState.facets.epics, wall.refs.values),

@@ -410,6 +410,10 @@ class _KanbanViewState extends State<_KanbanView>
   /// the cross-project affordances (column ownership marks, project swimlane).
   bool get _crossProject => widget.board.projectIds.length > 1;
 
+  /// The grouping this board shows for the one the person chose.
+  BoardGrouping _shown(BoardHeadState head) =>
+      boardGroupingOn(head.grouping, crossProject: _crossProject);
+
   /// Whether [column] is a legal drop for [issue] — a different column that
   /// carries a workflow state this card's own project actually defines. Drives
   /// the drop affordance, so an impossible move is refused while the card is
@@ -733,7 +737,7 @@ class _KanbanViewState extends State<_KanbanView>
     BoardPeople people,
   ) => switch (_mode) {
     BoardViewMode.board => BoardWallDimmed(
-      child: headState.grouping == BoardGrouping.none
+      child: _shown(headState) == BoardGrouping.none
           ? _flatWall(wall, people)
           : _lanes(headState, people),
     ),
@@ -817,7 +821,7 @@ class _KanbanViewState extends State<_KanbanView>
             !identical(previous.columns, next.columns) ||
             !identical(previous.refs, next.refs),
         builder: (context, wall) {
-          final grouping = headState.grouping;
+          final grouping = _shown(headState);
           final lanes = computeBoardLanes(
             context: context,
             grouping: grouping,
