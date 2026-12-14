@@ -47,4 +47,5 @@ BERECHTIGUNGEN UND WOFÜR HINATA SIE BRAUCHT
 • Benachrichtigungen: Zuweisungen, @Erwähnungen, Antworten auf deine Kommentare und Fälligkeiten
 • Mikrofon: Sprachkommentare und Ton in Videos, die du anhängst
 • Kamera und Fotos: Fotos und Videos aufnehmen oder auswählen, um sie an Vorgänge anzuhängen
+• Wecker, wenn du sie einschaltest: das Ende eines Timers oder Fokus-Intervalls pünktlich melden
 Hinata fragt jede Berechtigung erst, wenn du die Funktion zum ersten Mal nutzt.

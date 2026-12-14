@@ -47,4 +47,5 @@ PERMISSIONS AND WHY HINATA ASKS FOR THEM
 • Notifications: assignments, @mentions, replies to your comments and due dates
 • Microphone: voice comments, and sound in videos you attach
 • Camera and photos: take or pick photos and videos to attach to issues
+• Alarms, if you switch them on: ring the end of a timer or focus interval on the minute
 Hinata asks for each permission the first time you use the feature that needs it.
