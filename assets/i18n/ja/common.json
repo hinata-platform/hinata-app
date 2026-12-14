@@ -3126,11 +3126,6 @@
     "gitScopes": "要求するスコープ",
     "gitWebhookUrl": "公開 API のベース URL",
     "gitWebhookUrlHint": "OAuth のコールバックと Webhook に使う、公開された /api/v1 の URL です。例: https://track.example.com/api/v1。プロバイダー側のアプリのコールバック URL には <base>/git/oauth/callback を登録してください。",
-    "gitTokenSecret": "トークン暗号化のシークレット",
-    "gitTokenSecretHint": "16 文字以上。保存されたプロバイダーのトークンを暗号化します。",
-    "gitTokenSecretWarning": "これを変更すると、接続済みのリポジトリが読み取れなくなり、接続し直しが必要になります。",
-    "gitTokenSecretSet": "独自のシークレットが有効です。",
-    "gitTokenSecretDefault": "組み込みの既定値を使用しています。本番運用の前に独自の値を設定してください。",
     "security": "セキュリティ",
     "timeTracking": {
       "hint": "拡張時間管理は既定でオフです。以下の各ポリシーは未設定のままにでき、その場合はこのサーバーの環境の値が使われます。ある人の時間を別の人に見えるようにするスイッチは既定でオフで、共同決定の注記が付いています。",

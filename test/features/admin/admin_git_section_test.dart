@@ -20,7 +20,6 @@ void main() {
       'bitbucketClientId': '',
       'bitbucketConfigured': false,
       'webhookBaseUrl': longUrl,
-      'tokenSecretConfigured': live,
     },
   };
 
@@ -50,6 +49,15 @@ void main() {
     await tester.pumpWidget(host(300, settings(live: false)));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('webhook card shows only the webhook URL, no token secret', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(420, settings(live: true)));
+    await tester.pumpAndSettle();
+    expect(find.text('admin.gitWebhookUrl'), findsOneWidget);
+    expect(find.textContaining('admin.gitTokenSecret'), findsNothing);
   });
 
   testWidgets('creates the gitIntegration draft map on first edit', (
