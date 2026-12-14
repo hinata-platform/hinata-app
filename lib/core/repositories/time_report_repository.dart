@@ -104,14 +104,16 @@ class TimeReportRepository {
   // --- files -----------------------------------------------------------------
 
   /// The report as a file in memory: `csv`, `xlsx` or `pdf`. [truncated] says
-  /// the server stopped at the format's ceiling.
+  /// the server stopped at the format's ceiling. A document lists its groups
+  /// in [order], as the summary on screen does.
   Future<({Uint8List bytes, bool truncated})> export(
     ReportQuery query,
     String format, {
     int weekStart = DateTime.monday,
+    ReportGroupOrder order = ReportGroupOrder.standard,
   }) async {
     final file = await _api.getFile(
-      await _exportPath(query, format, weekStart),
+      await _exportPath(query, format, weekStart, order),
       receiveTimeout: const Duration(minutes: 3),
     );
     return (bytes: file.bytes, truncated: _truncated(file.header));
@@ -124,9 +126,10 @@ class TimeReportRepository {
     String format,
     String path, {
     int weekStart = DateTime.monday,
+    ReportGroupOrder order = ReportGroupOrder.standard,
   }) async => _truncated(
     await _api.downloadTo(
-      await _exportPath(query, format, weekStart),
+      await _exportPath(query, format, weekStart, order),
       path,
       receiveTimeout: const Duration(minutes: 5),
     ),
@@ -136,10 +139,12 @@ class TimeReportRepository {
     ReportQuery query,
     String format,
     int weekStart,
+    ReportGroupOrder order,
   ) async {
     final params = {
       ...await _params(query, weekStart: weekStart),
       if (format != 'csv') 'groupBy': query.groupBy.wire,
+      if (format != 'csv') 'sort': ?order.wire,
     };
     final pairs = <String>[
       for (final entry in params.entries)
