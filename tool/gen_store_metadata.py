@@ -66,7 +66,8 @@ SHORT = {
 }
 
 # Full description (Apple description.txt / Play full_description.txt).
-# {platform_note} is filled per platform (mac gets a desktop line).
+# {platform_note} is filled per platform (mac gets a desktop line), {alarms}
+# by ALARMS: the alarm permission exists on iOS (AlarmKit) and Android, not on the Mac.
 DESCRIPTION = {
     "en": """Hinata is an open-source app for planning projects and tracking issues. It connects to a Hinata Server that you or your organization run, so your team's work stays on your own infrastructure. There is no per-user price and no limit on boards.
 
@@ -116,7 +117,7 @@ You need a Hinata Server to sign in. hinata.ahmadre.com explains how to host one
 PERMISSIONS AND WHY HINATA ASKS FOR THEM
 • Notifications: assignments, @mentions, replies to your comments and due dates
 • Microphone: voice comments, and sound in videos you attach
-• Camera and photos: take or pick photos and videos to attach to issues
+• Camera and photos: take or pick photos and videos to attach to issues{alarms}
 Hinata asks for each permission the first time you use the feature that needs it.""",
     "de": """Hinata ist eine quelloffene App, mit der du Projekte planst und Vorgänge verfolgst. Sie verbindet sich mit einem Hinata-Server, den du oder deine Organisation betreibt. So bleibt die Arbeit deines Teams auf eurer eigenen Infrastruktur. Es gibt keinen Preis pro Nutzer und keine Grenze bei den Boards.
 
@@ -166,7 +167,7 @@ Zum Anmelden brauchst du einen Hinata-Server. Wie du selbst einen betreibst, ste
 BERECHTIGUNGEN UND WOFÜR HINATA SIE BRAUCHT
 • Benachrichtigungen: Zuweisungen, @Erwähnungen, Antworten auf deine Kommentare und Fälligkeiten
 • Mikrofon: Sprachkommentare und Ton in Videos, die du anhängst
-• Kamera und Fotos: Fotos und Videos aufnehmen oder auswählen, um sie an Vorgänge anzuhängen
+• Kamera und Fotos: Fotos und Videos aufnehmen oder auswählen, um sie an Vorgänge anzuhängen{alarms}
 Hinata fragt jede Berechtigung erst, wenn du die Funktion zum ersten Mal nutzt.""",
 }
 
@@ -267,6 +268,12 @@ def w(path: str, text: str, kind: str | None = None):
     WRITTEN.append(path)
 
 
+ALARMS = {
+    "en": "\n• Alarms, if you switch them on: ring the end of a timer or focus interval on the minute",
+    "de": "\n• Wecker, wenn du sie einschaltest: das Ende eines Timers oder Fokus-Intervalls pünktlich melden",
+}
+
+
 def apple(base: str, platform: str):
     """base = 'ios' or 'macos'; platform = 'ios' or 'mac' (for platform note)."""
     md = f"{base}/fastlane/metadata"
@@ -281,7 +288,8 @@ def apple(base: str, platform: str):
         w(f"{md}/{loc}/promotional_text.txt", PROMO[lang], "promo")
         note = PLATFORM_NOTE[(lang, platform)]
         w(f"{md}/{loc}/description.txt",
-          DESCRIPTION[lang].format(platform_note=note), "desc")
+          DESCRIPTION[lang].format(platform_note=note,
+                                   alarms=ALARMS[lang] if platform == "ios" else ""), "desc")
         w(f"{md}/{loc}/release_notes.txt", RELEASE_NOTES[lang], "notes")
         w(f"{md}/{loc}/marketing_url.txt", MARKETING_URL)
         w(f"{md}/{loc}/support_url.txt", SUPPORT_URL)
@@ -298,7 +306,8 @@ def play():
         w(f"{md}/{loc}/title.txt", NAME[lang], "title")
         w(f"{md}/{loc}/short_description.txt", SHORT[lang], "short")
         w(f"{md}/{loc}/full_description.txt",
-          DESCRIPTION[lang].format(platform_note=PLATFORM_NOTE[(lang, "ios")]), "desc")
+          DESCRIPTION[lang].format(platform_note=PLATFORM_NOTE[(lang, "ios")],
+                                   alarms=ALARMS[lang]), "desc")
         w(f"{md}/{loc}/changelogs/{ANDROID_VERSION_CODE}.txt",
           RELEASE_NOTES[lang], "changelog")
 
