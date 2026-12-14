@@ -384,8 +384,10 @@ class MentionFieldState extends State<MentionField> {
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           filled: false,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
+          // The comment pill brings its own inset, so the field adds only a
+          // hair: together they keep the text 16 from the pill's edge.
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: widget.commentMode ? 4 : 12,
             vertical: 10,
           ),
           hintText: widget.hintText,
