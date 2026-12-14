@@ -28,6 +28,8 @@ class _Toolbar extends StatelessWidget {
     required this.onGrouping,
     required this.sort,
     required this.onSort,
+    required this.columns,
+    required this.onColumn,
     required this.filterCount,
     required this.filterKey,
     required this.onFilter,
@@ -43,6 +45,10 @@ class _Toolbar extends StatelessWidget {
   final ValueChanged<IssueGrouping> onGrouping;
   final IssueSort sort;
   final ValueChanged<IssueSort> onSort;
+
+  /// The table columns the person chose, and the switch for one of them.
+  final Set<IssueField> columns;
+  final ValueChanged<IssueField> onColumn;
   final int filterCount;
   final GlobalKey filterKey;
   final VoidCallback? onFilter;
@@ -61,17 +67,25 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!context.isCompact) {
-      return WideToolbar(
-        leading: [
-          _GroupByButton(value: grouping, onChanged: onGrouping),
-          _SortButton(value: sort, onChanged: onSort),
-          _FilterButton(key: filterKey, count: filterCount, onTap: onFilter),
-          _TimeRangeButton(value: timeRange, onChanged: onTimeRange),
-        ],
-        trailing: [
-          if (onExport != null)
-            _ExportButton(onSelected: onExport!, exporting: exporting),
-        ],
+      // Where the list is a table, its column heads order it (HP-66) and this
+      // place holds the choice of columns; where it is cards, the sort menu.
+      // The toolbar is as wide as the list, so the same rule decides both.
+      return LayoutBuilder(
+        builder: (context, constraints) => WideToolbar(
+          leading: [
+            _GroupByButton(value: grouping, onChanged: onGrouping),
+            if (issueTableFits(context, constraints.maxWidth))
+              _ColumnsButton(chosen: columns, onToggle: onColumn)
+            else
+              _SortButton(value: sort, onChanged: onSort),
+            _FilterButton(key: filterKey, count: filterCount, onTap: onFilter),
+            _TimeRangeButton(value: timeRange, onChanged: onTimeRange),
+          ],
+          trailing: [
+            if (onExport != null)
+              _ExportButton(onSelected: onExport!, exporting: exporting),
+          ],
+        ),
       );
     }
     // Compact (mobile): the four view controls collapse into a single
@@ -416,25 +430,18 @@ class _GroupByButton extends StatelessWidget {
 
 // ─────────────────────────── sort ───────────────────────────────────────
 
-String _sortLabel(BuildContext context, IssueSort s) => switch (s) {
-  IssueSort.createdDesc => context.t('issues.sort.createdDesc'),
-  IssueSort.createdAsc => context.t('issues.sort.createdAsc'),
-  IssueSort.updatedDesc => context.t('issues.sort.updatedDesc'),
-  IssueSort.updatedAsc => context.t('issues.sort.updatedAsc'),
+/// What the sort pill says the list runs by.
+String _sortLabel(BuildContext context, IssueSort s) => switch (s.field) {
+  null => context.t('issues.sort.standard'),
+  final field => context.t(field.labelKey),
 };
 
-/// A directional glyph for each sort option — descending (newest/most-recent
-/// first) points down, ascending points up — so the menu reads at a glance.
-IconData _sortIcon(IssueSort s) => switch (s) {
-  IssueSort.createdDesc ||
-  IssueSort.updatedDesc => LucideIcons.arrowDownWideNarrow,
-  IssueSort.createdAsc || IssueSort.updatedAsc => LucideIcons.arrowUpNarrowWide,
-};
-
-/// Sort selector — mirrors [_GroupByButton]: an always-visible sort glyph, with
-/// the label + chevron hidden on compact (icon-only) layouts. Tints amber when
-/// a non-default order is active. The two created/updated pairs are separated by
-/// a divider so the "by creation" vs "by last change" grouping reads clearly.
+/// Sort selector for the list's cards — a phone, or a window too narrow for
+/// the table. One row per field, as the Files app sorts: the field in force
+/// carries the check and an arrow for its direction, and choosing it again
+/// turns it around; another field starts in its own first direction. The
+/// first row brings back the list's own order. Tints amber when a chosen
+/// order is in force.
 class _SortButton extends StatelessWidget {
   const _SortButton({
     required this.value,
@@ -452,16 +459,29 @@ class _SortButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = !value.isDefault;
     return GlassPopupMenu<IssueSort>(
-      width: 250,
+      width: 260,
       onSelected: onChanged,
-      items: [
-        for (final s in IssueSort.values)
+      itemsBuilder: (context) => [
+        GlassMenuItem(
+          value: IssueSort.standard,
+          checked: value.isDefault,
+          label: context.t('issues.sort.standard'),
+          leading: const Icon(LucideIcons.listRestart, size: 18),
+        ),
+        for (final field in IssueField.values)
           GlassMenuItem(
-            value: s,
-            checked: s == value,
-            label: _sortLabel(context, s),
-            leading: Icon(_sortIcon(s), size: 18),
-            dividerAbove: s == IssueSort.updatedDesc,
+            value: value.afterMenuPick(field),
+            checked: value.field == field,
+            label: context.t(field.labelKey),
+            dividerAbove: field == IssueField.values.first,
+            leading: Icon(
+              value.field != field
+                  ? LucideIcons.arrowUpDown
+                  : value.ascending
+                  ? LucideIcons.arrowUp
+                  : LucideIcons.arrowDown,
+              size: 18,
+            ),
           ),
       ],
       child: segmented
@@ -472,9 +492,47 @@ class _SortButton extends StatelessWidget {
             )
           : _ToolPill(
               icon: LucideIcons.arrowUpDown,
-              label: context.t('issues.sort.label'),
+              label: active
+                  ? _sortLabel(context, value)
+                  : context.t('issues.sort.label'),
               active: active,
             ),
+    );
+  }
+}
+
+// ─────────────────────────── columns ────────────────────────────────────
+
+/// The choice of the table's columns, on a wide window, where the column
+/// heads order the list (HP-66): a field somebody wants to sort by is a column
+/// they show. The key and the title are always there and are not offered.
+/// Tints amber when the columns differ from the default ones.
+class _ColumnsButton extends StatelessWidget {
+  const _ColumnsButton({required this.chosen, required this.onToggle});
+
+  final Set<IssueField> chosen;
+  final ValueChanged<IssueField> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final changed = !setEquals(chosen, kIssueDefaultColumns);
+    return GlassPopupMenu<IssueField>(
+      width: 240,
+      onSelected: onToggle,
+      itemsBuilder: (context) => [
+        for (final field in IssueField.values)
+          if (!kIssueFixedColumns.contains(field))
+            GlassMenuItem(
+              value: field,
+              toggled: chosen.contains(field),
+              label: context.t(field.labelKey),
+            ),
+      ],
+      child: _ToolPill(
+        icon: LucideIcons.columns3,
+        label: context.t('issues.columnChooser'),
+        active: changed,
+      ),
     );
   }
 }

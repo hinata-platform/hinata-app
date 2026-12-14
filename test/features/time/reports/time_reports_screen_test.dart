@@ -140,6 +140,56 @@ void main() {
     expect(reports.summaries, 1);
   });
 
+  testWidgets('a column head orders the groups, then lets go (HP-66)', (
+    tester,
+  ) async {
+    wide(tester);
+    final reports = _FakeReports(
+      answer: const ReportSummary(
+        totals: ReportTotals(minutes: 60, filedMinutes: 60, entries: 1),
+        groups: [ReportGroup(key: 'p1', label: 'Apollo', minutes: 60)],
+        groupCount: 1,
+      ),
+    );
+    await tester.pumpWidget(host(reports));
+    await tester.pumpAndSettle();
+    expect(reports.orders.last, ReportGroupOrder.standard);
+
+    final total = find.text('TIME.REPORTS.TOTAL');
+    await tester.tap(total);
+    await tester.pumpAndSettle();
+    expect(reports.orders.last, ReportGroupOrder.totalDesc);
+    await tester.tap(total);
+    await tester.pumpAndSettle();
+    expect(reports.orders.last, ReportGroupOrder.totalAsc);
+    await tester.tap(total);
+    await tester.pumpAndSettle();
+    expect(reports.orders.last, ReportGroupOrder.standard);
+
+    // The share is the total's and orders nothing of its own.
+    final before = reports.summaries;
+    await tester.tap(find.text('TIME.REPORTS.SHARE'));
+    await tester.pumpAndSettle();
+    expect(reports.summaries, before);
+  });
+
+  test('people are only ever ordered by name', () {
+    expect(
+      ReportGroupOrder.totalDesc.honouredFor(ReportGroupBy.user),
+      ReportGroupOrder.standard,
+    );
+    expect(
+      ReportGroupOrder.labelDesc.honouredFor(ReportGroupBy.user),
+      ReportGroupOrder.labelDesc,
+    );
+    expect(
+      ReportGroupOrder.totalDesc.honouredFor(ReportGroupBy.project),
+      ReportGroupOrder.totalDesc,
+    );
+    expect(ReportGroupOrder.entriesAsc.wire, 'entries_asc');
+    expect(ReportGroupOrder.standard.wire, isNull);
+  });
+
   testWidgets('another chart of the same answer asks the server nothing', (
     tester,
   ) async {
@@ -276,6 +326,7 @@ class _FakeReports implements TimeReportRepository {
   final ReportSummary answer;
   final ImportPreview? preview;
   int summaries = 0;
+  final List<ReportGroupOrder> orders = [];
   bool committed = false;
 
   @override
@@ -284,8 +335,10 @@ class _FakeReports implements TimeReportRepository {
     int page = 0,
     int size = 50,
     int weekStart = DateTime.monday,
+    ReportGroupOrder order = ReportGroupOrder.standard,
   }) async {
     summaries++;
+    orders.add(order);
     return answer;
   }
 

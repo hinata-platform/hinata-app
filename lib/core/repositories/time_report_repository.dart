@@ -38,12 +38,14 @@ class TimeReportRepository {
     int page = 0,
     int size = 50,
     int weekStart = DateTime.monday,
+    ReportGroupOrder order = ReportGroupOrder.standard,
   }) async => ReportSummary.fromJson(
     await _api.get(
           '/api/v1/time/reports/summary',
           query: {
             ...await _params(query, weekStart: weekStart),
             'groupBy': query.groupBy.wire,
+            'sort': ?order.wire,
             'page': page,
             'size': size,
           },

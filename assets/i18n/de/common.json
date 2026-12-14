@@ -854,10 +854,7 @@
     },
     "sort": {
       "label": "Sortieren",
-      "createdDesc": "Neueste zuerst",
-      "createdAsc": "Älteste zuerst",
-      "updatedDesc": "Änderungsdatum (neu)",
-      "updatedAsc": "Änderungsdatum (alt)"
+      "standard": "Standardreihenfolge"
     },
     "countFiltered": "{{count}} von {{total}} Aufgaben",
     "emptyFiltered": "Keine Aufgaben passen zu deinen Filtern",
@@ -1068,7 +1065,27 @@
         "unsigned": "Diese E-Mail ist nicht signiert, ihr Absender lässt sich also nicht bestätigen. Darum gibt es kein „Immer laden“.",
         "unverified": "Der Absender dieser E-Mail ließ sich nicht bestätigen. Darum gibt es kein „Immer laden“."
       }
-    }
+    },
+    "column": {
+      "key": "ID",
+      "title": "Titel",
+      "type": "Typ",
+      "state": "Status",
+      "priority": "Priorität",
+      "assignee": "Bearbeiter",
+      "reporter": "Melder",
+      "project": "Projekt",
+      "sprint": "Sprint",
+      "start": "Start",
+      "due": "Fällig",
+      "points": "Punkte",
+      "estimate": "Schätzung",
+      "spent": "Aufgewendet",
+      "resolved": "Erledigt",
+      "created": "Erstellt",
+      "updated": "Geändert"
+    },
+    "columnChooser": "Spalten"
   },
   "type": {
     "task": "Aufgabe",
@@ -6529,5 +6546,10 @@
     "nextYear": "Nächstes Jahr",
     "previousYears": "Frühere Jahre",
     "nextYears": "Spätere Jahre"
+  },
+  "table": {
+    "sortedAscending": "aufsteigend sortiert",
+    "sortedDescending": "absteigend sortiert",
+    "sortHint": "Ändert die Reihenfolge"
   }
 }

@@ -854,10 +854,7 @@
     },
     "sort": {
       "label": "Sort",
-      "createdDesc": "Newest first",
-      "createdAsc": "Oldest first",
-      "updatedDesc": "Last modified (new)",
-      "updatedAsc": "Last modified (old)"
+      "standard": "Default order"
     },
     "countFiltered": "{{count}} of {{total}} issues",
     "emptyFiltered": "No issues match your filters",
@@ -1068,7 +1065,27 @@
         "unsigned": "This e-mail isn't signed, so its sender can't be confirmed. That's why there is no “Always load”.",
         "unverified": "The sender of this e-mail couldn't be confirmed. That's why there is no “Always load”."
       }
-    }
+    },
+    "column": {
+      "key": "ID",
+      "title": "Title",
+      "type": "Type",
+      "state": "Status",
+      "priority": "Priority",
+      "assignee": "Assignee",
+      "reporter": "Reporter",
+      "project": "Project",
+      "sprint": "Sprint",
+      "start": "Start",
+      "due": "Due",
+      "points": "Points",
+      "estimate": "Estimate",
+      "spent": "Spent",
+      "resolved": "Resolved",
+      "created": "Created",
+      "updated": "Updated"
+    },
+    "columnChooser": "Columns"
   },
   "type": {
     "task": "Task",
@@ -6529,5 +6546,10 @@
     "nextYear": "Next year",
     "previousYears": "Earlier years",
     "nextYears": "Later years"
+  },
+  "table": {
+    "sortedAscending": "sorted ascending",
+    "sortedDescending": "sorted descending",
+    "sortHint": "Changes the order"
   }
 }

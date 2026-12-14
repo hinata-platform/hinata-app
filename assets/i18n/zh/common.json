@@ -854,10 +854,7 @@
     },
     "sort": {
       "label": "排序",
-      "createdDesc": "最新在前",
-      "createdAsc": "最早在前",
-      "updatedDesc": "最后修改（最新）",
-      "updatedAsc": "最后修改（最早）"
+      "standard": "默认顺序"
     },
     "countFiltered": "{{count}}/{{total}} 个事项",
     "emptyFiltered": "没有事项符合你的筛选条件",
@@ -1068,7 +1065,27 @@
         "unsigned": "这封邮件没有签名，无法确认发件人，因此没有“始终加载”。",
         "unverified": "无法确认这封邮件的发件人，因此没有“始终加载”。"
       }
-    }
+    },
+    "column": {
+      "key": "ID",
+      "title": "标题",
+      "type": "类型",
+      "state": "状态",
+      "priority": "优先级",
+      "assignee": "负责人",
+      "reporter": "报告人",
+      "project": "项目",
+      "sprint": "迭代",
+      "start": "开始",
+      "due": "截止",
+      "points": "点数",
+      "estimate": "预估",
+      "spent": "已用",
+      "resolved": "解决时间",
+      "created": "创建时间",
+      "updated": "更新时间"
+    },
+    "columnChooser": "列"
   },
   "type": {
     "task": "任务",
@@ -6529,5 +6546,10 @@
     "nextYear": "下一年",
     "previousYears": "更早的年份",
     "nextYears": "更晚的年份"
+  },
+  "table": {
+    "sortedAscending": "升序",
+    "sortedDescending": "降序",
+    "sortHint": "更改排序"
   }
 }

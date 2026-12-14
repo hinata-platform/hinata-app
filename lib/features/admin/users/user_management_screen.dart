@@ -19,6 +19,7 @@ import '../../../core/widgets/glass_bulk_bar.dart' show GlassBulkBarDock;
 import '../../../core/widgets/glass_popup_menu.dart';
 import '../../../core/widgets/hive_empty_state.dart';
 import '../../../core/widgets/hive_loader.dart';
+import '../../../core/widgets/sortable_column_head.dart';
 import '../../../core/widgets/user_pronouns.dart';
 import '../../shell/page_chrome.dart';
 import '../../sprint/modals/glass_modal.dart'
@@ -119,6 +120,10 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
   UserOrigin? _originF;
   UserSortKey _sortKey = UserSortKey.lastActive;
   bool _desc = true;
+
+  /// Whether the administrator chose the order. Until then the list runs by
+  /// last activity and no column head shows an arrow (HP-66).
+  bool _sortChosen = false;
   int _pageNum = 1;
   int _perPage = 10;
 
@@ -165,6 +170,12 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
       options: ViewFlag.values,
       fallback: ViewFlag.of(_sortKey != UserSortKey.name),
     ).isOn;
+    // A chosen order always writes its direction; the list's own writes none.
+    _sortChosen =
+        context
+            .read<ViewPreferencesCubit?>()
+            ?.state[ViewPrefKeys.adminUsersSortDesc] !=
+        null;
   }
 
   @override
@@ -345,13 +356,21 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
     _resetAndReload();
   }
 
+  /// A click on a column head: its field in its first direction, then the
+  /// other way, then the list's own order again (HP-66).
   void _sortBy(UserSortKey key) {
+    final first = key != UserSortKey.name;
     setState(() {
-      if (_sortKey == key) {
+      if (!_sortChosen || _sortKey != key) {
+        _sortKey = key;
+        _desc = first;
+        _sortChosen = true;
+      } else if (_desc == first) {
         _desc = !_desc;
       } else {
-        _sortKey = key;
-        _desc = key != UserSortKey.name;
+        _sortKey = UserSortKey.lastActive;
+        _desc = true;
+        _sortChosen = false;
       }
       _sel.clear();
     });
@@ -363,7 +382,7 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
     );
     context.read<ViewPreferencesCubit?>()?.remember(
       ViewPrefKeys.adminUsersSortDesc,
-      ViewFlag.of(_desc).name,
+      _sortChosen ? ViewFlag.of(_desc).name : null,
     );
     _load();
   }
@@ -723,40 +742,14 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
     final someSel = pageIds.any(_sel.contains) && !allSel;
     Widget th(String key, UserSortKey? sort, int flex, {bool show = true}) {
       if (!show) return const SizedBox.shrink();
-      final active = sort != null && _sortKey == sort;
+      final active = _sortChosen && sort != null && _sortKey == sort;
       return Expanded(
         flex: flex,
-        child: Semantics(
-          button: sort != null,
-          selected: active,
-          child: InkWell(
-            onTap: sort == null ? null : () => _sortBy(sort),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      key.toUpperCase(),
-                      style: TextStyle(
-                        fontFamily: AppTheme.fontMono,
-                        fontSize: AppType.caption,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                        color: AppColors.inkFaint,
-                      ),
-                    ),
-                  ),
-                  if (active)
-                    Icon(
-                      _desc ? LucideIcons.arrowDown : LucideIcons.arrowUp,
-                      size: 12,
-                      color: AppColors.inkSoft,
-                    ),
-                ],
-              ),
-            ),
-          ),
+        child: SortableColumnHead(
+          label: key,
+          ascending: active ? !_desc : null,
+          minHeight: 40,
+          onTap: sort == null ? null : () => _sortBy(sort),
         ),
       );
     }

@@ -42,6 +42,9 @@ import '../../core/widgets/hive_widgets.dart';
 import '../../core/widgets/person_picker.dart' show showPersonPicker;
 import '../../core/widgets/subtask_widgets.dart';
 import '../../core/widgets/soft_card.dart';
+import '../../core/widgets/sortable_column_head.dart';
+import '../../core/util/dates.dart' show recentDay;
+import '../../core/repositories/sprint_repository.dart';
 import '../../core/widgets/status_widgets.dart';
 import '../sprint/modals/glass_modal.dart'
     show
@@ -57,6 +60,7 @@ import '../shell/page_chrome.dart';
 import 'deadline_editor.dart';
 import 'issue_detail_sheet.dart';
 import 'issue_export.dart';
+import 'issue_columns.dart';
 import 'issue_filter.dart';
 import 'issue_filter_popup.dart';
 import 'issue_form.dart';
@@ -851,6 +855,70 @@ class _IssuesScreenState extends State<IssuesScreen> {
     onChanged: _onSortChanged,
   );
 
+  /// The table's optional columns, each shown or hidden as the person last
+  /// left it (HP-66), kept on the account like the order.
+  late final Map<IssueField, ViewChoice<ViewFlag>> _columnChoices = {
+    for (final field in IssueField.values)
+      if (!kIssueFixedColumns.contains(field))
+        field: ViewChoice.of(
+          context,
+          key: issueColumnPrefKey(field),
+          options: ViewFlag.values,
+          fallback: ViewFlag.of(kIssueDefaultColumns.contains(field)),
+          onChanged: (_) => setState(() {}),
+        ),
+  };
+
+  /// The columns the person wants, before the room decides which fit.
+  Set<IssueField> get _chosenColumns => {
+    ...kIssueFixedColumns,
+    for (final entry in _columnChoices.entries)
+      if (entry.value.value.isOn) entry.key,
+  };
+
+  void _onColumnToggled(IssueField field) {
+    final choice = _columnChoices[field];
+    if (choice == null) return;
+    setState(() => choice.choose(ViewFlag.of(!choice.value.isOn)));
+  }
+
+  /// Sprint names by id, for the sprint column, and the projects whose
+  /// sprints were asked for already.
+  final Map<String, String> _sprintNames = {};
+  final Set<String> _sprintProjectsAsked = {};
+
+  /// Loads the sprints of the projects in [list] that have issues in a
+  /// sprint, once per project, when the sprint column is shown.
+  void _ensureSprintNames(List<Issue> list) {
+    final wanted = <String>{
+      for (final issue in list)
+        if (issue.sprintId != null &&
+            !_sprintNames.containsKey(issue.sprintId) &&
+            !_sprintProjectsAsked.contains(issue.projectId))
+          issue.projectId,
+    };
+    if (wanted.isEmpty) return;
+    _sprintProjectsAsked.addAll(wanted);
+    final sprints = context.read<SprintRepository?>();
+    if (sprints == null) return;
+    for (final projectId in wanted) {
+      unawaited(
+        sprints
+            .sprintsForProject(projectId)
+            .then((found) {
+              if (!mounted || found.isEmpty) return;
+              setState(() {
+                for (final sprint in found) {
+                  _sprintNames[sprint.id] = sprint.name;
+                }
+              });
+            })
+            // A project whose sprints cannot be read shows a dash.
+            .catchError((Object _) {}),
+      );
+    }
+  }
+
   late IssueGrouping _grouping;
   IssueTimeRange _timeRange = IssueTimeRange.none;
 
@@ -916,6 +984,9 @@ class _IssuesScreenState extends State<IssuesScreen> {
     _issueSub?.cancel();
     _groupingChoice.dispose();
     _sortChoice.dispose();
+    for (final choice in _columnChoices.values) {
+      choice.dispose();
+    }
     _keys.dispose();
     _scroll.dispose();
     _issues.close();
@@ -1284,6 +1355,8 @@ class _IssuesScreenState extends State<IssuesScreen> {
     onGrouping: _onGroupingChanged,
     sort: _sort,
     onSort: _onSortChanged,
+    columns: _chosenColumns,
+    onColumn: _onColumnToggled,
     filterCount: _filter.activeCount,
     filterKey: _filterKey,
     onFilter: _openFilterCurrent,
@@ -1736,6 +1809,19 @@ class _IssuesScreenState extends State<IssuesScreen> {
                                     context,
                                     constraints.crossAxisExtent,
                                   );
+                                  final columns = table
+                                      ? issueColumnsShown(
+                                          chosen: _chosenColumns,
+                                          width: constraints.crossAxisExtent,
+                                          scaler: MediaQuery.textScalerOf(
+                                            context,
+                                          ),
+                                          keep: _sort.field,
+                                        )
+                                      : const <IssueField>[];
+                                  if (columns.contains(IssueField.sprint)) {
+                                    _ensureSprintNames(list);
+                                  }
                                   // Lightweight row descriptors (headers / issues /
                                   // spacers) fed to a lazy builder, so only on-screen
                                   // rows are ever built — a workspace with thousands of
@@ -1743,7 +1829,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
                                   final entries =
                                       _grouping == IssueGrouping.none
                                       ? _flatEntries(list, table: table)
-                                      : _groupedEntries(sections);
+                                      : _groupedEntries(sections, table: table);
                                   return SliverList.builder(
                                     itemCount: entries.length,
                                     itemBuilder: (context, i) => _buildEntry(
@@ -1753,6 +1839,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
                                       ref.pronouns,
                                       ref.palette,
                                       table: table,
+                                      columns: columns,
                                     ),
                                   );
                                 },
@@ -2089,8 +2176,13 @@ class _IssuesScreenState extends State<IssuesScreen> {
 
   /// Grouped row descriptors: a collapsible header per section, its issues (when
   /// expanded), and a trailing spacer.
-  List<_RowEntry> _groupedEntries(List<_Section> sections) {
-    final rows = <_RowEntry>[];
+  List<_RowEntry> _groupedEntries(
+    List<_Section> sections, {
+    required bool table,
+  }) {
+    // The column heads stand over the first group too: on a wide window they
+    // are how the list is ordered, grouped or not.
+    final rows = <_RowEntry>[if (table) const _RowEntry.tableHeader()];
     for (final section in sections) {
       final collapsed = _collapsed.contains(section.key);
       rows.add(_RowEntry.sectionHeader(section, collapsed));
@@ -2112,10 +2204,16 @@ class _IssuesScreenState extends State<IssuesScreen> {
     Map<String, String> pronouns,
     ProjectPalette palette, {
     required bool table,
+    required List<IssueField> columns,
   }) {
     switch (entry.kind) {
       case _RowKind.tableHeader:
-        return const _IssueTableHeader();
+        return _IssueTableHeader(
+          columns: columns,
+          sort: _sort,
+          onSort: _onSortChanged,
+          selecting: _selectionMode,
+        );
       case _RowKind.spacer:
         return SizedBox(height: entry.height);
       case _RowKind.sectionHeader:
@@ -2136,8 +2234,13 @@ class _IssuesScreenState extends State<IssuesScreen> {
             assignee: names[issue.assigneeId],
             assigneeAvatar: avatars[issue.assigneeId],
             assigneePronouns: pronouns[issue.assigneeId],
+            reporter: names[issue.reporterId],
+            reporterAvatar: avatars[issue.reporterId],
+            projectName: _projectsById[issue.projectId]?.name,
+            sprintName: _sprintNames[issue.sprintId],
             palette: palette,
             table: table,
+            columns: table ? columns : null,
             selectionMode: _selectionMode,
             selected: _selected.containsKey(issue.id),
             onTap: () => _tapRow(issue),
