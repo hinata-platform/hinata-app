@@ -1,8 +1,6 @@
-• Sort the issue list by any field, either way; on wide screens from the column heads
-• More columns in the issue table; sort the time report by its figures
-• Pages open the way you left them, on all your devices; boards share one grouping and view
-• Report files follow your sort order
-• Pick any period for the report overview
-• Menu captions show in full
-• “Hide replies” no longer covers the last reply
-• Smaller fixes and improvements
+• Better accessibility: stronger contrast, larger touch targets, screen reader labels
+• Text stays readable at twice the size, nothing gets cut off
+• Calmer type with one consistent scale across the app
+• Settings, organisation and admin pages share one layout and show one section at a time
+• Report sick days straight from the absences page
+• Smoother glass effects and several smaller fixes
