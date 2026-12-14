@@ -283,6 +283,7 @@ class Me extends Equatable {
     required this.notificationPreferences,
     this.timePreferences = const TimePreferences(),
     this.tint = TintPreferences.standard,
+    this.viewPreferences = const {},
     this.pendingEmail,
     this.title,
     this.pronouns,
@@ -324,6 +325,10 @@ class Me extends Equatable {
   /// The colour this person gives the app; see [TintPreferences].
   final TintPreferences tint;
 
+  /// How this person last looked at each page (HP-39), by the keys in
+  /// `ViewPrefKeys`; see `ViewPreferencesCubit`.
+  final Map<String, String> viewPreferences;
+
   Me copyWith({
     String? displayName,
     String? title,
@@ -351,6 +356,7 @@ class Me extends Equatable {
     notificationPreferences: notificationPreferences,
     timePreferences: timePreferences,
     tint: tint,
+    viewPreferences: viewPreferences,
   );
 
   String get initials {
@@ -396,6 +402,7 @@ class Me extends Equatable {
     tint: TintPreferences.fromJson(
       (json['tint'] as Map<String, dynamic>?) ?? const {},
     ),
+    viewPreferences: viewPreferencesFromJson(json['viewPreferences']),
   );
 
   @override
@@ -412,8 +419,18 @@ class Me extends Equatable {
     twoFactor,
     timePreferences,
     tint,
+    viewPreferences,
   ];
 }
+
+/// The view choices a server sent (HP-39): only string values, so a value of
+/// another kind from a newer server is skipped rather than failing the read.
+Map<String, String> viewPreferencesFromJson(Object? json) => {
+  if (json is Map)
+    for (final entry in json.entries)
+      if (entry.key is String && entry.value is String)
+        entry.key as String: entry.value as String,
+};
 
 class TwoFactor extends Equatable {
   const TwoFactor({

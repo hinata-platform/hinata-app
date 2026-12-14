@@ -13,6 +13,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/view_preferences/view_choice.dart';
+import '../../core/view_preferences/view_pref_keys.dart';
 import '../../core/api/api_client.dart';
 import '../../core/blocs/fetch_cubit.dart';
 import '../../core/blocs/paged_cubit.dart';
@@ -84,6 +86,29 @@ class _CalendarViewState extends State<_CalendarView> {
   @override
   void initState() {
     super.initState();
+    // The span and the narrowing the person last chose (HP-39).
+    _quarterChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.absencesQuarter,
+      options: ViewFlag.values,
+      fallback: ViewFlag.off,
+      onChanged: (quarter) {
+        setState(() => _quarter = quarter.isOn);
+        _reload();
+      },
+    );
+    _awayOnlyChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.absencesAwayOnly,
+      options: ViewFlag.values,
+      fallback: ViewFlag.off,
+      onChanged: (awayOnly) {
+        setState(() => _awayOnly = awayOnly.isOn);
+        unawaited(_loadRows());
+      },
+    );
+    _quarter = _quarterChoice.value.isOn;
+    _awayOnly = _awayOnlyChoice.value.isOn;
     final calendar = context.read<TeamAbsenceCalendarCubit>();
     _rows = TeamAbsenceRowsCubit(
       (page, size) => calendar.rows(
@@ -111,8 +136,13 @@ class _CalendarViewState extends State<_CalendarView> {
   void dispose() {
     unawaited(_rows.close());
     unawaited(_band.close());
+    _quarterChoice.dispose();
+    _awayOnlyChoice.dispose();
     super.dispose();
   }
+
+  late final ViewChoice<ViewFlag> _quarterChoice;
+  late final ViewChoice<ViewFlag> _awayOnlyChoice;
 
   void _reload() {
     unawaited(_loadRows());
@@ -133,6 +163,7 @@ class _CalendarViewState extends State<_CalendarView> {
   }
 
   void _setQuarter(bool quarter) {
+    _quarterChoice.choose(ViewFlag.of(quarter));
     setState(() => _quarter = quarter);
     _reload();
   }
@@ -283,6 +314,7 @@ class _CalendarViewState extends State<_CalendarView> {
                 active: _awayOnly,
                 chevron: false,
                 onTap: (_) {
+                  _awayOnlyChoice.choose(ViewFlag.of(!_awayOnly));
                   setState(() => _awayOnly = !_awayOnly);
                   unawaited(_loadRows());
                 },

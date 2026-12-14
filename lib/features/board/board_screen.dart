@@ -7,6 +7,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../time/budget/project_budget_capsules.dart';
 import '../time/budget/sprint_budget.dart';
 import '../../core/router/linked_target.dart';
+import '../../core/view_preferences/view_choice.dart';
+import '../../core/view_preferences/view_pref_keys.dart';
 import '../../core/events/issue_events.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/models/board_page_models.dart';
@@ -70,6 +72,14 @@ class KanbanBoardScreen extends StatelessWidget {
   /// The navigation that named [sprintId] (see [LinkedTarget]).
   final LinkVisit? visit;
 
+  /// How the person last grouped this board's wall (HP-39).
+  BoardGrouping _grouping(BuildContext context) => ViewChoice.read(
+    context,
+    key: ViewPrefKeys.boardGrouping(boardId),
+    options: BoardGrouping.values,
+    fallback: BoardGrouping.none,
+  );
+
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
@@ -79,12 +89,16 @@ class KanbanBoardScreen extends StatelessWidget {
           issues: context.read<IssueRepository>(),
           boardId: boardId,
           sprintId: sprintId,
+          query: BoardQuery(
+            shape: BoardHeadState(grouping: _grouping(context)).wallShape,
+          ),
         ),
       ),
       BlocProvider<BoardHeadCubit>(
         create: (context) => BoardHeadCubit(
           boards: context.read<BoardRepository>(),
           boardId: boardId,
+          grouping: _grouping(context),
         ),
       ),
       // The board's own projects, read once the wall names them.
@@ -132,6 +146,23 @@ class _BoardScreenBodyState extends State<_BoardScreenBody> {
       ..take(widget.sprintId, widget.visit)
       ..drop();
     unawaited(_wall.load());
+    _grouping = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.boardGrouping(_wall.boardId),
+      options: BoardGrouping.values,
+      fallback: BoardGrouping.none,
+      onChanged: context.read<BoardHeadCubit>().group,
+    );
+  }
+
+  /// How the person groups this board's wall, kept on the account (HP-39):
+  /// the head started on it, a choice made on another device moves it.
+  late final ViewChoice<BoardGrouping> _grouping;
+
+  @override
+  void dispose() {
+    _grouping.dispose();
+    super.dispose();
   }
 
   /// The sprint a link names.
@@ -173,21 +204,25 @@ class _BoardScreenBodyState extends State<_BoardScreenBody> {
 
   @override
   Widget build(BuildContext context) =>
-      BlocConsumer<BoardWallCubit, BoardWallState>(
-        listenWhen: (previous, next) =>
-            previous.board != next.board ||
-            previous.refreshing != next.refreshing ||
-            previous.errorKey != next.errorKey,
-        listener: _onWall,
-        buildWhen: (previous, next) =>
-            previous.status != next.status ||
-            previous.board != next.board ||
-            previous.columns.length != next.columns.length,
-        builder: (context, wall) =>
-            BlocBuilder<BoardProjectsCubit, BoardProjectsState>(
-              bloc: _projects,
-              builder: (context, projects) => _view(context, wall, projects),
-            ),
+      BlocListener<BoardHeadCubit, BoardHeadState>(
+        listenWhen: (previous, next) => previous.grouping != next.grouping,
+        listener: (context, head) => _grouping.choose(head.grouping),
+        child: BlocConsumer<BoardWallCubit, BoardWallState>(
+          listenWhen: (previous, next) =>
+              previous.board != next.board ||
+              previous.refreshing != next.refreshing ||
+              previous.errorKey != next.errorKey,
+          listener: _onWall,
+          buildWhen: (previous, next) =>
+              previous.status != next.status ||
+              previous.board != next.board ||
+              previous.columns.length != next.columns.length,
+          builder: (context, wall) =>
+              BlocBuilder<BoardProjectsCubit, BoardProjectsState>(
+                bloc: _projects,
+                builder: (context, projects) => _view(context, wall, projects),
+              ),
+        ),
       );
 
   Widget _view(
@@ -275,7 +310,9 @@ class _KanbanViewState extends State<_KanbanView>
 
   late final BoardTimelineCubit _timeline = context.read<BoardTimelineCubit>();
 
-  BoardViewMode _mode = BoardViewMode.board;
+  /// Board or timeline, as the person last left this board (HP-39).
+  late final ViewChoice<BoardViewMode> _view;
+  late BoardViewMode _mode;
 
   /// Whether the wall missed a change while the timeline was on screen, to be
   /// read again once the wall is back.
@@ -293,14 +330,25 @@ class _KanbanViewState extends State<_KanbanView>
   void initState() {
     super.initState();
     _issueSub = IssueEvents.instance.changes.listen((_) => _changedElsewhere());
+    _view = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.boardView(widget.board.id),
+      options: BoardViewMode.values,
+      fallback: BoardViewMode.board,
+      onChanged: _switchMode,
+    );
+    _mode = _view.value;
     // The faces want their facets from the start, and the wall may have
     // arrived before this view did.
     unawaited(head.ensureFacets(head.state.wallShape));
+    // Opened on the timeline: it reads the sprint the wall already shows.
+    if (_mode == BoardViewMode.timeline) _showTimeline(_wall.state);
   }
 
   @override
   void dispose() {
     _issueSub?.cancel();
+    _view.dispose();
     super.dispose();
   }
 
@@ -462,6 +510,7 @@ class _KanbanViewState extends State<_KanbanView>
   /// the search or filter set meanwhile, or a change made elsewhere.
   void _switchMode(BoardViewMode mode) {
     if (mode == _mode) return;
+    _view.choose(mode);
     setState(() => _mode = mode);
     switch (mode) {
       case BoardViewMode.timeline:

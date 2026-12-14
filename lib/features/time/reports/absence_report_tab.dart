@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:printing/printing.dart';
 
+import '../../../core/view_preferences/view_choice.dart';
+import '../../../core/view_preferences/view_pref_keys.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/blocs/absence_report_cubit.dart';
 import '../../../core/blocs/paged_cubit.dart';
@@ -133,7 +135,16 @@ class _AbsenceReportTabState extends State<AbsenceReportTab> {
           ),
       ],
     );
-    if (picked != null) _set(_query.copyWith(groupBy: picked));
+    if (picked == null || !mounted) return;
+    // Remembered for the next visit (HP-39); a project picked by a lead
+    // still reads as sums per type without changing it.
+    ViewChoice.write(
+      context,
+      key: ViewPrefKeys.timeAbsenceGroupBy,
+      value: picked,
+      fallback: AbsenceReportGroupBy.person,
+    );
+    _set(_query.copyWith(groupBy: picked));
   }
 
   Future<void> _pickType(Rect? anchor) async {

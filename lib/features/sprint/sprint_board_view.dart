@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/view_preferences/view_choice.dart';
+import '../../core/view_preferences/view_pref_keys.dart';
 import '../../core/api/api_client.dart';
 import '../../core/events/issue_events.dart';
 import '../../core/i18n/i18n.dart';
@@ -94,9 +96,13 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
 
   // Store-screenshot builds open straight on the Active-sprint board (the kanban
   // columns) rather than Planning, so the marketing shot shows the live board.
-  _Tab _tab = const bool.fromEnvironment('SCREENSHOT_MODE')
+  static const _defaultTab = bool.fromEnvironment('SCREENSHOT_MODE')
       ? _Tab.active
       : _Tab.planning;
+
+  /// The tab the person last left this board on (HP-39).
+  late final ViewChoice<_Tab> _tabChoice;
+  late _Tab _tab;
 
   // Planning selection / drag.
   final Set<String> _selected = {};
@@ -125,14 +131,25 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
   void initState() {
     super.initState();
     _issueSub = IssueEvents.instance.changes.listen((_) => _changedElsewhere());
+    _tabChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.sprintTab(widget.board.id),
+      options: _Tab.values,
+      fallback: _defaultTab,
+      onChanged: _switchTab,
+    );
+    _tab = _tabChoice.value;
     unawaited(_planning.load());
     // The faces want their facets from the start.
     unawaited(head.ensureFacets(_facetsShape));
+    // Opened on the insights: the wall already names the sprint they are of.
+    if (_tab == _Tab.insights) unawaited(_loadReport());
   }
 
   @override
   void dispose() {
     _issueSub?.cancel();
+    _tabChoice.dispose();
     super.dispose();
   }
 
@@ -474,6 +491,12 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
 
   /// Shows [tab]. The tab coming back reads what changed while it was away:
   /// the search or filter set meanwhile, or a change made elsewhere.
+  /// The person picked [tab]: shown, and opened on next time (HP-39).
+  void _pickTab(_Tab tab) {
+    _tabChoice.choose(tab);
+    _switchTab(tab);
+  }
+
   void _switchTab(_Tab tab) {
     if (tab == _tab) return;
     setState(() => _tab = tab);
@@ -520,7 +543,7 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
       ),
     ],
     selected: _tab.index,
-    onChanged: (i) => _switchTab(_Tab.values[i]),
+    onChanged: (i) => _pickTab(_Tab.values[i]),
   );
 
   Future<void> _openFilter(Rect? anchor) {

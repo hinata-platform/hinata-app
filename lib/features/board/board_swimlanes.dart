@@ -548,11 +548,17 @@ Widget _avatarLaneHeader(
     children: [
       HiveAvatar(name: name, imageUrl: imageUrl, pronouns: pronouns, size: 24),
       const SizedBox(width: 9),
-      Text(
-        name,
-        style: const TextStyle(
-          fontSize: AppType.body,
-          fontWeight: FontWeight.w700,
+      // A long name ends in an ellipsis instead of pushing the count off
+      // a narrow lane.
+      Flexible(
+        child: Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: AppType.body,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       const SizedBox(width: 10),
@@ -567,12 +573,16 @@ Widget _plainLaneHeader(String label, int count, IconData icon) => Padding(
     children: [
       Icon(icon, size: 18, color: AppColors.inkFaint),
       const SizedBox(width: 9),
-      Text(
-        label,
-        style: TextStyle(
-          fontSize: AppType.body,
-          fontWeight: FontWeight.w700,
-          color: AppColors.inkSoft,
+      Flexible(
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: AppType.body,
+            fontWeight: FontWeight.w700,
+            color: AppColors.inkSoft,
+          ),
         ),
       ),
       const SizedBox(width: 10),

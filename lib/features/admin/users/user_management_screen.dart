@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/blocs/view_preferences_cubit.dart';
+import '../../../core/view_preferences/view_choice.dart';
+import '../../../core/view_preferences/view_pref_keys.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/repositories/admin_repository.dart';
 import '../../../core/blocs/auth_bloc.dart';
@@ -142,7 +145,26 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
   void initState() {
     super.initState();
     widget.inviteController?._invite = _invite;
+    _readSort();
     _load();
+  }
+
+  /// The order the administrator last chose (HP-39), read once: the list is
+  /// paged on the server, and a choice arriving later is worth no reload.
+  void _readSort() {
+    _sortKey = ViewChoice.read(
+      context,
+      key: ViewPrefKeys.adminUsersSort,
+      options: UserSortKey.values,
+      fallback: UserSortKey.lastActive,
+    );
+    // The direction is stored always: where it starts depends on the key.
+    _desc = ViewChoice.read(
+      context,
+      key: ViewPrefKeys.adminUsersSortDesc,
+      options: ViewFlag.values,
+      fallback: ViewFlag.of(_sortKey != UserSortKey.name),
+    ).isOn;
   }
 
   @override
@@ -333,6 +355,16 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
       }
       _sel.clear();
     });
+    ViewChoice.write(
+      context,
+      key: ViewPrefKeys.adminUsersSort,
+      value: _sortKey,
+      fallback: UserSortKey.lastActive,
+    );
+    context.read<ViewPreferencesCubit?>()?.remember(
+      ViewPrefKeys.adminUsersSortDesc,
+      ViewFlag.of(_desc).name,
+    );
     _load();
   }
 

@@ -147,6 +147,9 @@ class BoardWallCubit extends Cubit<BoardWallState>
     required IssueRepository issues,
     required this.boardId,
     String? sprintId,
+    // The cards the first read asks for: a wall that opens grouped by
+    // sub-task (HP-39) reads them as cards of their own from the start.
+    BoardQuery query = BoardQuery.all,
     this.pageSize = kBoardPageSize,
     this.searchDelay = kBoardSearchDelay,
     this.filterDelay = kBoardFilterDelay,
@@ -154,7 +157,7 @@ class BoardWallCubit extends Cubit<BoardWallState>
   }) : _boards = boards,
        _issues = issues,
        _pickedSprintId = sprintId,
-       super(const BoardWallState());
+       super(BoardWallState(query: query));
 
   final BoardRepository _boards;
   final IssueRepository _issues;

@@ -28,6 +28,8 @@ import '../../core/repositories/user_repository.dart';
 import '../../core/blocs/app_config_bloc.dart';
 import '../billing/issue_rate_button.dart';
 import '../../core/blocs/auth_bloc.dart';
+import '../../core/view_preferences/view_choice.dart';
+import '../../core/view_preferences/view_pref_keys.dart';
 import '../../core/events/issue_events.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/util/file_download.dart';

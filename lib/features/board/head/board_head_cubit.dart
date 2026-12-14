@@ -87,9 +87,10 @@ class BoardHeadCubit extends Cubit<BoardHeadState> {
     required this.boardId,
     this.facetsFresh = kBoardFacetsFresh,
     DateTime Function()? now,
+    BoardGrouping grouping = BoardGrouping.none,
   }) : _boards = boards,
        _now = now ?? DateTime.now,
-       super(const BoardHeadState());
+       super(BoardHeadState(grouping: grouping));
 
   final BoardRepository _boards;
   final String boardId;

@@ -5,6 +5,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/view_preferences/view_choice.dart';
+import '../../core/view_preferences/view_pref_keys.dart';
 import '../../core/widgets/budget/budget.dart';
 import '../../core/api/api_client.dart';
 import '../../core/repositories/project_repository.dart';
@@ -77,8 +79,15 @@ class _GanttState extends State<_Gantt> {
   bool _loading = true;
   String? _error;
 
-  GanttZoom _zoom = GanttZoom.week;
-  GanttLinkOptions _linkOptions = const GanttLinkOptions();
+  /// The zoom and the links the person last chose, kept on the account
+  /// (HP-39).
+  late final ViewChoice<GanttZoom> _zoomChoice;
+  late final ViewChoice<ViewFlag> _dependencies;
+  late final ViewChoice<ViewFlag> _related;
+  late final ViewChoice<ViewFlag> _criticalPath;
+
+  late GanttZoom _zoom;
+  late GanttLinkOptions _linkOptions;
 
   /// Issue whose relationships are pinned bright — set by tapping its bar,
   /// cleared by tapping it again or the empty grid.
@@ -103,7 +112,46 @@ class _GanttState extends State<_Gantt> {
     super.initState();
     _hBody.addListener(() => _follow(_hHeader, _hBody.offset));
     _vBody.addListener(() => _follow(_vLabels, _vBody.offset));
+    const standard = GanttLinkOptions();
+    ViewChoice<ViewFlag> flag(String key, bool fallback) => ViewChoice.of(
+      context,
+      key: key,
+      options: ViewFlag.values,
+      fallback: ViewFlag.of(fallback),
+      onChanged: (_) => setState(() => _linkOptions = _storedLinks()),
+    );
+    _zoomChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.ganttZoom,
+      options: GanttZoom.values,
+      fallback: GanttZoom.week,
+      onChanged: (zoom) => setState(() => _zoom = zoom),
+    );
+    _dependencies = flag(
+      ViewPrefKeys.ganttDependencies,
+      standard.showDependencies,
+    );
+    _related = flag(ViewPrefKeys.ganttRelated, standard.showRelated);
+    _criticalPath = flag(
+      ViewPrefKeys.ganttCriticalPath,
+      standard.showCriticalPath,
+    );
+    _zoom = _zoomChoice.value;
+    _linkOptions = _storedLinks();
     _load();
+  }
+
+  GanttLinkOptions _storedLinks() => GanttLinkOptions(
+    showDependencies: _dependencies.value.isOn,
+    showRelated: _related.value.isOn,
+    showCriticalPath: _criticalPath.value.isOn,
+  );
+
+  void _setLinkOptions(GanttLinkOptions next) {
+    _dependencies.choose(ViewFlag.of(next.showDependencies));
+    _related.choose(ViewFlag.of(next.showRelated));
+    _criticalPath.choose(ViewFlag.of(next.showCriticalPath));
+    setState(() => _linkOptions = next);
   }
 
   @override
@@ -112,6 +160,10 @@ class _GanttState extends State<_Gantt> {
     _hHeader.dispose();
     _vBody.dispose();
     _vLabels.dispose();
+    _zoomChoice.dispose();
+    _dependencies.dispose();
+    _related.dispose();
+    _criticalPath.dispose();
     super.dispose();
   }
 
@@ -543,6 +595,7 @@ class _GanttState extends State<_Gantt> {
                   zoom: _zoom,
                   onZoom: (z) {
                     if (z == _zoom) return;
+                    _zoomChoice.choose(z);
                     setState(() => _zoom = z);
                   },
                   onToday: () => _scrollToToday(todayX, timelineWidth),
@@ -557,7 +610,7 @@ class _GanttState extends State<_Gantt> {
                       related: graph.relatedCount,
                       conflicts: graph.conflictIds.length,
                     ),
-                    onChanged: (next) => setState(() => _linkOptions = next),
+                    onChanged: _setLinkOptions,
                   ),
                   maxWidth:
                       MediaQuery.sizeOf(context).width -

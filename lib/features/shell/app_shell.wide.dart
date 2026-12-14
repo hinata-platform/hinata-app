@@ -590,7 +590,8 @@ class _RailItem extends StatelessWidget {
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               child: InkWell(
-                onTap: () => context.go(destination.route),
+                onTap: () =>
+                    context.go(rememberedRoute(context, destination.route)),
                 borderRadius: BorderRadius.circular(8),
                 hoverColor: Colors.white.withValues(alpha: 0.06),
                 child: AnimatedContainer(

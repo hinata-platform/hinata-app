@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/view_preferences/view_choice.dart';
+import '../../../core/view_preferences/view_pref_keys.dart';
 import '../../../core/blocs/paged_cubit.dart';
 import '../../../core/blocs/time_policy_cubit.dart';
 import '../../../core/i18n/i18n.dart';
@@ -50,8 +52,13 @@ class BillingReportTab extends StatefulWidget {
 
 class _BillingReportTabState extends State<BillingReportTab> {
   late final BillingRepository _billing = context.read<BillingRepository>();
-  BillingReportKind _kind = BillingReportKind.billing;
-  BillingGroupBy _groupBy = BillingGroupBy.project;
+
+  /// The report and the grouping the person last chose, kept on the account
+  /// (HP-39). What this reader may not see falls back to the defaults.
+  late final ViewChoice<BillingReportKind> _kindChoice;
+  late final ViewChoice<BillingGroupBy> _groupByChoice;
+  late BillingReportKind _kind;
+  late BillingGroupBy _groupBy;
   late DateTimeRange _window = _month(DateTime.now());
   BillingReportHead? _head;
 
@@ -79,12 +86,52 @@ class _BillingReportTabState extends State<BillingReportTab> {
   @override
   void initState() {
     super.initState();
+    _kindChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeBillingKind,
+      options: BillingReportKind.values,
+      fallback: BillingReportKind.billing,
+      onChanged: (_) => _applyStored(),
+    );
+    _groupByChoice = ViewChoice.of(
+      context,
+      key: ViewPrefKeys.timeBillingGroupBy,
+      options: BillingGroupBy.values,
+      fallback: BillingGroupBy.project,
+      onChanged: (_) => _applyStored(),
+    );
+    _readStored();
     unawaited(_rows.load());
+  }
+
+  /// The stored report and grouping, as far as this reader may see them.
+  void _readStored() {
+    final kind = _kindChoice.value;
+    _kind = kind != BillingReportKind.profitability || widget.access.costs
+        ? kind
+        : BillingReportKind.billing;
+    final group = _groupByChoice.value;
+    // The default needs no permission; only a stored grouping does.
+    _groupBy =
+        group == BillingGroupBy.project ||
+            BillingGroupBy.forKind(_kind, people: _seesPeople).contains(group)
+        ? group
+        : BillingGroupBy.project;
+  }
+
+  /// A choice the account read brings after the tab opened.
+  void _applyStored() {
+    final kind = _kind;
+    final group = _groupBy;
+    _readStored();
+    if (kind != _kind || group != _groupBy) _reload();
   }
 
   @override
   void dispose() {
     unawaited(_rows.close());
+    _kindChoice.dispose();
+    _groupByChoice.dispose();
     super.dispose();
   }
 
@@ -143,6 +190,7 @@ class _BillingReportTabState extends State<BillingReportTab> {
       ],
     );
     if (picked == null || picked == _kind) return;
+    _kindChoice.choose(picked);
     setState(() {
       _kind = picked;
       final allowed = BillingGroupBy.forKind(picked, people: _seesPeople);
@@ -171,6 +219,7 @@ class _BillingReportTabState extends State<BillingReportTab> {
       ],
     );
     if (picked == null || picked == _groupBy) return;
+    _groupByChoice.choose(picked);
     setState(() => _groupBy = picked);
     _reload();
   }
