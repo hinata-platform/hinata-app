@@ -3523,7 +3523,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           // Phone / narrow: full-width dock over the whole area.
           return _composerDock(
             deviceSafeArea: deviceSafeArea,
-            horizontal: 16,
+            horizontal: 20,
             child: child,
           );
         }
@@ -3537,7 +3537,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
               width: leftW,
               child: _composerDock(
                 deviceSafeArea: deviceSafeArea,
-                horizontal: 0,
+                horizontal: 20,
                 child: child,
               ),
             ),
