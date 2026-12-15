@@ -3740,7 +3740,7 @@
       "hint": "Chaque première connexion attend qu'un administrateur valide, comme pour une inscription.",
       "domains": "Domaines e-mail autorisés",
       "domainsHint": "Sans validation, seules les adresses de ces domaines entrent tout de suite ; les autres attendent. Sépare plusieurs domaines par des virgules.",
-      "instanceGate": "L'approbation par un admin est activée pour toute l'instance : chaque première connexion via ce fournisseur attend donc une approbation, même depuis un domaine autorisé. Ces réglages ne s'appliquent que lorsqu'elle est désactivée."
+      "instanceGate": "« Exiger l'approbation d'un administrateur » (Plateforme) est activé : chaque première connexion via ce fournisseur attend donc une approbation, même depuis un domaine autorisé. Ces réglages ne s'appliquent que lorsque cette option est désactivée."
     },
     "rules": {
       "title": "Règles de la maison",

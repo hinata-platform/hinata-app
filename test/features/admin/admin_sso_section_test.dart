@@ -42,6 +42,19 @@ void main() {
     );
   });
 
+  testWidgets('a provider that is switched off says nothing about the '
+      'instance approval', (tester) async {
+    await pump(tester, {
+      'app': {'requireAdminApproval': true},
+      'oidc': {'enabled': false},
+    });
+    await tester.tap(find.text('OpenID Connect'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('admin.ssoApproval.domains'), findsOneWidget);
+    expect(find.text('admin.ssoApproval.instanceGate'), findsNothing);
+  });
+
   testWidgets('with approval off, an open provider is still named as an '
       'open way', (tester) async {
     await pump(tester, settings(gate: false));

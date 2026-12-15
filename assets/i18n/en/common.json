@@ -3740,7 +3740,7 @@
       "hint": "Every first sign-in waits until an administrator agrees, as with a registration.",
       "domains": "Allowed email domains",
       "domainsHint": "Without approval, only addresses at these domains come in straight away; everyone else waits. Separate several with commas.",
-      "instanceGate": "Admin approval is on for the whole instance, so every first sign-in through this provider waits for approval, even from an allowed domain. These settings apply only once it is off."
+      "instanceGate": "“Require admin approval” (Platform) is on, so every first sign-in through this provider waits for approval, even from an allowed domain. These settings apply only once that switch is off."
     },
     "rules": {
       "title": "House rules",

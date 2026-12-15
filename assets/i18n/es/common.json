@@ -3740,7 +3740,7 @@
       "hint": "Cada primer acceso espera a que alguien de la administración lo apruebe, como en un registro.",
       "domains": "Dominios de correo permitidos",
       "domainsHint": "Sin aprobación, solo entran directamente las direcciones de estos dominios; el resto espera. Separa varios con comas.",
-      "instanceGate": "La aprobación por un admin está activada para toda la instancia, así que cada primer inicio de sesión con este proveedor espera aprobación, incluso desde un dominio permitido. Estos ajustes solo se aplican cuando está desactivada."
+      "instanceGate": "«Exigir aprobación de un admin» (Plataforma) está activado, así que cada primer inicio de sesión con este proveedor espera aprobación, incluso desde un dominio permitido. Estos ajustes solo se aplican cuando esa opción está desactivada."
     },
     "rules": {
       "title": "Normas de la casa",

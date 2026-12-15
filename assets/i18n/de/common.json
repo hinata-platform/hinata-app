@@ -3740,7 +3740,7 @@
       "hint": "Jede erste Anmeldung wartet, bis jemand aus der Administration zustimmt, wie bei einer Registrierung.",
       "domains": "Erlaubte E-Mail-Domains",
       "domainsHint": "Ohne Freigabe kommen nur Adressen dieser Domains gleich herein, alle anderen warten. Mehrere mit Komma trennen.",
-      "instanceGate": "Die Freigabe durch Admin ist für die ganze Instanz an. Deshalb wartet jede erste Anmeldung über diesen Anbieter auf eine Freigabe, auch bei erlaubter Domain. Diese Einstellungen wirken erst, wenn sie aus ist."
+      "instanceGate": "„Freigabe durch Admin erforderlich“ (Plattform) ist an. Deshalb wartet jede erste Anmeldung über diesen Anbieter auf eine Freigabe, auch bei erlaubter Domain. Diese Einstellungen wirken erst, wenn der Schalter aus ist."
     },
     "rules": {
       "title": "Hausregeln",
