@@ -147,11 +147,18 @@ class OpenWayLine extends StatelessWidget {
 /// always waits.
 const providerWays = ['oidc', 'oauth2', 'saml', 'ldap'];
 
+/// Whether the `app` block [app] asks for approval on the whole instance:
+/// then every first sign-in waits, whatever a provider says (HP-23).
+bool instanceApprovalOn(Map<String, dynamic> app) =>
+    app['requireAdminApproval'] == true;
+
 /// Whether the provider settings [provider] let in whoever the provider
-/// knows: switched on, without approval and without named domains.
-bool providerIsOpen(Map<String, dynamic> provider) {
+/// knows: approval off for the instance ([app]), the provider switched on,
+/// without its own approval and without named domains.
+bool providerIsOpen(Map<String, dynamic> provider, Map<String, dynamic> app) {
   final domains = provider['allowedDomains'];
-  return provider['enabled'] == true &&
+  return !instanceApprovalOn(app) &&
+      provider['enabled'] == true &&
       provider['requireApproval'] != true &&
       (domains is! List ||
           domains.whereType<String>().every((d) => d.trim().isEmpty));

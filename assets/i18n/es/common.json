@@ -3566,7 +3566,7 @@
     "registrationTitle": "Registro público",
     "registrationHint": "Permite que los usuarios nuevos creen su propia cuenta desde la pantalla de inicio de sesión.",
     "approvalTitle": "Exigir aprobación de un admin",
-    "approvalHint": "Los registros nuevos deben ser aprobados por un admin después de confirmar su correo.",
+    "approvalHint": "Los nuevos registros (tras confirmar el correo) y los primeros inicios de sesión por SSO deben ser aprobados por un admin.",
     "mcp": "Servidor MCP",
     "mcpHint": "El servidor MCP (Model Context Protocol) integrado permite que los asistentes de IA actúen en Hinata en nombre de un usuario, autenticados con sus tokens de acceso personal. Define aquí la política de toda la plataforma.",
     "mcpServerTitle": "Servidor",
@@ -3739,7 +3739,8 @@
       "title": "Las cuentas nuevas necesitan aprobación",
       "hint": "Cada primer acceso espera a que alguien de la administración lo apruebe, como en un registro.",
       "domains": "Dominios de correo permitidos",
-      "domainsHint": "Sin aprobación, solo entran directamente las direcciones de estos dominios; el resto espera. Separa varios con comas."
+      "domainsHint": "Sin aprobación, solo entran directamente las direcciones de estos dominios; el resto espera. Separa varios con comas.",
+      "instanceGate": "La aprobación por un admin está activada para toda la instancia, así que cada primer inicio de sesión con este proveedor espera aprobación, incluso desde un dominio permitido. Estos ajustes solo se aplican cuando está desactivada."
     },
     "rules": {
       "title": "Normas de la casa",

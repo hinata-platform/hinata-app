@@ -3566,7 +3566,7 @@
     "registrationTitle": "Inscription publique",
     "registrationHint": "Permet aux nouveaux utilisateurs de créer eux-mêmes leur compte depuis l'écran de connexion.",
     "approvalTitle": "Exiger l'approbation d'un administrateur",
-    "approvalHint": "Les nouvelles inscriptions doivent être approuvées par un administrateur après confirmation de l'adresse e-mail.",
+    "approvalHint": "Les nouvelles inscriptions (après confirmation de l'e-mail) et les premières connexions via SSO doivent être approuvées par un admin.",
     "mcp": "Serveur MCP",
     "mcpHint": "Le serveur MCP (Model Context Protocol) intégré permet aux assistants IA d'agir sur Hinata pour le compte d'un utilisateur, authentifiés par ses jetons d'accès personnels. Définissez ici la politique commune à la plateforme.",
     "mcpServerTitle": "Serveur",
@@ -3739,7 +3739,8 @@
       "title": "Les nouveaux comptes doivent être validés",
       "hint": "Chaque première connexion attend qu'un administrateur valide, comme pour une inscription.",
       "domains": "Domaines e-mail autorisés",
-      "domainsHint": "Sans validation, seules les adresses de ces domaines entrent tout de suite ; les autres attendent. Sépare plusieurs domaines par des virgules."
+      "domainsHint": "Sans validation, seules les adresses de ces domaines entrent tout de suite ; les autres attendent. Sépare plusieurs domaines par des virgules.",
+      "instanceGate": "L'approbation par un admin est activée pour toute l'instance : chaque première connexion via ce fournisseur attend donc une approbation, même depuis un domaine autorisé. Ces réglages ne s'appliquent que lorsqu'elle est désactivée."
     },
     "rules": {
       "title": "Règles de la maison",

@@ -3566,7 +3566,7 @@
     "registrationTitle": "Public sign-up",
     "registrationHint": "Let new users create their own account from the sign-in screen.",
     "approvalTitle": "Require admin approval",
-    "approvalHint": "New sign-ups must be approved by an admin after confirming their email.",
+    "approvalHint": "New sign-ups (after confirming their email) and first sign-ins through SSO must be approved by an admin.",
     "mcp": "MCP server",
     "mcpHint": "The embedded MCP (Model Context Protocol) server lets AI assistants act on Hinata on a user's behalf, authenticated by their Personal Access Tokens. Configure the platform-wide policy here.",
     "mcpServerTitle": "Server",
@@ -3739,7 +3739,8 @@
       "title": "New accounts need approval",
       "hint": "Every first sign-in waits until an administrator agrees, as with a registration.",
       "domains": "Allowed email domains",
-      "domainsHint": "Without approval, only addresses at these domains come in straight away; everyone else waits. Separate several with commas."
+      "domainsHint": "Without approval, only addresses at these domains come in straight away; everyone else waits. Separate several with commas.",
+      "instanceGate": "Admin approval is on for the whole instance, so every first sign-in through this provider waits for approval, even from an allowed domain. These settings apply only once it is off."
     },
     "rules": {
       "title": "House rules",
