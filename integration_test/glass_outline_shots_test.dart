@@ -7,9 +7,18 @@
 /// 127.0.0.1:5602 (`PUT /name.png`) that saves it; without one the test only
 /// checks that every screen opens.
 ///
-/// Unlike the simulator shot tests it leaves the app's settings and keychain
-/// alone (it runs on a Mac next to the installed app): it only sets the
-/// server, the onboarding flags and a session for localhost.
+/// After each frame the test prints `GLASS_SHOT_READY <name>` and holds the
+/// screen still for four seconds, so that a watcher can capture the window as
+/// it is on screen (the offscreen frame does not go through the display path).
+///
+/// Unlike the simulator shot tests it does not wipe the app's settings or
+/// keychain: it only sets the server, the onboarding flags and a session for
+/// localhost. A sandboxed debug build still shares its settings with an
+/// installed Hinata, so run it with the sandbox off in
+/// DebugProfile.entitlements and with CFFIXED_USER_HOME pointing at a
+/// separate home, and do not commit the entitlements change. The demo admin
+/// has to have accepted the house rules beforehand
+/// (`POST /api/v1/me/rules/acceptance`), or the app stops at /rules.
 ///
 /// ```sh
 /// flutter test integration_test/glass_outline_shots_test.dart -d macos \
@@ -150,6 +159,13 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await _shot(tester, name);
+      // The frame above is rendered offscreen. For a picture of the window as
+      // it is on screen, a watcher on the test's output captures it while
+      // the screen holds still.
+      debugPrint('GLASS_SHOT_READY ${_prefix}_$name');
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
     }
   });
 }
