@@ -3566,7 +3566,7 @@
     "registrationTitle": "Öffentliche Registrierung",
     "registrationHint": "Neuen Nutzern erlauben, sich über die Anmeldeseite selbst ein Konto zu erstellen.",
     "approvalTitle": "Freigabe durch Admin erforderlich",
-    "approvalHint": "Neue Registrierungen müssen nach der E-Mail-Bestätigung von einem Admin freigegeben werden.",
+    "approvalHint": "Neue Registrierungen (nach der E-Mail-Bestätigung) und erste Anmeldungen über SSO müssen von einem Admin freigegeben werden.",
     "mcp": "MCP-Server",
     "mcpHint": "Der eingebettete MCP-Server (Model Context Protocol) ermöglicht es KI-Assistenten, im Auftrag eines Nutzers in Hinata zu handeln – authentifiziert über dessen Personal Access Tokens. Lege hier die plattformweite Richtlinie fest.",
     "mcpServerTitle": "Server",
@@ -3739,7 +3739,8 @@
       "title": "Neue Konten brauchen eine Freigabe",
       "hint": "Jede erste Anmeldung wartet, bis jemand aus der Administration zustimmt, wie bei einer Registrierung.",
       "domains": "Erlaubte E-Mail-Domains",
-      "domainsHint": "Ohne Freigabe kommen nur Adressen dieser Domains gleich herein, alle anderen warten. Mehrere mit Komma trennen."
+      "domainsHint": "Ohne Freigabe kommen nur Adressen dieser Domains gleich herein, alle anderen warten. Mehrere mit Komma trennen.",
+      "instanceGate": "„Freigabe durch Admin erforderlich“ (Plattform) ist an. Deshalb wartet jede erste Anmeldung über diesen Anbieter auf eine Freigabe, auch bei erlaubter Domain. Diese Einstellungen wirken erst, wenn der Schalter aus ist."
     },
     "rules": {
       "title": "Hausregeln",

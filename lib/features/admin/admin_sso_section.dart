@@ -22,6 +22,11 @@ class _AdminSsoSectionState extends State<AdminSsoSection> {
   Map<String, dynamic> _section(String name) =>
       (widget.settings[name] ??= <String, dynamic>{}) as Map<String, dynamic>;
 
+  /// The `app` block as it is, read only: approval for the whole instance
+  /// lives there (HP-23).
+  Map<String, dynamic> get _app =>
+      (widget.settings['app'] as Map<String, dynamic>?) ?? const {};
+
   /// Which attribute of the directory carries which profile field. Shared by
   /// every provider so an account arrives with a real name and position instead
   /// of just an address — see [ProviderTile.note] for the syntax.
@@ -57,6 +62,7 @@ class _AdminSsoSectionState extends State<AdminSsoSection> {
               footer: _ProviderAdmission(
                 way: 'oidc',
                 section: _section('oidc'),
+                app: _app,
                 onChanged: () => setState(() {}),
               ),
               fields: [
@@ -82,6 +88,7 @@ class _AdminSsoSectionState extends State<AdminSsoSection> {
               footer: _ProviderAdmission(
                 way: 'oauth2',
                 section: _section('oauth2'),
+                app: _app,
                 onChanged: () => setState(() {}),
               ),
               fields: [
@@ -112,6 +119,7 @@ class _AdminSsoSectionState extends State<AdminSsoSection> {
               footer: _ProviderAdmission(
                 way: 'saml',
                 section: _section('saml'),
+                app: _app,
                 onChanged: () => setState(() {}),
               ),
               fields: [
@@ -135,6 +143,7 @@ class _AdminSsoSectionState extends State<AdminSsoSection> {
               footer: _ProviderAdmission(
                 way: 'ldap',
                 section: _section('ldap'),
+                app: _app,
                 onChanged: () => setState(() {}),
               ),
               fields: [
@@ -202,17 +211,24 @@ class _AdminSsoSectionState extends State<AdminSsoSection> {
 
 /// Who a first sign-in through this provider lets in (HIN-175): with approval
 /// it waits like a registration, with named domains only those come in
-/// straight away. With neither, the line below says what that means.
+/// straight away. With neither, the line below says what that means. While
+/// approval is on for the whole instance every first sign-in waits, and a
+/// switched-on provider's note says that these settings apply only once it is
+/// off (HP-23).
 class _ProviderAdmission extends StatefulWidget {
   const _ProviderAdmission({
     required this.way,
     required this.section,
+    required this.app,
     required this.onChanged,
   });
 
   /// The provider's settings block, which is also its name for the server.
   final String way;
   final Map<String, dynamic> section;
+
+  /// The `app` settings block, for approval on the whole instance.
+  final Map<String, dynamic> app;
   final VoidCallback onChanged;
 
   @override
@@ -268,7 +284,14 @@ class _ProviderAdmissionState extends State<_ProviderAdmission> {
           ),
           onChanged: _putDomains,
         ),
-        if (providerIsOpen(section)) ...[
+        if (instanceApprovalOn(widget.app) && section['enabled'] == true) ...[
+          const SizedBox(height: 10),
+          AdminNote(
+            text: context.t('admin.ssoApproval.instanceGate'),
+            icon: LucideIcons.userCheck,
+            tone: AdminNoteTone.info,
+          ),
+        ] else if (providerIsOpen(section, widget.app)) ...[
           const SizedBox(height: 10),
           OpenWayLine(
             way: OpenWay(
