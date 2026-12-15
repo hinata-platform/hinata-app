@@ -1310,10 +1310,11 @@ packages:
   liquid_glass_widgets:
     dependency: "direct main"
     description:
-      name: liquid_glass_widgets
-      sha256: f827715609d9d7c8cdbb77401a1152aa7ea412dc4be87b7f057e6dcd3f958f3e
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: "v1.29.0-hinata.1"
+      resolved-ref: "7e7bfe4e3508389d652a949a67fcd7cf3e2b8fb2"
+      url: "https://github.com/hinata-platform/liquid_glass_widgets.git"
+    source: git
     version: "1.29.0"
   listen:
     dependency: transitive
