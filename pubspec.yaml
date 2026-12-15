@@ -86,10 +86,13 @@ dependencies:
   # our shell, which has its own blur); 1.22 the tab bar lens; 1.23 the
   # CoreAnimation face optics (sizeAdaptive) and hoisted backdrop groups;
   # 1.24 the minimal-quality opacity floor; 1.25 menus in the root overlay
-  # and hardware bilinear sampling on Flutter 3.50.
+  # and hardware bilinear sampling on Flutter 3.50; 1.26 the menu edge
+  # refraction and lazy grouped sections; 1.27 the text loupe and edit menu;
+  # 1.28 GlassButtonStyle.clear and button sizes; 1.29 the arrowed
+  # GlassPopover and bar item overflow.
   # Pinned exactly: a glass release changes how every screen looks.
-  # Fork tag = 1.29.0 plus the even hairline outline fix (upstream #659: no
-  # dashed outline on macOS, no dotted one on 1x/2x displays) until it is
+  # Fork tag: 1.29.0 plus the even hairline outline fix (upstream #659: no
+  # dashed outline on macOS, no dotted one on 1x and 2x displays) until it is
   # released upstream; then back to the pub.dev version.
   liquid_glass_widgets:
     git:

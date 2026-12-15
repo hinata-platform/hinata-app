@@ -1,6 +1,6 @@
 /// The glass chrome of the projects, issues and time screens, photographed
 /// for a visual check of the hairline outline (HP-68: on macOS it came out
-/// dashed, and dotted on 1x displays).
+/// dashed, and dotted on 1x and 2x displays).
 ///
 /// Signs in to a local server with the demo seed and visits each screen. Each
 /// picture is the app's own frame, sent as PNG to a receiver on
@@ -12,13 +12,18 @@
 /// it is on screen (the offscreen frame does not go through the display path).
 ///
 /// Unlike the simulator shot tests it does not wipe the app's settings or
-/// keychain: it only sets the server, the onboarding flags and a session for
-/// localhost. A sandboxed debug build still shares its settings with an
+/// keychain: it sets the server, the onboarding flags, the screenshot route
+/// (which keeps push and its permission prompt off) and the theme, and signs
+/// in to localhost. A sandboxed debug build still shares its settings with an
 /// installed Hinata, so run it with the sandbox off in
 /// DebugProfile.entitlements and with CFFIXED_USER_HOME pointing at a
-/// separate home, and do not commit the entitlements change. The demo admin
+/// separate home, and do not commit the entitlements change. Without
+/// CFFIXED_USER_HOME the test skips itself. The demo admin
 /// has to have accepted the house rules beforehand
-/// (`POST /api/v1/me/rules/acceptance`), or the app stops at /rules.
+/// (`POST /api/v1/me/rules/acceptance`), or the app stops at /rules, and the
+/// time privacy notice (`POST /api/v1/time/privacy/acknowledge`), or it covers
+/// /time. The server needs HINATA_TIME_TRACKING_ADVANCED_ENABLED=true for
+/// /time.
 ///
 /// ```sh
 /// flutter test integration_test/glass_outline_shots_test.dart -d macos \
@@ -37,10 +42,14 @@ import 'package:go_router/go_router.dart';
 import 'package:hinata/core/blocs/theme_cubit.dart';
 import 'package:hinata/core/router/app_router.dart' show rootNavigatorKey;
 import 'package:hinata/features/auth/login_screen.dart';
+import 'package:hinata/features/shell/not_found_screen.dart';
 import 'package:hinata/main.dart' as app;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Set only in the isolated run described above.
+final _isolated = Platform.environment.containsKey('CFFIXED_USER_HOME');
 
 const _prefix = String.fromEnvironment('SHOT_PREFIX', defaultValue: 'shot');
 const _server = 'http://localhost:8080';
@@ -93,12 +102,17 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('the glass chrome of projects, issues and time', (tester) async {
+  testWidgets('projects, issues and time open with their glass chrome', (
+    tester,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('server_url', _server);
     await prefs.setBool('onboarding_done', true);
     await prefs.setBool('app_terms_accepted.v1', true);
     await prefs.setBool('connect_hint_seen::$_server', true);
+    // Skips the notification permission prompt (FCM is not started).
+    await prefs.setString('screenshot_route', '/login');
+    addTearDown(() => prefs.remove('screenshot_route'));
 
     unawaited(
       runZonedGuarded(() => app.main(const []), (error, _) {
@@ -106,15 +120,17 @@ void main() {
       }),
     );
 
-    // A session for localhost may be left over from an earlier run.
+    // A session for localhost may be left over from an earlier run. While it
+    // is being restored the sign-in form shows disabled; filling it in then
+    // does no harm, the wait below ends once the form is gone either way.
     await _pumpUntil(
       tester,
       () =>
           find.byType(LoginScreen).evaluate().isNotEmpty ||
-          rootNavigatorKey.currentContext != null &&
+          (rootNavigatorKey.currentContext != null &&
               GoRouter.of(
                 rootNavigatorKey.currentContext!,
-              ).state.matchedLocation.startsWith('/dashboard'),
+              ).state.matchedLocation.startsWith('/dashboard')),
       'the sign-in form or the dashboard',
     );
     if (find.byType(LoginScreen).evaluate().isNotEmpty) {
@@ -157,6 +173,8 @@ void main() {
         GoRouter.of(rootNavigatorKey.currentContext!).state.matchedLocation,
         route,
       );
+      // The route alone also matches when the server has the module off.
+      expect(find.byType(NotFoundScreen), findsNothing);
       expect(tester.takeException(), isNull);
       await _shot(tester, name);
       // The frame above is rendered offscreen. For a picture of the window as
@@ -167,5 +185,5 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
     }
-  });
+  }, skip: !_isolated);
 }
