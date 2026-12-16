@@ -370,7 +370,20 @@
     },
     "showPassword": "पासवर्ड दिखाएँ",
     "hidePassword": "पासवर्ड छिपाएँ",
-    "contact": "संपर्क"
+    "contact": "संपर्क",
+    "social": {
+      "wrongServer": "जवाब किसी दूसरे सर्वर से आया। कृपया फिर से कोशिश करें।",
+      "errors": {
+        "forbidden": "यहाँ यह साइन इन अनुमत नहीं है।",
+        "notOffered": "यह सर्वर अभी यह साइन इन नहीं देता।",
+        "socialFailed": "साइन इन नहीं हो सका। कृपया फिर से कोशिश करें।",
+        "socialUnavailable": "साइन इन अभी उपलब्ध नहीं है। कृपया बाद में कोशिश करें।",
+        "invalidState": "यह साइन इन समाप्त हो गया या पहले ही उपयोग हो चुका है। कृपया फिर से शुरू करें।",
+        "expired": "साइन इन में बहुत समय लगा। कृपया फिर से शुरू करें।",
+        "sheetFailed": "साइन-इन विंडो नहीं खुल सकी। कृपया फिर से कोशिश करें।",
+        "browserFailed": "ब्राउज़र नहीं खुल सका।"
+      }
+    }
   },
   "authShell": {
     "heroTitle": "जहाँ आपकी टीम का काम एक जगह आकर मिलता है।",
@@ -3732,8 +3745,10 @@
       "confirmBody": "तब {{ways}} से कोई भी बिना किसी की मंज़ूरी के अंदर आ सकता है। ऐसे खाते वाला कोई भी व्यक्ति पूरे संगठन के पेज और निर्देशिका पढ़ सकता है। DSA के अनुसार तब यह सामग्री सार्वजनिक मानी जाती है, ऑनलाइन प्लेटफ़ॉर्म की ज़िम्मेदारियों के साथ।",
       "confirm": "बिना मंज़ूरी खोलें",
       "way": {
-        "registration": "पंजीकरण"
-      }
+        "registration": "पंजीकरण",
+        "social": "Apple और Google"
+      },
+      "social": "Apple और Google से साइन इन पहली बार में ही सक्रिय खाते बना देता है, बिना किसी की मंज़ूरी के।"
     },
     "ssoApproval": {
       "title": "नए खातों को मंज़ूरी चाहिए",
@@ -3791,7 +3806,24 @@
       "resultException": "अपवाद लागू हुए: {{words}}।",
       "images": "चित्र और अटैचमेंट जाँचे नहीं जाते। उनके लिए रिपोर्ट हैं।"
     },
-    "connectContactMissing": "Hinata Connect की शर्तों के अनुसार रिपोर्ट के लिए संपर्क देना ज़रूरी है। मॉडरेशन में रिपोर्ट के लिए ईमेल दर्ज करें।"
+    "connectContactMissing": "Hinata Connect की शर्तों के अनुसार रिपोर्ट के लिए संपर्क देना ज़रूरी है। मॉडरेशन में रिपोर्ट के लिए ईमेल दर्ज करें।",
+    "social": {
+      "title": "Apple और Google से साइन इन",
+      "hint": "लोग Apple या Google से खाता बनाकर साइन इन करते हैं। यह hinata Connect से चलता है।",
+      "apple": "Apple से साइन इन",
+      "appleHint": "साइन-इन पेज और खाते में Apple बटन दिखाता है।",
+      "appleLocked": "जब तक Google चालू है, यह चालू रहता है: Google देने पर Apple भी देना ज़रूरी है।",
+      "google": "Google से साइन इन",
+      "googleHint": "केवल Apple के साथ।",
+      "appleEnabledToast": "Apple भी चालू कर दिया गया।",
+      "appleWithGoogle": "Apple को Google के साथ चालू किया गया, क्योंकि Google केवल Apple के साथ दिया जा सकता है।",
+      "connectRequired": "इसके लिए यह सर्वर hinata Connect में नामांकित और इसका डोमेन सत्यापित होना चाहिए।",
+      "googleNotOffered": "hinata Connect अभी इस सर्वर को Google नहीं दे रहा है।",
+      "openConnect": "Connect खोलें",
+      "instanceGate": "पूरे इंस्टेंस के लिए मंज़ूरी चालू है: Apple या Google से हर पहला साइन इन मंज़ूरी का इंतज़ार करता है।",
+      "domains": "बिना मंज़ूरी वाले डोमेन",
+      "domainsHint": "कॉमा से अलग करें। केवल किसी संगठन के Google खातों पर लागू; खाली छोड़ने पर सभी आ सकते हैं।"
+    }
   },
   "audit": {
     "title": "ऑडिट लॉग",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "कानून प्रवर्तन के लिए संग्रहण बदला",
       "MODERATION_RULES_VERSION_CREATED": "नियमों का नया संस्करण",
       "ACCOUNT_APPROVAL_CHANGED": "नए खातों की मंज़ूरी बदली",
-      "MODERATION_FILTER_CHANGED": "पाठ जाँच बदली गई"
+      "MODERATION_FILTER_CHANGED": "पाठ जाँच बदली गई",
+      "SOCIAL_SIGN_IN": "Apple या Google से साइन इन किया गया",
+      "SOCIAL_LINKED": "Apple या Google लिंक किया गया",
+      "SOCIAL_UNLINKED": "Apple या Google अनलिंक किया गया",
+      "SOCIAL_REFUSED": "Apple या Google साइन इन अस्वीकार किया गया",
+      "SOCIAL_REVOKE_FAILED": "Apple की अनुमति वापस नहीं ली जा सकी"
     },
     "meta": {
       "oldRole": "पिछली भूमिका",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "दूसरे साइन-इन चरण के लिए एक ऑथेंटिकेटर ऐप जोड़ें",
       "codes": "कोड",
       "disable": "अक्षम करें",
-      "enable": "सक्षम करें"
+      "enable": "सक्षम करें",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple या Google",
+        "link": "लिंक करें",
+        "unlink": "अनलिंक करें",
+        "linked": "लिंक है",
+        "linkedSince": "{{date}} से लिंक है",
+        "notLinked": "लिंक नहीं है",
+        "confirmTitle": "{{provider}} को लिंक करने की पुष्टि करें",
+        "confirmPassword": "पुष्टि के लिए अपना पासवर्ड दर्ज करें।",
+        "confirmCode": "पुष्टि के लिए अपने ऑथेंटिकेटर ऐप का कोड दर्ज करें।",
+        "continue": "पुष्टि करें",
+        "noConfirmation": "लिंक करने के लिए पासवर्ड चाहिए। एक सेट करें, फिर दोबारा कोशिश करें।",
+        "setPassword": "पासवर्ड सेट करें",
+        "unlinkTitle": "{{provider}} अनलिंक करें?",
+        "unlinkBody": "इसके बाद आप {{provider}} से साइन इन नहीं कर पाएँगे। बाद में इसे फिर से लिंक कर सकते हैं।",
+        "linkedToast": "{{provider}} लिंक हो गया।",
+        "linkedToastAny": "लिंक हो गया।",
+        "unlinkedToast": "{{provider}} अनलिंक हो गया।",
+        "relayEmail": "आपका पता Apple का निजी रिले पता है। वहाँ भेजे गए मेल Apple आपके इनबॉक्स में भेज देता है।"
+      }
     },
     "sessions": {
       "title": "सक्रिय सत्र",

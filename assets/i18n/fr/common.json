@@ -370,7 +370,20 @@
     },
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
-    "contact": "Contact"
+    "contact": "Contact",
+    "social": {
+      "wrongServer": "La réponse provient d’un autre serveur. Veuillez réessayer.",
+      "errors": {
+        "forbidden": "Cette connexion n’est pas autorisée ici.",
+        "notOffered": "Ce serveur ne propose pas cette connexion pour le moment.",
+        "socialFailed": "La connexion n’a pas abouti. Veuillez réessayer.",
+        "socialUnavailable": "La connexion n’est pas disponible pour le moment. Veuillez réessayer plus tard.",
+        "invalidState": "Cette connexion a expiré ou a déjà été utilisée. Veuillez recommencer.",
+        "expired": "La connexion a pris trop de temps. Veuillez recommencer.",
+        "sheetFailed": "La fenêtre de connexion n’a pas pu s’ouvrir. Veuillez réessayer.",
+        "browserFailed": "Le navigateur n’a pas pu s’ouvrir."
+      }
+    }
   },
   "authShell": {
     "heroTitle": "Là où le travail de votre équipe se rassemble.",
@@ -3732,8 +3745,10 @@
       "confirmBody": "Par {{ways}}, n'importe qui entre alors sans que personne ne valide. Quiconque a un tel compte lit les pages de toute l'organisation et l'annuaire. Selon le DSA, ces contenus sont alors publics, avec les obligations d'une plateforme en ligne.",
       "confirm": "Ouvrir sans validation",
       "way": {
-        "registration": "l'inscription"
-      }
+        "registration": "l'inscription",
+        "social": "Apple et Google"
+      },
+      "social": "La connexion avec Apple et Google crée des comptes actifs dès la première fois, sans que personne ne les approuve."
     },
     "ssoApproval": {
       "title": "Les nouveaux comptes doivent être validés",
@@ -3791,7 +3806,24 @@
       "resultException": "Exceptions appliquées : {{words}}.",
       "images": "Les images et les pièces jointes ne sont pas vérifiées. Les signalements s'en chargent."
     },
-    "connectContactMissing": "Les conditions de Hinata Connect demandent un contact pour les signalements. Indique un e-mail pour les signalements sous Modération."
+    "connectContactMissing": "Les conditions de Hinata Connect demandent un contact pour les signalements. Indique un e-mail pour les signalements sous Modération.",
+    "social": {
+      "title": "Connexion avec Apple et Google",
+      "hint": "Les personnes créent un compte et se connectent avec Apple ou Google. Passe par hinata Connect.",
+      "apple": "Se connecter avec Apple",
+      "appleHint": "Affiche le bouton Apple sur la page de connexion et dans le compte.",
+      "appleLocked": "Reste activé tant que Google l’est : proposer Google oblige à proposer Apple.",
+      "google": "Se connecter avec Google",
+      "googleHint": "Uniquement avec Apple.",
+      "appleEnabledToast": "Apple a aussi été activé.",
+      "appleWithGoogle": "Apple a été activé avec Google, car Google ne peut être proposé qu’avec Apple.",
+      "connectRequired": "Pour cela, ce serveur doit être inscrit à hinata Connect et son domaine vérifié.",
+      "googleNotOffered": "hinata Connect ne propose pas Google à ce serveur pour le moment.",
+      "openConnect": "Ouvrir Connect",
+      "instanceGate": "L’approbation est activée pour toute l’instance : chaque première connexion avec Apple ou Google attend une approbation.",
+      "domains": "Domaines sans approbation",
+      "domainsHint": "Séparés par des virgules. Ne vaut que pour les comptes Google d’une organisation ; vide laisse entrer tout le monde."
+    }
   },
   "audit": {
     "title": "Journal d'audit",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "Conservation pour les autorités modifiée",
       "MODERATION_RULES_VERSION_CREATED": "Nouvelle version des règles de la maison",
       "ACCOUNT_APPROVAL_CHANGED": "Validation des nouveaux comptes modifiée",
-      "MODERATION_FILTER_CHANGED": "Vérification des textes modifiée"
+      "MODERATION_FILTER_CHANGED": "Vérification des textes modifiée",
+      "SOCIAL_SIGN_IN": "Connexion avec Apple ou Google",
+      "SOCIAL_LINKED": "Apple ou Google associé",
+      "SOCIAL_UNLINKED": "Apple ou Google dissocié",
+      "SOCIAL_REFUSED": "Connexion avec Apple ou Google refusée",
+      "SOCIAL_REVOKE_FAILED": "L’autorisation Apple n’a pas pu être révoquée"
     },
     "meta": {
       "oldRole": "Rôle précédent",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "Ajoutez une application d'authentification pour une deuxième étape de connexion",
       "codes": "Codes",
       "disable": "Désactiver",
-      "enable": "Activer"
+      "enable": "Activer",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple ou Google",
+        "link": "Associer",
+        "unlink": "Dissocier",
+        "linked": "Associé",
+        "linkedSince": "Associé depuis le {{date}}",
+        "notLinked": "Non associé",
+        "confirmTitle": "Confirmer l’association avec {{provider}}",
+        "confirmPassword": "Saisissez votre mot de passe pour confirmer.",
+        "confirmCode": "Saisissez le code de votre application d’authentification pour confirmer.",
+        "continue": "Confirmer",
+        "noConfirmation": "Pour associer un compte, il vous faut un mot de passe. Définissez-en un, puis réessayez.",
+        "setPassword": "Définir un mot de passe",
+        "unlinkTitle": "Dissocier {{provider}} ?",
+        "unlinkBody": "Vous ne pourrez plus vous connecter avec {{provider}}. Vous pourrez l’associer à nouveau plus tard.",
+        "linkedToast": "{{provider}} est associé.",
+        "linkedToastAny": "Associé.",
+        "unlinkedToast": "{{provider}} est dissocié.",
+        "relayEmail": "Votre adresse est une adresse de relais privée d’Apple. Apple transfère vers votre boîte les e-mails qui y arrivent."
+      }
     },
     "sessions": {
       "title": "Sessions actives",

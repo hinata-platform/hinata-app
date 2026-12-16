@@ -370,7 +370,20 @@
     },
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور",
-    "contact": "التواصل"
+    "contact": "التواصل",
+    "social": {
+      "wrongServer": "جاء الرد من خادم آخر. يُرجى المحاولة مرة أخرى.",
+      "errors": {
+        "forbidden": "تسجيل الدخول هذا غير مسموح به هنا.",
+        "notOffered": "لا يتيح هذا الخادم تسجيل الدخول هذا حاليًا.",
+        "socialFailed": "لم ينجح تسجيل الدخول. يُرجى المحاولة مرة أخرى.",
+        "socialUnavailable": "تسجيل الدخول غير متاح حاليًا. يُرجى المحاولة لاحقًا.",
+        "invalidState": "انتهت صلاحية تسجيل الدخول هذا أو استُخدم بالفعل. يُرجى البدء من جديد.",
+        "expired": "استغرق تسجيل الدخول وقتًا طويلًا. يُرجى البدء من جديد.",
+        "sheetFailed": "تعذّر فتح نافذة تسجيل الدخول. يُرجى المحاولة مرة أخرى.",
+        "browserFailed": "تعذّر فتح المتصفح."
+      }
+    }
   },
   "authShell": {
     "heroTitle": "حيث يجتمع عمل فريقك.",
@@ -3732,8 +3745,10 @@
       "confirmBody": "عبر {{ways}} يدخل عندها أي شخص دون موافقة أحد. من لديه حساب كهذا يقرأ صفحات المؤسسة كلها والدليل. ووفق قانون الخدمات الرقمية يُعدّ هذا المحتوى عندئذٍ عامًا، مع واجبات المنصة الإلكترونية.",
       "confirm": "الفتح دون موافقة",
       "way": {
-        "registration": "التسجيل"
-      }
+        "registration": "التسجيل",
+        "social": "Apple وGoogle"
+      },
+      "social": "يُنشئ تسجيل الدخول باستخدام Apple وGoogle حسابات نشطة من المرة الأولى، دون موافقة أحد."
     },
     "ssoApproval": {
       "title": "تحتاج الحسابات الجديدة إلى موافقة",
@@ -3791,7 +3806,24 @@
       "resultException": "طُبّقت استثناءات: {{words}}.",
       "images": "لا تُفحص الصور والمرفقات. لها البلاغات."
     },
-    "connectContactMissing": "تشترط شروط Hinata Connect وجود جهة اتصال للبلاغات. أدخل بريدًا إلكترونيًا للبلاغات في قسم الإشراف على المحتوى."
+    "connectContactMissing": "تشترط شروط Hinata Connect وجود جهة اتصال للبلاغات. أدخل بريدًا إلكترونيًا للبلاغات في قسم الإشراف على المحتوى.",
+    "social": {
+      "title": "تسجيل الدخول باستخدام Apple وGoogle",
+      "hint": "ينشئ الأشخاص حسابات ويسجّلون الدخول باستخدام Apple أو Google. يعمل عبر hinata Connect.",
+      "apple": "تسجيل الدخول باستخدام Apple",
+      "appleHint": "يعرض زر Apple في صفحة تسجيل الدخول وفي الحساب.",
+      "appleLocked": "يبقى مفعّلًا ما دام Google مفعّلًا: من يتيح Google عليه أن يتيح Apple أيضًا.",
+      "google": "تسجيل الدخول باستخدام Google",
+      "googleHint": "مع Apple فقط.",
+      "appleEnabledToast": "تم تفعيل Apple أيضًا.",
+      "appleWithGoogle": "تم تفعيل Apple مع Google، لأن Google لا يُتاح إلا مع Apple.",
+      "connectRequired": "يتطلب ذلك أن يكون هذا الخادم مسجّلًا في hinata Connect وأن يكون نطاقه موثّقًا.",
+      "googleNotOffered": "لا يتيح hinata Connect حاليًا Google لهذا الخادم.",
+      "openConnect": "فتح Connect",
+      "instanceGate": "الموافقة مفعّلة للمثيل بأكمله: كل تسجيل دخول أول باستخدام Apple أو Google ينتظر الموافقة.",
+      "domains": "نطاقات بلا موافقة",
+      "domainsHint": "مفصولة بفواصل. تنطبق على حسابات Google التابعة لمؤسسة فقط؛ وتركها فارغة يسمح للجميع بالدخول."
+    }
   },
   "audit": {
     "title": "سجل التدقيق",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "تغيّر الاحتفاظ لجهات إنفاذ القانون",
       "MODERATION_RULES_VERSION_CREATED": "إصدار جديد من قواعد المكان",
       "ACCOUNT_APPROVAL_CHANGED": "تغيّرت الموافقة على الحسابات الجديدة",
-      "MODERATION_FILTER_CHANGED": "تغيير فحص النصوص"
+      "MODERATION_FILTER_CHANGED": "تغيير فحص النصوص",
+      "SOCIAL_SIGN_IN": "تسجيل دخول باستخدام Apple أو Google",
+      "SOCIAL_LINKED": "ربط Apple أو Google",
+      "SOCIAL_UNLINKED": "إلغاء ربط Apple أو Google",
+      "SOCIAL_REFUSED": "رفض تسجيل الدخول باستخدام Apple أو Google",
+      "SOCIAL_REVOKE_FAILED": "تعذّر إلغاء تفويض Apple"
     },
     "meta": {
       "oldRole": "الدور السابق",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "أضف تطبيق مصادقة كخطوة ثانية لتسجيل الدخول",
       "codes": "الرموز",
       "disable": "تعطيل",
-      "enable": "تفعيل"
+      "enable": "تفعيل",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple أو Google",
+        "link": "ربط",
+        "unlink": "إلغاء الربط",
+        "linked": "مرتبط",
+        "linkedSince": "مرتبط منذ {{date}}",
+        "notLinked": "غير مرتبط",
+        "confirmTitle": "تأكيد الربط مع {{provider}}",
+        "confirmPassword": "أدخل كلمة المرور للتأكيد.",
+        "confirmCode": "أدخل الرمز من تطبيق المصادقة للتأكيد.",
+        "continue": "تأكيد",
+        "noConfirmation": "للربط تحتاج إلى كلمة مرور. عيّن واحدة ثم حاول مرة أخرى.",
+        "setPassword": "تعيين كلمة مرور",
+        "unlinkTitle": "إلغاء ربط {{provider}}؟",
+        "unlinkBody": "لن تتمكن بعد ذلك من تسجيل الدخول باستخدام {{provider}}. يمكنك ربطه مجددًا لاحقًا.",
+        "linkedToast": "تم ربط {{provider}}.",
+        "linkedToastAny": "تم الربط.",
+        "unlinkedToast": "تم إلغاء ربط {{provider}}.",
+        "relayEmail": "عنوانك عنوان ترحيل خاص من Apple. تُعيد Apple توجيه الرسائل المرسلة إليه إلى بريدك."
+      }
     },
     "sessions": {
       "title": "الجلسات النشطة",

@@ -41,6 +41,8 @@ String openWayName(BuildContext context, OpenWay way) => switch (way.way) {
 String openWaySentence(BuildContext context, OpenWay way) =>
     way.way == 'registration'
     ? context.t('admin.entry.registration')
+    : way.way == 'social'
+    ? context.t('admin.entry.social')
     : context.t(
         'admin.entry.provider',
         variables: {'name': openWayName(context, way)},

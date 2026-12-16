@@ -370,7 +370,20 @@
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "contact": "Contact"
+    "contact": "Contact",
+    "social": {
+      "wrongServer": "The answer came from a different server. Please try again.",
+      "errors": {
+        "forbidden": "This sign-in is not allowed here.",
+        "notOffered": "This server does not offer this sign-in right now.",
+        "socialFailed": "Signing in did not work. Please try again.",
+        "socialUnavailable": "Signing in is not available right now. Please try again later.",
+        "invalidState": "This sign-in has expired or was already used. Please start again.",
+        "expired": "Signing in took too long. Please start again.",
+        "sheetFailed": "The sign-in window could not open. Please try again.",
+        "browserFailed": "The browser could not be opened."
+      }
+    }
   },
   "authShell": {
     "heroTitle": "Where your team's work comes together.",
@@ -3732,8 +3745,10 @@
       "confirmBody": "Through {{ways}}, anybody then comes in without anybody agreeing. Whoever has such an account reads organisation-wide pages and the directory. Under the DSA this content then counts as public, with the duties of an online platform.",
       "confirm": "Open without approval",
       "way": {
-        "registration": "the registration"
-      }
+        "registration": "the registration",
+        "social": "Apple and Google"
+      },
+      "social": "Sign-in with Apple and Google creates active accounts the first time, without anyone approving them."
     },
     "ssoApproval": {
       "title": "New accounts need approval",
@@ -3791,7 +3806,24 @@
       "resultException": "Exceptions apply: {{words}}.",
       "images": "Images and attachments are not checked. Reports cover those."
     },
-    "connectContactMissing": "The terms of Hinata Connect ask for a contact for reports. Enter an email for reports under Moderation."
+    "connectContactMissing": "The terms of Hinata Connect ask for a contact for reports. Enter an email for reports under Moderation.",
+    "social": {
+      "title": "Sign in with Apple and Google",
+      "hint": "People create accounts and sign in with Apple or Google. Runs through hinata Connect.",
+      "apple": "Sign in with Apple",
+      "appleHint": "Shows the Apple button on the sign-in page and in the account.",
+      "appleLocked": "Stays on while Google is on: offering Google means offering Apple too.",
+      "google": "Sign in with Google",
+      "googleHint": "Only together with Apple.",
+      "appleEnabledToast": "Apple was switched on too.",
+      "appleWithGoogle": "Apple was switched on with Google, because Google may only be offered together with Apple.",
+      "connectRequired": "This needs the server enrolled in hinata Connect, with its domain verified.",
+      "googleNotOffered": "hinata Connect does not offer Google to this server right now.",
+      "openConnect": "Open Connect",
+      "instanceGate": "Approval is on for the whole instance: every first sign-in with Apple or Google waits for approval.",
+      "domains": "Domains without approval",
+      "domainsHint": "Separated by commas. Counts for Google accounts of an organization only; empty lets everyone in."
+    }
   },
   "audit": {
     "title": "Audit log",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "Retention for law enforcement changed",
       "MODERATION_RULES_VERSION_CREATED": "New version of the house rules",
       "ACCOUNT_APPROVAL_CHANGED": "Approval of new accounts changed",
-      "MODERATION_FILTER_CHANGED": "Text check changed"
+      "MODERATION_FILTER_CHANGED": "Text check changed",
+      "SOCIAL_SIGN_IN": "Signed in with Apple or Google",
+      "SOCIAL_LINKED": "Apple or Google linked",
+      "SOCIAL_UNLINKED": "Apple or Google unlinked",
+      "SOCIAL_REFUSED": "Apple or Google sign-in refused",
+      "SOCIAL_REVOKE_FAILED": "Apple grant could not be revoked"
     },
     "meta": {
       "oldRole": "Previous role",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "Add an authenticator app for a second sign-in step",
       "codes": "Codes",
       "disable": "Disable",
-      "enable": "Enable"
+      "enable": "Enable",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple or Google",
+        "link": "Link",
+        "unlink": "Unlink",
+        "linked": "Linked",
+        "linkedSince": "Linked since {{date}}",
+        "notLinked": "Not linked",
+        "confirmTitle": "Confirm linking {{provider}}",
+        "confirmPassword": "Enter your password to confirm.",
+        "confirmCode": "Enter the code from your authenticator app to confirm.",
+        "continue": "Confirm",
+        "noConfirmation": "To link, you need a password. Set one, then try again.",
+        "setPassword": "Set password",
+        "unlinkTitle": "Unlink {{provider}}?",
+        "unlinkBody": "You can no longer sign in with {{provider}}. You can link it again later.",
+        "linkedToast": "{{provider}} is linked.",
+        "linkedToastAny": "Linked.",
+        "unlinkedToast": "{{provider}} is unlinked.",
+        "relayEmail": "Your address is a private relay address from Apple. Apple forwards mail sent there to your inbox."
+      }
     },
     "sessions": {
       "title": "Active sessions",

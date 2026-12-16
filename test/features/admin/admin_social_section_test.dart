@@ -59,8 +59,8 @@ void main() {
         find.byWidgetPredicate((w) => w is AdminToggle && w.label == label),
       );
 
-  const apple = 'admin.app.social.apple';
-  const google = 'admin.app.social.google';
+  const apple = 'admin.social.apple';
+  const google = 'admin.social.google';
 
   Future<void> letToastsGo(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 10));
@@ -76,9 +76,9 @@ void main() {
     expect(toggle(tester, google).value, isFalse);
     expect(toggle(tester, apple).onChanged, isNotNull);
     expect(toggle(tester, google).onChanged, isNotNull);
-    expect(find.text('admin.app.social.domains'), findsNothing);
+    expect(find.text('admin.social.domains'), findsNothing);
     expect(find.byType(OpenWayLine), findsNothing);
-    expect(find.text('admin.app.social.connectRequired'), findsNothing);
+    expect(find.text('admin.social.connectRequired'), findsNothing);
   });
 
   testWidgets('Google on while Apple is off turns Apple on too, with a toast '
@@ -92,11 +92,11 @@ void main() {
     expect(app(s)['socialGoogleEnabled'], isTrue);
     expect(app(s)['socialAppleEnabled'], isTrue);
     expect(changes, greaterThan(0));
-    expect(find.text('admin.app.social.appleEnabledToast'), findsOneWidget);
+    expect(find.text('admin.social.appleEnabledToast'), findsOneWidget);
 
     await letToastsGo(tester);
-    expect(find.text('admin.app.social.appleEnabledToast'), findsNothing);
-    expect(find.text('admin.app.social.appleWithGoogle'), findsOneWidget);
+    expect(find.text('admin.social.appleEnabledToast'), findsNothing);
+    expect(find.text('admin.social.appleWithGoogle'), findsOneWidget);
   });
 
   testWidgets('Apple cannot be switched off while Google is on', (
@@ -105,7 +105,7 @@ void main() {
     await pump(tester, settings(apple: true, google: true));
 
     expect(toggle(tester, apple).onChanged, isNull);
-    expect(toggle(tester, apple).subtitle, 'admin.app.social.appleLocked');
+    expect(toggle(tester, apple).subtitle, 'admin.social.appleLocked');
     expect(toggle(tester, google).onChanged, isNotNull);
   });
 
@@ -114,7 +114,7 @@ void main() {
       ..['appleEnabledForGoogle'] = true;
     await pump(tester, s);
 
-    expect(find.text('admin.app.social.appleWithGoogle'), findsOneWidget);
+    expect(find.text('admin.social.appleWithGoogle'), findsOneWidget);
   });
 
   testWidgets('without Connect a switch cannot come on, and the card leads '
@@ -123,9 +123,9 @@ void main() {
 
     expect(toggle(tester, apple).onChanged, isNull);
     expect(toggle(tester, google).onChanged, isNull);
-    expect(find.text('admin.app.social.connectRequired'), findsOneWidget);
+    expect(find.text('admin.social.connectRequired'), findsOneWidget);
 
-    await tester.tap(find.text('admin.app.social.openConnect'));
+    await tester.tap(find.text('admin.social.openConnect'));
     expect(openedConnect, 1);
   });
 
@@ -147,7 +147,7 @@ void main() {
 
     expect(toggle(tester, apple).onChanged, isNotNull);
     expect(toggle(tester, google).onChanged, isNull);
-    expect(find.text('admin.app.social.googleNotOffered'), findsOneWidget);
+    expect(find.text('admin.social.googleNotOffered'), findsOneWidget);
   });
 
   testWidgets('without somewhere to go, the Connect sentence has no link', (
@@ -155,8 +155,8 @@ void main() {
   ) async {
     await pump(tester, settings(connect: const []), withConnectLink: false);
 
-    expect(find.text('admin.app.social.connectRequired'), findsOneWidget);
-    expect(find.text('admin.app.social.openConnect'), findsNothing);
+    expect(find.text('admin.social.connectRequired'), findsOneWidget);
+    expect(find.text('admin.social.openConnect'), findsNothing);
   });
 
   testWidgets('with approval off and no domains, Apple on is an open way', (
@@ -164,7 +164,7 @@ void main() {
   ) async {
     await pump(tester, settings(apple: true));
 
-    expect(find.text('admin.app.social.domains'), findsOneWidget);
+    expect(find.text('admin.social.domains'), findsOneWidget);
     final line = tester.widget<OpenWayLine>(find.byType(OpenWayLine));
     expect(line.way.way, 'social');
   });
@@ -189,8 +189,8 @@ void main() {
       'the sentence that every first sign-in waits', (tester) async {
     await pump(tester, settings(apple: true, gate: true));
 
-    expect(find.text('admin.app.social.domains'), findsNothing);
-    expect(find.text('admin.app.social.instanceGate'), findsOneWidget);
+    expect(find.text('admin.social.domains'), findsNothing);
+    expect(find.text('admin.social.instanceGate'), findsOneWidget);
     expect(find.byType(OpenWayLine), findsNothing);
   });
 

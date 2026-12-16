@@ -370,7 +370,20 @@
     },
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "social": {
+      "wrongServer": "La respuesta vino de otro servidor. Inténtalo de nuevo.",
+      "errors": {
+        "forbidden": "Este inicio de sesión no está permitido aquí.",
+        "notOffered": "Este servidor no ofrece este inicio de sesión en este momento.",
+        "socialFailed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+        "socialUnavailable": "El inicio de sesión no está disponible ahora. Inténtalo más tarde.",
+        "invalidState": "Este inicio de sesión caducó o ya se usó. Vuelve a empezar.",
+        "expired": "El inicio de sesión tardó demasiado. Vuelve a empezar.",
+        "sheetFailed": "No se pudo abrir la ventana de inicio de sesión. Inténtalo de nuevo.",
+        "browserFailed": "No se pudo abrir el navegador."
+      }
+    }
   },
   "authShell": {
     "heroTitle": "Donde converge el trabajo de tu equipo.",
@@ -3732,8 +3745,10 @@
       "confirmBody": "A través de {{ways}} entra entonces cualquiera sin que nadie lo apruebe. Quien tiene una cuenta así lee las páginas de toda la organización y el directorio. Según la DSA, ese contenido pasa a ser público, con las obligaciones de una plataforma en línea.",
       "confirm": "Abrir sin aprobación",
       "way": {
-        "registration": "el registro"
-      }
+        "registration": "el registro",
+        "social": "Apple y Google"
+      },
+      "social": "El inicio de sesión con Apple y Google crea cuentas activas la primera vez, sin que nadie las apruebe."
     },
     "ssoApproval": {
       "title": "Las cuentas nuevas necesitan aprobación",
@@ -3791,7 +3806,24 @@
       "resultException": "Se aplican excepciones: {{words}}.",
       "images": "Las imágenes y los adjuntos no se revisan. Para eso están las denuncias."
     },
-    "connectContactMissing": "Las condiciones de Hinata Connect piden un contacto para denuncias. Indica un correo para denuncias en Moderación."
+    "connectContactMissing": "Las condiciones de Hinata Connect piden un contacto para denuncias. Indica un correo para denuncias en Moderación.",
+    "social": {
+      "title": "Inicio de sesión con Apple y Google",
+      "hint": "Las personas crean cuentas e inician sesión con Apple o Google. Funciona a través de hinata Connect.",
+      "apple": "Iniciar sesión con Apple",
+      "appleHint": "Muestra el botón de Apple en la página de inicio de sesión y en la cuenta.",
+      "appleLocked": "Sigue activado mientras Google lo esté: quien ofrece Google también debe ofrecer Apple.",
+      "google": "Iniciar sesión con Google",
+      "googleHint": "Solo junto con Apple.",
+      "appleEnabledToast": "Apple también se ha activado.",
+      "appleWithGoogle": "Apple se activó junto con Google, porque Google solo puede ofrecerse junto con Apple.",
+      "connectRequired": "Para ello, este servidor debe estar inscrito en hinata Connect y su dominio verificado.",
+      "googleNotOffered": "hinata Connect no ofrece Google a este servidor en este momento.",
+      "openConnect": "Abrir Connect",
+      "instanceGate": "La aprobación está activada para toda la instancia: cada primer inicio de sesión con Apple o Google espera aprobación.",
+      "domains": "Dominios sin aprobación",
+      "domainsHint": "Separados por comas. Solo cuenta para cuentas de Google de una organización; vacío deja entrar a todos."
+    }
   },
   "audit": {
     "title": "Registro de auditoría",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "Conservación para las autoridades modificada",
       "MODERATION_RULES_VERSION_CREATED": "Nueva versión de las normas de la casa",
       "ACCOUNT_APPROVAL_CHANGED": "Aprobación de cuentas nuevas modificada",
-      "MODERATION_FILTER_CHANGED": "Revisión de textos modificada"
+      "MODERATION_FILTER_CHANGED": "Revisión de textos modificada",
+      "SOCIAL_SIGN_IN": "Sesión iniciada con Apple o Google",
+      "SOCIAL_LINKED": "Apple o Google vinculado",
+      "SOCIAL_UNLINKED": "Apple o Google desvinculado",
+      "SOCIAL_REFUSED": "Inicio de sesión con Apple o Google rechazado",
+      "SOCIAL_REVOKE_FAILED": "No se pudo revocar la autorización de Apple"
     },
     "meta": {
       "oldRole": "Rol anterior",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "Añade una app de autenticación como segundo paso al iniciar sesión",
       "codes": "Códigos",
       "disable": "Desactivar",
-      "enable": "Activar"
+      "enable": "Activar",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple o Google",
+        "link": "Vincular",
+        "unlink": "Desvincular",
+        "linked": "Vinculada",
+        "linkedSince": "Vinculada desde el {{date}}",
+        "notLinked": "Sin vincular",
+        "confirmTitle": "Confirmar la vinculación con {{provider}}",
+        "confirmPassword": "Introduce tu contraseña para confirmar.",
+        "confirmCode": "Introduce el código de tu app de autenticación para confirmar.",
+        "continue": "Confirmar",
+        "noConfirmation": "Para vincular necesitas una contraseña. Define una y vuelve a intentarlo.",
+        "setPassword": "Definir contraseña",
+        "unlinkTitle": "¿Desvincular {{provider}}?",
+        "unlinkBody": "Ya no podrás iniciar sesión con {{provider}}. Puedes volver a vincularlo más adelante.",
+        "linkedToast": "{{provider}} está vinculado.",
+        "linkedToastAny": "Vinculado.",
+        "unlinkedToast": "{{provider}} está desvinculado.",
+        "relayEmail": "Tu dirección es una dirección de reenvío privada de Apple. Apple reenvía a tu bandeja el correo que llega allí."
+      }
     },
     "sessions": {
       "title": "Sesiones activas",

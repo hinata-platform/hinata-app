@@ -370,7 +370,20 @@
     },
     "showPassword": "パスワードを表示",
     "hidePassword": "パスワードを隠す",
-    "contact": "連絡先"
+    "contact": "連絡先",
+    "social": {
+      "wrongServer": "別のサーバーから応答がありました。もう一度お試しください。",
+      "errors": {
+        "forbidden": "ここではこのサインインは許可されていません。",
+        "notOffered": "このサーバーは現在このサインインを提供していません。",
+        "socialFailed": "サインインできませんでした。もう一度お試しください。",
+        "socialUnavailable": "現在サインインを利用できません。しばらくしてからお試しください。",
+        "invalidState": "このサインインは期限切れか、すでに使用されています。もう一度やり直してください。",
+        "expired": "サインインに時間がかかりすぎました。もう一度やり直してください。",
+        "sheetFailed": "サインイン画面を開けませんでした。もう一度お試しください。",
+        "browserFailed": "ブラウザを開けませんでした。"
+      }
+    }
   },
   "authShell": {
     "heroTitle": "チームの仕事が、ひとつになる場所。",
@@ -3732,8 +3745,10 @@
       "confirmBody": "{{ways}} から、誰の承認もなく誰でも入れるようになります。そのようなアカウントを持つ人は、組織全体のページとディレクトリを読めます。DSA では、これらのコンテンツは公開とみなされ、オンラインプラットフォームとしての義務が生じます。",
       "confirm": "承認なしで開く",
       "way": {
-        "registration": "登録"
-      }
+        "registration": "登録",
+        "social": "Apple と Google"
+      },
+      "social": "Apple と Google でのサインインは、初回に誰の承認もなく有効なアカウントを作成します。"
     },
     "ssoApproval": {
       "title": "新しいアカウントには承認が必要",
@@ -3791,7 +3806,24 @@
       "resultException": "例外が適用されました：{{words}}。",
       "images": "画像と添付ファイルはチェックされません。それらには報告機能があります。"
     },
-    "connectContactMissing": "Hinata Connect の規約では、報告の連絡先が必要です。「モデレーション」で報告用メールアドレスを入力してください。"
+    "connectContactMissing": "Hinata Connect の規約では、報告の連絡先が必要です。「モデレーション」で報告用メールアドレスを入力してください。",
+    "social": {
+      "title": "Apple と Google でサインイン",
+      "hint": "Apple または Google でアカウントを作成してサインインできます。hinata Connect を経由します。",
+      "apple": "Apple でサインイン",
+      "appleHint": "サインインページとアカウントに Apple のボタンを表示します。",
+      "appleLocked": "Google がオンの間はオンのままです。Google を提供する場合は Apple も提供する必要があります。",
+      "google": "Google でサインイン",
+      "googleHint": "Apple と一緒の場合のみ。",
+      "appleEnabledToast": "Apple もオンになりました。",
+      "appleWithGoogle": "Google は Apple と一緒にしか提供できないため、Apple も一緒にオンになりました。",
+      "connectRequired": "このサーバーを hinata Connect に登録し、ドメインを確認する必要があります。",
+      "googleNotOffered": "hinata Connect は現在、このサーバーに Google を提供していません。",
+      "openConnect": "Connect を開く",
+      "instanceGate": "インスタンス全体で承認がオンです。Apple または Google での初回サインインはすべて承認待ちになります。",
+      "domains": "承認不要のドメイン",
+      "domainsHint": "カンマ区切り。組織の Google アカウントにのみ適用されます。空欄の場合は全員が入れます。"
+    }
   },
   "audit": {
     "title": "監査ログ",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "捜査機関向けの保管を変更",
       "MODERATION_RULES_VERSION_CREATED": "ハウスルールの新しい版",
       "ACCOUNT_APPROVAL_CHANGED": "新規アカウントの承認を変更",
-      "MODERATION_FILTER_CHANGED": "テキストチェックを変更"
+      "MODERATION_FILTER_CHANGED": "テキストチェックを変更",
+      "SOCIAL_SIGN_IN": "Apple または Google でサインイン",
+      "SOCIAL_LINKED": "Apple または Google を連携",
+      "SOCIAL_UNLINKED": "Apple または Google の連携を解除",
+      "SOCIAL_REFUSED": "Apple または Google でのサインインを拒否",
+      "SOCIAL_REVOKE_FAILED": "Apple の許可を取り消せませんでした"
     },
     "meta": {
       "oldRole": "変更前のロール",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "認証アプリを追加して、ログインの 2 段階目を設定します",
       "codes": "コード",
       "disable": "無効にする",
-      "enable": "有効にする"
+      "enable": "有効にする",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple または Google",
+        "link": "連携",
+        "unlink": "連携解除",
+        "linked": "連携済み",
+        "linkedSince": "{{date}} から連携",
+        "notLinked": "未連携",
+        "confirmTitle": "{{provider}} との連携を確認",
+        "confirmPassword": "確認のためパスワードを入力してください。",
+        "confirmCode": "確認のため認証アプリのコードを入力してください。",
+        "continue": "確認",
+        "noConfirmation": "連携するにはパスワードが必要です。設定してからもう一度お試しください。",
+        "setPassword": "パスワードを設定",
+        "unlinkTitle": "{{provider}} の連携を解除しますか？",
+        "unlinkBody": "{{provider}} でサインインできなくなります。後で再度連携できます。",
+        "linkedToast": "{{provider}} を連携しました。",
+        "linkedToastAny": "連携しました。",
+        "unlinkedToast": "{{provider}} の連携を解除しました。",
+        "relayEmail": "このアドレスは Apple のプライベートリレーアドレスです。届いたメールは Apple があなたの受信箱に転送します。"
+      }
     },
     "sessions": {
       "title": "有効なセッション",

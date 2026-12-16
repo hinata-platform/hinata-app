@@ -88,7 +88,7 @@ class _AdminSocialCardState extends State<AdminSocialCard> {
     if (bringsApple) {
       showGlassToast(
         context,
-        context.t('admin.app.social.appleEnabledToast'),
+        context.t('admin.social.appleEnabledToast'),
         kind: GlassToastKind.info,
       );
     }
@@ -126,37 +126,37 @@ class _AdminSocialCardState extends State<AdminSocialCard> {
         (_appleCameWithGoogle ||
             widget.settings['appleEnabledForGoogle'] == true);
     final connectNote = !appleOffered
-        ? 'admin.app.social.connectRequired'
+        ? 'admin.social.connectRequired'
         : !googleOffered
-        ? 'admin.app.social.googleNotOffered'
+        ? 'admin.social.googleNotOffered'
         : null;
     final gate = instanceApprovalOn(_app);
 
     return AdminSectionCard(
       icon: LucideIcons.keyRound,
-      title: context.t('admin.app.social.title'),
-      subtitle: context.t('admin.app.social.hint'),
+      title: context.t('admin.social.title'),
+      subtitle: context.t('admin.social.hint'),
       children: [
         AdminToggle(
-          label: context.t('admin.app.social.apple'),
+          label: context.t('admin.social.apple'),
           subtitle: context.t(
             appleLocked
-                ? 'admin.app.social.appleLocked'
-                : 'admin.app.social.appleHint',
+                ? 'admin.social.appleLocked'
+                : 'admin.social.appleHint',
           ),
           value: _apple,
           onChanged: appleChange,
         ),
         AdminToggle(
-          label: context.t('admin.app.social.google'),
-          subtitle: context.t('admin.app.social.googleHint'),
+          label: context.t('admin.social.google'),
+          subtitle: context.t('admin.social.googleHint'),
           value: _google,
           onChanged: googleChange,
         ),
         if (withGoogle) ...[
           const SizedBox(height: 10),
           AdminNote(
-            text: context.t('admin.app.social.appleWithGoogle'),
+            text: context.t('admin.social.appleWithGoogle'),
             icon: LucideIcons.info,
             tone: AdminNoteTone.info,
           ),
@@ -176,7 +176,7 @@ class _AdminSocialCardState extends State<AdminSocialCard> {
                 onPressed: widget.onOpenConnect,
                 icon: Icon(forwardChevron(context), size: 16),
                 iconAlignment: IconAlignment.end,
-                label: Text(context.t('admin.app.social.openConnect')),
+                label: Text(context.t('admin.social.openConnect')),
               ),
             ),
           ],
@@ -185,7 +185,7 @@ class _AdminSocialCardState extends State<AdminSocialCard> {
           const SizedBox(height: 14),
           if (gate)
             AdminNote(
-              text: context.t('admin.app.social.instanceGate'),
+              text: context.t('admin.social.instanceGate'),
               icon: LucideIcons.userCheck,
               tone: AdminNoteTone.info,
             )
@@ -197,9 +197,9 @@ class _AdminSocialCardState extends State<AdminSocialCard> {
               style: TextStyle(fontSize: AppType.body, color: AppColors.ink),
               decoration: adminInputDecoration(
                 context,
-                label: context.t('admin.app.social.domains'),
+                label: context.t('admin.social.domains'),
                 hint: 'example.org',
-                helper: context.t('admin.app.social.domainsHint'),
+                helper: context.t('admin.social.domainsHint'),
               ),
               onChanged: _putDomains,
             ),

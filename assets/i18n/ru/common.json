@@ -370,7 +370,20 @@
     },
     "showPassword": "Показать пароль",
     "hidePassword": "Скрыть пароль",
-    "contact": "Контакт"
+    "contact": "Контакт",
+    "social": {
+      "wrongServer": "Ответ пришёл с другого сервера. Попробуйте ещё раз.",
+      "errors": {
+        "forbidden": "Такой вход здесь не разрешён.",
+        "notOffered": "Этот сервер сейчас не предлагает такой вход.",
+        "socialFailed": "Не удалось войти. Попробуйте ещё раз.",
+        "socialUnavailable": "Вход сейчас недоступен. Попробуйте позже.",
+        "invalidState": "Этот вход истёк или уже использован. Начните заново.",
+        "expired": "Вход занял слишком много времени. Начните заново.",
+        "sheetFailed": "Не удалось открыть окно входа. Попробуйте ещё раз.",
+        "browserFailed": "Не удалось открыть браузер."
+      }
+    }
   },
   "authShell": {
     "heroTitle": "Место, где сходится работа вашей команды.",
@@ -3732,8 +3745,10 @@
       "confirmBody": "Через {{ways}} тогда войдёт кто угодно без чьего-либо согласия. Владелец такого аккаунта читает страницы всей организации и справочник. По DSA эти материалы тогда считаются публичными, с обязанностями онлайн-платформы.",
       "confirm": "Открыть без одобрения",
       "way": {
-        "registration": "регистрацию"
-      }
+        "registration": "регистрацию",
+        "social": "Apple и Google"
+      },
+      "social": "Вход через Apple и Google при первом входе создаёт активные учётные записи без чьего-либо одобрения."
     },
     "ssoApproval": {
       "title": "Новым аккаунтам нужно одобрение",
@@ -3791,7 +3806,24 @@
       "resultException": "Сработали исключения: {{words}}.",
       "images": "Изображения и вложения не проверяются. Для них есть жалобы."
     },
-    "connectContactMissing": "Условия Hinata Connect требуют контакт для жалоб. Укажите почту для жалоб в разделе «Модерация»."
+    "connectContactMissing": "Условия Hinata Connect требуют контакт для жалоб. Укажите почту для жалоб в разделе «Модерация».",
+    "social": {
+      "title": "Вход через Apple и Google",
+      "hint": "Пользователи создают учётные записи и входят через Apple или Google. Работает через hinata Connect.",
+      "apple": "Вход через Apple",
+      "appleHint": "Показывает кнопку Apple на странице входа и в учётной записи.",
+      "appleLocked": "Остаётся включённым, пока включён Google: кто предлагает Google, должен предлагать и Apple.",
+      "google": "Вход через Google",
+      "googleHint": "Только вместе с Apple.",
+      "appleEnabledToast": "Apple тоже включён.",
+      "appleWithGoogle": "Apple включён вместе с Google: Google можно предлагать только вместе с Apple.",
+      "connectRequired": "Для этого сервер должен быть зарегистрирован в hinata Connect, а его домен подтверждён.",
+      "googleNotOffered": "hinata Connect сейчас не предлагает Google этому серверу.",
+      "openConnect": "Открыть Connect",
+      "instanceGate": "Одобрение включено для всего экземпляра: каждый первый вход через Apple или Google ждёт одобрения.",
+      "domains": "Домены без одобрения",
+      "domainsHint": "Через запятую. Учитываются только учётные записи Google организаций; пустое поле пускает всех."
+    }
   },
   "audit": {
     "title": "Журнал аудита",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "Хранение для правоохранительных органов изменено",
       "MODERATION_RULES_VERSION_CREATED": "Новая редакция правил",
       "ACCOUNT_APPROVAL_CHANGED": "Одобрение новых аккаунтов изменено",
-      "MODERATION_FILTER_CHANGED": "Проверка текстов изменена"
+      "MODERATION_FILTER_CHANGED": "Проверка текстов изменена",
+      "SOCIAL_SIGN_IN": "Вход через Apple или Google",
+      "SOCIAL_LINKED": "Apple или Google привязан",
+      "SOCIAL_UNLINKED": "Apple или Google отвязан",
+      "SOCIAL_REFUSED": "Вход через Apple или Google отклонён",
+      "SOCIAL_REVOKE_FAILED": "Не удалось отозвать разрешение Apple"
     },
     "meta": {
       "oldRole": "Прежняя роль",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "Добавьте приложение-аутентификатор как второй шаг входа",
       "codes": "Коды",
       "disable": "Отключить",
-      "enable": "Включить"
+      "enable": "Включить",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple или Google",
+        "link": "Привязать",
+        "unlink": "Отвязать",
+        "linked": "Привязано",
+        "linkedSince": "Привязано с {{date}}",
+        "notLinked": "Не привязано",
+        "confirmTitle": "Подтвердите привязку {{provider}}",
+        "confirmPassword": "Введите пароль для подтверждения.",
+        "confirmCode": "Введите код из приложения-аутентификатора для подтверждения.",
+        "continue": "Подтвердить",
+        "noConfirmation": "Для привязки нужен пароль. Задайте его и попробуйте снова.",
+        "setPassword": "Задать пароль",
+        "unlinkTitle": "Отвязать {{provider}}?",
+        "unlinkBody": "Вы больше не сможете входить через {{provider}}. Позже его можно привязать снова.",
+        "linkedToast": "{{provider}} привязан.",
+        "linkedToastAny": "Привязано.",
+        "unlinkedToast": "{{provider}} отвязан.",
+        "relayEmail": "Ваш адрес — частный адрес пересылки Apple. Apple пересылает письма с него в ваш почтовый ящик."
+      }
     },
     "sessions": {
       "title": "Активные сеансы",

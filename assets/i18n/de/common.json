@@ -370,7 +370,20 @@
     },
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort verbergen",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "social": {
+      "wrongServer": "Die Antwort kam von einem anderen Server. Bitte versuch es noch einmal.",
+      "errors": {
+        "forbidden": "Diese Anmeldung ist hier nicht erlaubt.",
+        "notOffered": "Dieser Server bietet diese Anmeldung gerade nicht an.",
+        "socialFailed": "Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal.",
+        "socialUnavailable": "Die Anmeldung ist gerade nicht erreichbar. Bitte versuch es später noch einmal.",
+        "invalidState": "Diese Anmeldung ist abgelaufen oder wurde schon verwendet. Bitte starte sie neu.",
+        "expired": "Die Anmeldung hat zu lange gedauert. Bitte starte sie neu.",
+        "sheetFailed": "Das Anmeldefenster ließ sich nicht öffnen. Bitte versuch es noch einmal.",
+        "browserFailed": "Der Browser ließ sich nicht öffnen."
+      }
+    }
   },
   "authShell": {
     "heroTitle": "Wo die Arbeit deines Teams zusammenläuft.",
@@ -3732,8 +3745,10 @@
       "confirmBody": "Über {{ways}} kommt dann jede Person herein, ohne dass jemand zustimmt. Wer so ein Konto hat, liest organisationsweite Seiten und das Verzeichnis. Nach dem DSA gelten diese Inhalte dann als öffentlich, mit den Pflichten einer Online-Plattform.",
       "confirm": "Ohne Freigabe öffnen",
       "way": {
-        "registration": "die Registrierung"
-      }
+        "registration": "die Registrierung",
+        "social": "Apple und Google"
+      },
+      "social": "Die Anmeldung mit Apple und Google legt beim ersten Mal aktive Konten an, ohne dass jemand zustimmt."
     },
     "ssoApproval": {
       "title": "Neue Konten brauchen eine Freigabe",
@@ -3791,7 +3806,24 @@
       "resultException": "Ausnahmen greifen: {{words}}.",
       "images": "Bilder und Anhänge prüft das System nicht. Dafür gibt es Meldungen."
     },
-    "connectContactMissing": "Die Bedingungen von Hinata Connect verlangen einen Kontakt für Meldungen. Trag unter Moderation eine E-Mail für Meldungen ein."
+    "connectContactMissing": "Die Bedingungen von Hinata Connect verlangen einen Kontakt für Meldungen. Trag unter Moderation eine E-Mail für Meldungen ein.",
+    "social": {
+      "title": "Anmeldung mit Apple und Google",
+      "hint": "Konten mit Apple oder Google anlegen und sich damit anmelden. Läuft über hinata Connect.",
+      "apple": "Mit Apple anmelden",
+      "appleHint": "Zeigt den Apple-Button auf der Anmeldeseite und im Konto.",
+      "appleLocked": "Bleibt an, solange Google an ist: Wer Google anbietet, muss auch Apple anbieten.",
+      "google": "Mit Google anmelden",
+      "googleHint": "Nur zusammen mit Apple.",
+      "appleEnabledToast": "Apple ist mit eingeschaltet.",
+      "appleWithGoogle": "Apple wurde mit Google eingeschaltet, weil Google nur zusammen mit Apple angeboten werden darf.",
+      "connectRequired": "Dafür muss dieser Server bei hinata Connect eingeschrieben und seine Domain bestätigt sein.",
+      "googleNotOffered": "hinata Connect bietet diesem Server Google gerade nicht an.",
+      "openConnect": "Zu Connect",
+      "instanceGate": "Die Freigabe ist für die ganze Instanz an: Jede erste Anmeldung mit Apple oder Google wartet auf eine Freigabe.",
+      "domains": "Domains ohne Freigabe",
+      "domainsHint": "Mit Komma getrennt. Zählt nur für Google-Konten einer Organisation; leer lässt alle herein."
+    }
   },
   "audit": {
     "title": "Audit-Protokoll",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "Aufbewahrung für die Strafverfolgung geändert",
       "MODERATION_RULES_VERSION_CREATED": "Neue Fassung der Hausregeln",
       "ACCOUNT_APPROVAL_CHANGED": "Freigabe neuer Konten geändert",
-      "MODERATION_FILTER_CHANGED": "Textprüfung geändert"
+      "MODERATION_FILTER_CHANGED": "Textprüfung geändert",
+      "SOCIAL_SIGN_IN": "Mit Apple oder Google angemeldet",
+      "SOCIAL_LINKED": "Apple oder Google verknüpft",
+      "SOCIAL_UNLINKED": "Apple oder Google getrennt",
+      "SOCIAL_REFUSED": "Anmeldung mit Apple oder Google abgelehnt",
+      "SOCIAL_REVOKE_FAILED": "Apple-Freigabe ließ sich nicht widerrufen"
     },
     "meta": {
       "oldRole": "Vorherige Rolle",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "Füge eine Authenticator-App für einen zweiten Anmeldeschritt hinzu",
       "codes": "Codes",
       "disable": "Deaktivieren",
-      "enable": "Aktivieren"
+      "enable": "Aktivieren",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple oder Google",
+        "link": "Verknüpfen",
+        "unlink": "Trennen",
+        "linked": "Verknüpft",
+        "linkedSince": "Verknüpft seit {{date}}",
+        "notLinked": "Nicht verknüpft",
+        "confirmTitle": "Verknüpfung mit {{provider}} bestätigen",
+        "confirmPassword": "Gib zur Bestätigung dein Passwort ein.",
+        "confirmCode": "Gib zur Bestätigung den Code aus deiner Authenticator-App ein.",
+        "continue": "Bestätigen",
+        "noConfirmation": "Zum Verknüpfen brauchst du ein Passwort. Lege eins fest und versuch es dann noch einmal.",
+        "setPassword": "Passwort festlegen",
+        "unlinkTitle": "{{provider}} trennen?",
+        "unlinkBody": "Du kannst dich danach nicht mehr mit {{provider}} anmelden. Du kannst es später wieder verknüpfen.",
+        "linkedToast": "{{provider}} ist verknüpft.",
+        "linkedToastAny": "Verknüpft.",
+        "unlinkedToast": "{{provider}} ist getrennt.",
+        "relayEmail": "Deine Adresse ist eine private Weiterleitungsadresse von Apple. Apple leitet Mails dorthin an dein Postfach weiter."
+      }
     },
     "sessions": {
       "title": "Aktive Sitzungen",

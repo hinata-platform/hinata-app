@@ -370,7 +370,20 @@
     },
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码",
-    "contact": "联系"
+    "contact": "联系",
+    "social": {
+      "wrongServer": "响应来自另一台服务器。请重试。",
+      "errors": {
+        "forbidden": "此处不允许这种登录方式。",
+        "notOffered": "此服务器目前不提供这种登录方式。",
+        "socialFailed": "登录失败。请重试。",
+        "socialUnavailable": "登录暂时不可用。请稍后重试。",
+        "invalidState": "此登录已过期或已被使用。请重新开始。",
+        "expired": "登录耗时过长。请重新开始。",
+        "sheetFailed": "无法打开登录窗口。请重试。",
+        "browserFailed": "无法打开浏览器。"
+      }
+    }
   },
   "authShell": {
     "heroTitle": "让团队的工作汇聚于此。",
@@ -3732,8 +3745,10 @@
       "confirmBody": "通过 {{ways}}，任何人都可以在无人批准的情况下加入。拥有此类账号的人可以阅读全组织页面和通讯录。根据 DSA，这些内容即被视为公开，你需承担在线平台的义务。",
       "confirm": "无需批准开放",
       "way": {
-        "registration": "注册"
-      }
+        "registration": "注册",
+        "social": "Apple 和 Google"
+      },
+      "social": "使用 Apple 和 Google 登录会在首次登录时直接创建已启用的账户，无需任何人批准。"
     },
     "ssoApproval": {
       "title": "新账号需要审批",
@@ -3791,7 +3806,24 @@
       "resultException": "例外生效：{{words}}。",
       "images": "图片和附件不会被检查，可通过举报处理。"
     },
-    "connectContactMissing": "Hinata Connect 的条款要求提供举报联系方式。请在“内容审核”中填写举报邮箱。"
+    "connectContactMissing": "Hinata Connect 的条款要求提供举报联系方式。请在“内容审核”中填写举报邮箱。",
+    "social": {
+      "title": "使用 Apple 和 Google 登录",
+      "hint": "用户可以使用 Apple 或 Google 创建账户并登录。通过 hinata Connect 运行。",
+      "apple": "通过 Apple 登录",
+      "appleHint": "在登录页和账户中显示 Apple 按钮。",
+      "appleLocked": "只要 Google 开启，此项就保持开启：提供 Google 登录就必须同时提供 Apple 登录。",
+      "google": "通过 Google 登录",
+      "googleHint": "只能与 Apple 一起使用。",
+      "appleEnabledToast": "Apple 也已开启。",
+      "appleWithGoogle": "Apple 已随 Google 一起开启，因为 Google 登录只能与 Apple 登录一起提供。",
+      "connectRequired": "这需要此服务器已加入 hinata Connect，且其域名已验证。",
+      "googleNotOffered": "hinata Connect 目前未向此服务器提供 Google 登录。",
+      "openConnect": "打开 Connect",
+      "instanceGate": "整个实例已开启审批：每次首次使用 Apple 或 Google 登录都需等待批准。",
+      "domains": "无需批准的域名",
+      "domainsHint": "用逗号分隔。仅适用于组织的 Google 账户；留空则允许所有人进入。"
+    }
   },
   "audit": {
     "title": "审计日志",
@@ -4037,7 +4069,12 @@
       "MODERATION_LEGAL_HOLD_CHANGED": "为执法保留的设置已更改",
       "MODERATION_RULES_VERSION_CREATED": "站规新版本",
       "ACCOUNT_APPROVAL_CHANGED": "新账号审批设置已更改",
-      "MODERATION_FILTER_CHANGED": "文本检查已更改"
+      "MODERATION_FILTER_CHANGED": "文本检查已更改",
+      "SOCIAL_SIGN_IN": "通过 Apple 或 Google 登录",
+      "SOCIAL_LINKED": "已关联 Apple 或 Google",
+      "SOCIAL_UNLINKED": "已解除关联 Apple 或 Google",
+      "SOCIAL_REFUSED": "Apple 或 Google 登录被拒绝",
+      "SOCIAL_REVOKE_FAILED": "无法撤销 Apple 授权"
     },
     "meta": {
       "oldRole": "原角色",
@@ -4513,7 +4550,29 @@
       "twoFactorOff": "添加身份验证器应用，作为第二道登录验证",
       "codes": "恢复码",
       "disable": "停用",
-      "enable": "启用"
+      "enable": "启用",
+      "social": {
+        "apple": "Apple",
+        "google": "Google",
+        "any": "Apple 或 Google",
+        "link": "关联",
+        "unlink": "解除关联",
+        "linked": "已关联",
+        "linkedSince": "自 {{date}} 起已关联",
+        "notLinked": "未关联",
+        "confirmTitle": "确认关联 {{provider}}",
+        "confirmPassword": "请输入密码以确认。",
+        "confirmCode": "请输入身份验证器应用中的验证码以确认。",
+        "continue": "确认",
+        "noConfirmation": "关联需要密码。请先设置密码，然后重试。",
+        "setPassword": "设置密码",
+        "unlinkTitle": "解除关联 {{provider}}？",
+        "unlinkBody": "之后将无法使用 {{provider}} 登录。你可以稍后重新关联。",
+        "linkedToast": "已关联 {{provider}}。",
+        "linkedToastAny": "已关联。",
+        "unlinkedToast": "已解除关联 {{provider}}。",
+        "relayEmail": "你的地址是 Apple 的私密中转地址。发送到该地址的邮件会由 Apple 转发到你的收件箱。"
+      }
     },
     "sessions": {
       "title": "活动会话",
