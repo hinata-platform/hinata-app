@@ -1311,11 +1311,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v1.29.0-hinata.1"
-      resolved-ref: "7e7bfe4e3508389d652a949a67fcd7cf3e2b8fb2"
+      ref: "v1.30.0-hinata.1"
+      resolved-ref: "6cca2e49ac523006cdf969f19b9aaad10eb6fdbd"
       url: "https://github.com/hinata-platform/liquid_glass_widgets.git"
     source: git
-    version: "1.29.0"
+    version: "1.30.0"
   listen:
     dependency: transitive
     description:
