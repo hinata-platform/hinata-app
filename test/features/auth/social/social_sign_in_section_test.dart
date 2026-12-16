@@ -33,6 +33,7 @@ void main() {
     SocialButtonTitle title = SocialButtonTitle.signIn,
     String? invite,
     bool enabled = true,
+    List<String> providers = const ['apple'],
   }) async {
     final cubit = SocialSignInCubit(
       repository: repo,
@@ -54,7 +55,7 @@ void main() {
             child: BlocProvider.value(
               value: cubit,
               child: SocialSignInButtons(
-                providers: const ['apple'],
+                providers: providers,
                 title: title,
                 invite: invite,
                 enabled: enabled,
@@ -146,6 +147,71 @@ void main() {
     expect(button.onPressed, isNull);
   });
 
+  testWidgets('Apple comes first, Google second with its own "G"', (
+    tester,
+  ) async {
+    await pump(tester, providers: const ['apple', 'google']);
+
+    final buttons = tester
+        .widgetList<SocialSignInButton>(find.byType(SocialSignInButton))
+        .map((b) => b.provider);
+    expect(buttons, ['apple', 'google']);
+    final logo = tester.widget<Image>(find.byType(Image));
+    expect((logo.image as AssetImage).assetName, googleLogoAsset);
+    expect(logo.excludeFromSemantics, isTrue);
+  });
+
+  testWidgets('the Google button signs in through the Google sheet', (
+    tester,
+  ) async {
+    await pump(tester, providers: const ['google']);
+
+    await tester.tap(find.byType(SocialSignInButton));
+    await tester.pumpAndSettle();
+
+    expect(repo.providers, ['google']);
+    expect(auth.events.single, isA<SsoTokensReceived>());
+  });
+
+  for (final dark in [false, true]) {
+    testWidgets('the Google button wears Google\'s ${dark ? 'dark' : 'light'} '
+        'colours', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: dark ? Brightness.dark : Brightness.light,
+          ),
+          home: Scaffold(
+            body: SocialSignInButton(
+              provider: 'google',
+              title: SocialButtonTitle.signIn,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+
+      final style = tester
+          .widget<FilledButton>(find.byType(FilledButton))
+          .style!;
+      expect(
+        style.backgroundColor!.resolve({}),
+        dark ? const Color(0xFF131314) : const Color(0xFFFFFFFF),
+      );
+      expect(
+        style.side!.resolve({})!.color,
+        dark ? const Color(0xFF8E918F) : const Color(0xFF747775),
+      );
+      expect(
+        tester
+            .widget<Text>(find.text('auth.social.google.signIn'))
+            .style!
+            .color,
+        dark ? const Color(0xFFE3E3E3) : const Color(0xFF1F1F1F),
+      );
+    });
+  }
+
   testWidgets('the button grows with the text instead of clipping it', (
     tester,
   ) async {
@@ -194,6 +260,7 @@ class _FakeRepository implements SocialRepository {
   LoginResult? result;
   ApiFailure? failure;
   final invites = <String?>[];
+  final providers = <String>[];
 
   @override
   Future<String> nonce(String provider) async => 'raw-1';
@@ -205,6 +272,7 @@ class _FakeRepository implements SocialRepository {
     String? invite,
   }) async {
     invites.add(invite);
+    providers.add(provider);
     if (failure != null) throw failure!;
     return result ??
         LoginResult.tokens(

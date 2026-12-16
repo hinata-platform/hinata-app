@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart'
     show AppleLogoPainter;
@@ -10,8 +9,11 @@ import '../../../core/widgets/hive_loader.dart';
 /// Which title a button carries: Apple and Google each name the same three.
 enum SocialButtonTitle { signIn, continueWith, signUp }
 
-/// The Google "G" from Google's sign-in branding kit, used unmodified.
-const googleLogoAsset = 'assets/brand/google/g.svg';
+/// The Google "G" from Google's sign-in branding kit, unmodified: rendered
+/// from the kit's own SVG without the button behind it, at 1x to 4x. The
+/// kit draws the mark with a conic gradient and blur filters, which
+/// flutter_svg cannot paint, so the app carries the rendered pixels.
+const googleLogoAsset = 'assets/branding/google/g.png';
 
 /// Google's button colours from its sign-in branding guidelines.
 abstract final class _GoogleColors {
@@ -89,15 +91,19 @@ class SocialSignInButton extends StatelessWidget {
             height: logoSize,
             child: CustomPaint(painter: AppleLogoPainter(color: ink)),
           )
-        : SvgPicture.asset(
+        : Image.asset(
             googleLogoAsset,
             width: logoSize,
             height: logoSize,
+            filterQuality: FilterQuality.medium,
             excludeFromSemantics: true,
           );
     // The button's own semantics carry the title; the logo says nothing.
     return FilledButton(
       onPressed: onPressed,
+      // Flat brand colour: none of the app's gloss, rim of light or shadow,
+      // which neither Apple's nor Google's guidelines allow. A capsule on one
+      // line; a rounded rectangle, not an egg, once large text wraps.
       style: FilledButton.styleFrom(
         backgroundColor: fill,
         foregroundColor: ink,
@@ -105,26 +111,46 @@ class SocialSignInButton extends StatelessWidget {
         disabledForegroundColor: ink.withValues(alpha: 0.7),
         minimumSize: const Size(44, 52),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        side: stroke == null ? null : BorderSide(color: stroke),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+        side: stroke == null ? BorderSide.none : BorderSide(color: stroke),
         elevation: 0,
+        shadowColor: Colors.transparent,
+        backgroundBuilder: (context, states, child) => child!,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // The logo is not mirrored in right-to-left layouts: it is a mark.
-          ExcludeSemantics(
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: logo,
+      child: _DisabledFade(
+        // The title and logo carry their own colour, so the button's disabled
+        // foreground never reaches them; a sign-in under way keeps its
+        // spinner at full strength.
+        faded: onPressed == null && !busy,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // The logo is not mirrored in right-to-left layouts: it is a mark.
+            ExcludeSemantics(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: logo,
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(label, style: textStyle, textAlign: TextAlign.center),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(label, style: textStyle, textAlign: TextAlign.center),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _DisabledFade extends StatelessWidget {
+  const _DisabledFade({required this.faded, required this.child});
+
+  final bool faded;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      faded ? Opacity(opacity: 0.5, child: child) : child;
 }
