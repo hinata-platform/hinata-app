@@ -59,6 +59,27 @@ class PlatformFlags {
   static const shiftPlanning = 'shift_planning';
 }
 
+/// Sign-in with Apple and Google (HP-25): the providers this app knows, in
+/// the order they are shown, Apple first.
+const socialProviderOrder = ['apple', 'google'];
+
+/// The providers in `/api/v1/meta` `socialSignIn {enabled, providers}`, with
+/// App Review guideline 4.8 applied here as well as on the server: Google is
+/// only ever offered together with Apple. A server that reports Google alone
+/// (an old or changed self-hosted one) gets no social button at all. A server
+/// that predates the field, or sends anything malformed, offers nothing.
+List<String> coupledSocialProviders(Object? json) {
+  if (json is! Map || json['enabled'] != true) return const [];
+  final providers = json['providers'];
+  if (providers is! List) return const [];
+  final offered = [
+    for (final p in socialProviderOrder)
+      if (providers.contains(p)) p,
+  ];
+  if (!offered.contains('apple')) return const [];
+  return List.unmodifiable(offered);
+}
+
 /// Server metadata from GET /api/v1/meta (version gate, branding, flags).
 class ServerMeta extends Equatable {
   const ServerMeta({
@@ -82,6 +103,7 @@ class ServerMeta extends Equatable {
     this.defaultDeadlineBasis = RelativeDateBasis.calendar,
     this.shiftPlanningAvailable = true,
     this.moderation = const ModerationMeta(),
+    this.socialProviders = const [],
   });
 
   final String serverVersion;
@@ -135,6 +157,11 @@ class ServerMeta extends Equatable {
   /// Reporting, blocking and the operator's contact for reports (HIN-26).
   final ModerationMeta moderation;
 
+  /// Sign-in with Apple and Google the server offers (HP-25): `[]`,
+  /// `['apple']` or `['apple', 'google']`, never Google alone, see
+  /// [coupledSocialProviders]. Empty on a server that predates the field.
+  final List<String> socialProviders;
+
   factory ServerMeta.fromJson(Map<String, dynamic> json) => ServerMeta(
     serverVersion: json['serverVersion'] as String? ?? '0.0.0',
     minAppVersion: json['minAppVersion'] as String? ?? '0.0.0',
@@ -166,6 +193,7 @@ class ServerMeta extends Equatable {
     moderation: json['moderation'] is Map<String, dynamic>
         ? ModerationMeta.fromJson(json['moderation'] as Map<String, dynamic>)
         : const ModerationMeta(),
+    socialProviders: coupledSocialProviders(json['socialSignIn']),
   );
 
   bool isFlagEnabled(String flag) => featureFlags[flag] ?? false;
@@ -229,6 +257,7 @@ class ServerMeta extends Equatable {
     defaultDeadlineBasis,
     shiftPlanningAvailable,
     moderation,
+    socialProviders,
   ];
 }
 
