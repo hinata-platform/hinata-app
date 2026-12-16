@@ -4,6 +4,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart'
     show AppleLogoPainter;
 
 import '../../../core/i18n/i18n.dart';
+import '../../../core/theme/app_type.dart';
 import '../../../core/widgets/hive_loader.dart';
 
 /// Which title a button carries: Apple and Google each name the same three.
@@ -70,7 +71,7 @@ class SocialSignInButton extends StatelessWidget {
     // system font in medium weight serves both where no brand font is bundled.
     final textStyle = TextStyle(
       fontFamily: 'CupertinoSystemText',
-      fontSize: 16,
+      fontSize: AppType.title,
       fontWeight: apple ? FontWeight.w600 : FontWeight.w500,
       color: ink,
       height: 1.25,
