@@ -379,6 +379,8 @@ class _AdminViewState extends State<_AdminView> {
                 section: current,
                 settings: settings,
                 onOpenTimeTracking: _openTimeTracking(context),
+                onOpenConnect: () =>
+                    _selectSection(_AdminSection.connect, mobile: true),
                 onSave: _save,
               ),
             );
@@ -609,11 +611,16 @@ class _MobileDetailView extends StatelessWidget {
     required this.section,
     required this.settings,
     required this.onOpenTimeTracking,
+    required this.onOpenConnect,
     required this.onSave,
   });
 
   final _AdminSection section;
   final Map<String, dynamic> settings;
+
+  /// Opens Admin → Connect, for the App section's sign-in with Apple and
+  /// Google, which needs Connect first.
+  final VoidCallback onOpenConnect;
 
   /// The Save action, for a card whose one button changes the draft and saves
   /// it at once.
@@ -654,6 +661,7 @@ class _MobileDetailView extends StatelessWidget {
     _AdminSection.app => AdminAppSection(
       settings: settings,
       onOpenTimeTracking: onOpenTimeTracking,
+      onOpenConnect: onOpenConnect,
       shiftPlanningAvailable: _shiftPlanningAvailable(context),
     ),
     _AdminSection.authentication => AdminSsoSection(settings: settings),
@@ -757,6 +765,7 @@ class _WideAdminShell extends StatelessWidget {
     _AdminSection.app => AdminAppSection(
       settings: settings,
       onOpenTimeTracking: onOpenTimeTracking,
+      onOpenConnect: () => onSectionChanged(_AdminSection.connect),
       shiftPlanningAvailable: _shiftPlanningAvailable(context),
     ),
     _AdminSection.authentication => AdminSsoSection(settings: settings),

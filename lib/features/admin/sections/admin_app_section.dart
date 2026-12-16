@@ -10,6 +10,7 @@ import '../admin_cards.dart';
 import '../admin_form_helpers.dart';
 import '../policy_controls.dart' show PolicySwitch;
 import 'admin_moderation_entry.dart' show OpenWayLine, registrationIsOpen;
+import 'admin_social_section.dart';
 import '../../../core/theme/app_type.dart';
 
 /// Platform settings served to the apps via /api/v1/meta: the minimum required
@@ -20,8 +21,12 @@ class AdminAppSection extends StatefulWidget {
     super.key,
     required this.settings,
     this.onOpenTimeTracking,
+    this.onOpenConnect,
     this.shiftPlanningAvailable = true,
   });
+
+  /// Opens Admin → Connect, which sign-in with Apple and Google needs first.
+  final VoidCallback? onOpenConnect;
 
   final Map<String, dynamic> settings;
 
@@ -171,6 +176,11 @@ class _AdminAppSectionState extends State<AdminAppSection> {
               const OpenWayLine(way: OpenWay(way: 'registration')),
             ],
           ],
+        ),
+        'social': AdminSocialCard(
+          settings: widget.settings,
+          onChanged: () => setState(() {}),
+          onOpenConnect: widget.onOpenConnect,
         ),
         'platform': AdminSectionCard(
           icon: LucideIcons.slidersHorizontal,

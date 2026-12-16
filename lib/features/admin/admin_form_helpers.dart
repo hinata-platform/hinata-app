@@ -377,7 +377,10 @@ class AdminToggle extends StatelessWidget {
 
   final String label;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null while the switch cannot be moved: the row then reads as disabled
+  /// and a tap does nothing.
+  final ValueChanged<bool>? onChanged;
   final String? subtitle;
 
   @override
@@ -389,7 +392,7 @@ class AdminToggle extends StatelessWidget {
       child: MergeSemantics(
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
-          onTap: () => onChanged(!value),
+          onTap: onChanged == null ? null : () => onChanged!(!value),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(

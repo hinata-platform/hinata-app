@@ -30,12 +30,12 @@ class AccountEntryCubit extends Cubit<AccountEntry?> {
 
 /// The name of [way] in a sentence: the registration, or the provider by the
 /// name its sign-in button shows.
-String openWayName(BuildContext context, OpenWay way) =>
-    way.way == 'registration'
-    ? context.t('admin.entry.way.registration')
-    : (way.name == null || way.name!.isEmpty
-          ? way.way.toUpperCase()
-          : way.name!);
+String openWayName(BuildContext context, OpenWay way) => switch (way.way) {
+  'registration' => context.t('admin.entry.way.registration'),
+  'social' => context.t('admin.entry.way.social'),
+  _ =>
+    way.name == null || way.name!.isEmpty ? way.way.toUpperCase() : way.name!,
+};
 
 /// One sentence per way that lets people in without approval.
 String openWaySentence(BuildContext context, OpenWay way) =>
@@ -52,7 +52,9 @@ void requireApprovalIn(Map<String, dynamic> settings, List<OpenWay> ways) {
   Map<String, dynamic> block(String name) =>
       (settings[name] ??= <String, dynamic>{}) as Map<String, dynamic>;
   for (final way in ways) {
-    if (way.way == 'registration') {
+    // Sign-in with Apple and Google has no approval of its own: it closes
+    // with the instance-wide one, as the server does it (HP-24).
+    if (way.way == 'registration' || way.way == 'social') {
       block('app')['requireAdminApproval'] = true;
     } else {
       block(way.way)['requireApproval'] = true;
