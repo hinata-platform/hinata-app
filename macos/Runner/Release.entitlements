@@ -6,11 +6,17 @@
 	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
-	<!-- Keychain access for flutter_secure_storage (auth tokens live in the
-	     Keychain). Empty array = the app's default access group; no App Group or
-	     special provisioning required, so it's safe in both debug and release. -->
+	<!-- Keychain access. The app's own group comes FIRST: the first entry is
+	     the default group, where flutter_secure_storage keeps the auth tokens,
+	     and it is the group the empty array used to mean, so stored sessions
+	     stay where they are. The second is the one Google's sign-in SDK needs
+	     on macOS (HP-25); without it Google's sheet fails with a keychain error.
+	     Release only: the ad-hoc debug signing cannot carry team groups. -->
 	<key>keychain-access-groups</key>
-	<array/>
+	<array>
+		<string>$(AppIdentifierPrefix)com.ahmadre.hinata</string>
+		<string>$(AppIdentifierPrefix)com.google.GIDSignIn</string>
+	</array>
 	<!-- Voice comments: record from the microphone. -->
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
@@ -37,6 +43,12 @@
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.ahmadre.hinata</string>
+	</array>
+	<!-- Sign in with Apple (HP-25). The App ID and its profiles carry the
+	     capability (fastlane match). -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
 	</array>
 </dict>
 </plist>

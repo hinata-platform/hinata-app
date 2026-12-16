@@ -45,7 +45,22 @@
 				<string>hinata</string>
 			</array>
 		</dict>
+		<!-- Google's sign-in comes back to the reversed iOS client ID (HP-25). -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.502636521814-32vf9g44drmbpt8c34novhmjjtorhbk9</string>
+			</array>
+		</dict>
 	</array>
+	<!-- Google's public client IDs for the native sign-in (HP-25,
+	     social-sign-in/IDS.md); the app passes the same values in code. -->
+	<key>GIDClientID</key>
+	<string>502636521814-32vf9g44drmbpt8c34novhmjjtorhbk9.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>502636521814-s7j0b43r2nfev7i52tmno07od80a2g97.apps.googleusercontent.com</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleVersion</key>

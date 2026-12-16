@@ -29,5 +29,11 @@
 	<array>
 		<string>applinks:connect.hinata.ahmadre.com</string>
 	</array>
+	<!-- Sign in with Apple (HP-25). The App ID and its profiles carry the
+	     capability (fastlane match). -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
 </dict>
 </plist>

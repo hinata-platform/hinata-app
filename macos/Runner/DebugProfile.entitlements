@@ -32,7 +32,10 @@
 	     They live only in Release.entitlements, which the fastlane distribution
 	     build signs manually with the matching profile. Consequence: FCM push and
 	     universal links don't work in a local macOS debug run (fine for dev);
-	     re-adding either here breaks `flutter run -d macos` again. -->
+	     re-adding either here breaks `flutter run -d macos` again. The same holds
+	     for Sign in with Apple and the keychain group Google's sign-in needs
+	     (HP-25): a local debug run shows the sheets' error, test them in a
+	     signed build. -->
 	<!-- The one record the app writes for its widgets on the desktop and in
 	     Notification Center (HIN-108), shared with HinataWidgetsMac only. -->
 	<key>com.apple.security.application-groups</key>
