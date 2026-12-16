@@ -46,6 +46,18 @@ class SsoTokensReceived extends AuthEvent {
   final String refreshToken;
 }
 
+/// A sign-in that needs the second factor before it counts: a sign-in with
+/// Apple or Google, natively or through the browser (HP-25). The login screen
+/// then asks for the code, as after a password.
+class TwoFactorChallenged extends AuthEvent {
+  const TwoFactorChallenged(this.mfaToken);
+
+  final String mfaToken;
+
+  @override
+  List<Object?> get props => [mfaToken];
+}
+
 class LogoutRequested extends AuthEvent {
   const LogoutRequested();
 }
@@ -100,6 +112,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<LoginSubmitted>(_onLogin, transformer: droppable());
     on<TwoFactorSubmitted>(_onTwoFactor, transformer: droppable());
     on<SsoTokensReceived>(_onSsoTokens, transformer: droppable());
+    on<TwoFactorChallenged>(
+      (event, emit) => emit(
+        AuthState(
+          status: AuthStatus.twoFactorRequired,
+          mfaToken: event.mfaToken,
+        ),
+      ),
+    );
     on<LogoutRequested>(_onLogout);
   }
 

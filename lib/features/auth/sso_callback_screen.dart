@@ -183,6 +183,13 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
       // this screen mid-request, dropping the tokens here would waste the one
       // redemption the code has and strand the user.
       _auth.add(SsoTokensReceived(pair.access, pair.refresh));
+    } on SsoTwoFactorRequired catch (challenge) {
+      // Apple or Google signed in an account with two-factor: the code is
+      // asked for on the login screen, as after a password.
+      _handoffAttempts[code] = true;
+      await _auth.storage.clearPendingSsoVerifier();
+      _auth.add(TwoFactorChallenged(challenge.mfaToken));
+      _toSecondStep();
     } catch (_) {
       // Invalid / expired / replayed code, or the exchange never reached the
       // server. Either way this sign-in is over — send the user back to the
@@ -190,6 +197,15 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
       _handoffAttempts[code] = false;
       _bail('auth.ssoExchangeFailed');
     }
+  }
+
+  /// Leaves for the login screen's second step: no reason, nothing failed.
+  void _toSecondStep() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _watchdog?.cancel();
+      GoRouter.of(context).go('/login');
+    });
   }
 
   /// Leaves the callback screen for `/login`, carrying [reason] so the login

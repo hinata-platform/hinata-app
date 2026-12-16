@@ -124,6 +124,30 @@ void main() {
     expect(find.text('login-screen'), findsOneWidget);
   });
 
+  testWidgets('an account with two-factor goes to the second step on /login', (
+    tester,
+  ) async {
+    final router = await pumpCallback(
+      tester,
+      _FakeAuthRepository(
+        onExchange: () => throw const SsoTwoFactorRequired('mfa-1'),
+      ),
+      code: 'social-code',
+    );
+    await advance(tester);
+
+    expect(location(router), '/login');
+    expect(
+      router.routerDelegate.currentConfiguration.uri.queryParameters,
+      isNot(contains('ssoError')),
+    );
+    final auth = tester.element(find.text('login-screen')).read<AuthBloc>();
+    expect(auth.state.status, AuthStatus.twoFactorRequired);
+    expect(auth.state.mfaToken, 'mfa-1');
+    // The handoff is over: a second delivery of the link redeems nothing.
+    expect(storage.pendingSsoVerifier(), isNull);
+  });
+
   testWidgets('an exchange that fails on the transport still leaves', (
     tester,
   ) async {

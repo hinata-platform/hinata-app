@@ -284,6 +284,9 @@ dependencies:
   hinata_device_lock:
     path: packages/hinata_device_lock
   timezone: ^0.11.2
+  sign_in_with_apple: ^8.2.0
+  google_sign_in: ^7.2.0
+  google_sign_in_platform_interface: ^3.1.0
 
 dependency_overrides:
   # super_native_extensions 0.9.1, the newest stable release behind

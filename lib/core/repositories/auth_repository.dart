@@ -42,6 +42,11 @@ class AuthRepository {
   /// for the real token pair, with the [verifier] whose challenge started the
   /// sign-in. The tokens travel only in this POST response body over TLS —
   /// never in a URL — so they can't leak into history/proxy logs.
+  ///
+  /// After a sign-in with Apple or Google into an account with two-factor, the
+  /// server answers with only an mfa token: that throws
+  /// [SsoTwoFactorRequired], for the caller to send the person to the second
+  /// step instead of signing them in.
   Future<({String access, String refresh})> exchangeSso(
     String code,
     String verifier,
@@ -52,6 +57,10 @@ class AuthRepository {
               body: {'code': code, 'verifier': verifier},
             )
             as Map<String, dynamic>;
+    final mfaToken = data['mfaToken'];
+    if (mfaToken is String && mfaToken.isNotEmpty) {
+      throw SsoTwoFactorRequired(mfaToken);
+    }
     return (
       access: data['accessToken'] as String,
       refresh: data['refreshToken'] as String,
@@ -199,4 +208,12 @@ class AuthRepository {
               ))
               as Map<String, dynamic>)['redirectUri']
           as String;
+}
+
+/// The handoff signed in an account with two-factor: [mfaToken] completes it
+/// at `/api/v1/auth/2fa` with a code, as after a password sign-in (HP-25).
+class SsoTwoFactorRequired implements Exception {
+  const SsoTwoFactorRequired(this.mfaToken);
+
+  final String mfaToken;
 }
