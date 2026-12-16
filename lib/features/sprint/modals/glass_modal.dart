@@ -2221,22 +2221,27 @@ class _GlassToastState extends State<_GlassToast>
                               ],
                               if (widget.actionLabel != null) ...[
                                 const SizedBox(width: 12),
-                                Semantics(
-                                  button: true,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(8),
-                                    onTap: _handleAction,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 4,
-                                      ),
-                                      child: Text(
-                                        widget.actionLabel!,
-                                        style: TextStyle(
-                                          fontSize: AppType.label,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.accentInk,
+                                // Flexible like the message: a long label, a
+                                // long language or large text wraps instead of
+                                // pushing the row past the toast's edge.
+                                Flexible(
+                                  child: Semantics(
+                                    button: true,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(8),
+                                      onTap: _handleAction,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        child: Text(
+                                          widget.actionLabel!,
+                                          style: TextStyle(
+                                            fontSize: AppType.label,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.accentInk,
+                                          ),
                                         ),
                                       ),
                                     ),

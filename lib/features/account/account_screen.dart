@@ -50,6 +50,7 @@ import 'notification_schedule_row.dart';
 import 'time_preferences_section.dart';
 import 'pat_section.dart';
 import 'shift_feed_section.dart';
+import 'social_links_section.dart';
 import 'twofa_modals.dart';
 import 'package:hinata/core/widgets/user_pronouns.dart';
 import '../../core/theme/app_type.dart';
@@ -1193,6 +1194,13 @@ class _AccountScreenState extends State<_AccountBody> {
               icon: LucideIcons.keyRound,
               onPressed: _resetPassword,
             ),
+          ),
+          // Sign-in with Apple and Google (HP-25): nothing here while the
+          // server offers neither and nothing is linked.
+          SocialLinksSection(
+            email: me.email,
+            twoFactorOn: me.twoFactor.enabled,
+            onPasswordReset: _resetPassword,
           ),
         ],
         Divider(height: 1, color: AppColors.hairline2),

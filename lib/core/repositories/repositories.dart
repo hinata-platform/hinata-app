@@ -24,6 +24,7 @@ import 'org_settings_repository.dart';
 import 'project_repository.dart';
 import 'search_repository.dart';
 import 'shift_repository.dart';
+import 'social_repository.dart';
 import 'sprint_repository.dart';
 import 'team_repository.dart';
 import 'time_report_repository.dart';
@@ -57,6 +58,7 @@ export 'sprint_repository.dart';
 export 'team_repository.dart';
 export 'time_report_repository.dart';
 export 'time_repository.dart';
+export 'social_repository.dart';
 export 'time_usage_repository.dart';
 export 'timesheet_repository.dart';
 export 'user_repository.dart';
@@ -96,6 +98,7 @@ class HinataRepositories {
       git: GitRepository(api),
       shifts: ApiShiftRepository(api),
       moderation: ModerationRepository(api),
+      social: SocialRepository(api),
     );
   }
 
@@ -128,7 +131,11 @@ class HinataRepositories {
     required this.git,
     required this.shifts,
     required this.moderation,
+    required this.social,
   });
+
+  /// Sign-in with Apple and Google, and linking them to an account (HP-25).
+  final SocialRepository social;
 
   final MetaRepository meta;
   final AuthRepository auth;

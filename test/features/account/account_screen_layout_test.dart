@@ -12,6 +12,10 @@ import 'package:hinata/core/models/account_models.dart';
 import 'package:hinata/core/models/core_models.dart';
 import 'package:hinata/core/repositories/account_repository.dart';
 import 'package:hinata/core/repositories/meta_repository.dart';
+import 'package:hinata/core/repositories/social_repository.dart';
+import 'package:hinata/core/platform/native_social_client.dart';
+import 'package:hinata/core/api/api_client.dart';
+import 'package:hinata/core/models/social_models.dart';
 import 'package:hinata/core/storage/app_storage.dart';
 import 'package:hinata/core/theme/app_colors.dart';
 import 'package:hinata/core/widgets/settings_split.dart';
@@ -64,6 +68,8 @@ void main() {
           providers: [
             RepositoryProvider<AccountRepository>.value(value: account),
             RepositoryProvider<AppStorage>.value(value: storage),
+            RepositoryProvider<SocialRepository>.value(value: _NoSocial()),
+            RepositoryProvider<NativeSocialClient>.value(value: _NoSheets()),
           ],
           child: MultiBlocProvider(
             providers: [
@@ -270,4 +276,21 @@ class _MemoryStorage implements Storage {
   Future<void> clear() async => _values.clear();
   @override
   Future<void> close() async {}
+}
+
+/// A server without social sign-in: the security card shows no rows for it.
+class _NoSocial implements SocialRepository {
+  @override
+  Future<SocialLinks> links() async =>
+      throw ApiFailure('nope', statusCode: 404);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} is not faked');
+}
+
+class _NoSheets implements NativeSocialClient {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName} is not faked');
 }

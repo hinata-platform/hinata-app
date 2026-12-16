@@ -60,3 +60,14 @@ List<String> visibleSocialProviders(
   ];
   return visible.contains('apple') ? List.unmodifiable(visible) : const [];
 }
+
+/// [socialRouteFor] on the platform this app runs on.
+SocialRoute Function(String provider) socialRouter({
+  required bool officialBuild,
+}) =>
+    (provider) => socialRouteFor(
+      provider,
+      defaultTargetPlatform,
+      isWeb: kIsWeb,
+      officialBuild: officialBuild,
+    );

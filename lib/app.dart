@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:app_links/app_links.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hinata/core/theme/glass_ceiling.dart';
@@ -23,6 +24,7 @@ import 'core/blocs/timer_cubit.dart';
 import 'core/i18n/i18n.dart';
 import 'core/notifications/fcm_service.dart';
 import 'core/notifications/wns_channel.dart';
+import 'core/platform/native_social_client.dart';
 import 'core/repositories/repositories.dart';
 import 'core/router/app_router.dart';
 import 'core/router/deep_link_gate.dart';
@@ -895,6 +897,15 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
         RepositoryProvider<MetaRepository>.value(value: domains.meta),
         RepositoryProvider<AuthRepository>.value(value: domains.auth),
         RepositoryProvider<AccountRepository>.value(value: domains.account),
+        RepositoryProvider<SocialRepository>.value(value: domains.social),
+        RepositoryProvider<NativeSocialClient>(
+          create: (_) => PluginNativeSocialClient(
+            isApplePlatform:
+                !kIsWeb &&
+                (defaultTargetPlatform == TargetPlatform.iOS ||
+                    defaultTargetPlatform == TargetPlatform.macOS),
+          ),
+        ),
         RepositoryProvider<UserRepository>.value(value: domains.users),
         RepositoryProvider<ProjectRepository>.value(value: domains.projects),
         RepositoryProvider<IssueRepository>.value(value: domains.issues),

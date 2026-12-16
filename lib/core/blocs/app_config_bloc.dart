@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config/runtime_config.dart';
+import '../platform/native_social_client.dart' show HinataSocialClients;
 import '../repositories/meta_repository.dart';
 import '../models/core_models.dart';
 import '../models/server_profile.dart';
@@ -76,6 +77,7 @@ class AppConfigState extends Equatable {
     this.meta,
     this.appVersion = '1.0.0',
     this.errorKey,
+    this.officialBuild = false,
   });
 
   final AppConfigStatus status;
@@ -83,20 +85,32 @@ class AppConfigState extends Equatable {
   final String appVersion;
   final String? errorKey;
 
+  /// Whether this is the official build, the only one Apple's and Google's
+  /// native sheets are registered for (HP-25, SPEC 6.7 point 9).
+  final bool officialBuild;
+
   AppConfigState copyWith({
     AppConfigStatus? status,
     ServerMeta? meta,
     String? appVersion,
     String? errorKey,
+    bool? officialBuild,
   }) => AppConfigState(
     status: status ?? this.status,
     meta: meta ?? this.meta,
     appVersion: appVersion ?? this.appVersion,
     errorKey: errorKey,
+    officialBuild: officialBuild ?? this.officialBuild,
   );
 
   @override
-  List<Object?> get props => [status, meta, appVersion, errorKey];
+  List<Object?> get props => [
+    status,
+    meta,
+    appVersion,
+    errorKey,
+    officialBuild,
+  ];
 }
 
 class AppConfigBloc extends Bloc<AppConfigEvent, AppConfigState> {
@@ -155,12 +169,15 @@ class AppConfigBloc extends Bloc<AppConfigEvent, AppConfigState> {
   ) async {
     final info = await PackageInfo.fromPlatform();
     final version = info.version;
+    final official =
+        !kIsWeb && info.packageName == HinataSocialClients.officialAppId;
     if (storage.serverUrl == null) {
       if (_effectiveDefaultServer.isEmpty) {
         emit(
           state.copyWith(
             status: AppConfigStatus.needsServerUrl,
             appVersion: version,
+            officialBuild: official,
           ),
         );
         return;
@@ -168,7 +185,11 @@ class AppConfigBloc extends Bloc<AppConfigEvent, AppConfigState> {
       await storage.setServerUrl(_effectiveDefaultServer);
     }
     emit(
-      state.copyWith(status: AppConfigStatus.connecting, appVersion: version),
+      state.copyWith(
+        status: AppConfigStatus.connecting,
+        appVersion: version,
+        officialBuild: official,
+      ),
     );
     await _verify(emit);
   }
