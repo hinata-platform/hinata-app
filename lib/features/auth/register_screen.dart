@@ -21,6 +21,8 @@ import '../sprint/modals/glass_modal.dart'
     show showGlassToast, showGlassErrorToast, GlassToastKind;
 import 'auth_shell.dart';
 import 'auth_flow_cubit.dart';
+import 'social/social_buttons.dart' show SocialButtonTitle;
+import 'social/social_sign_in_section.dart';
 import '../../core/theme/app_type.dart';
 import '../../core/util/published_link.dart';
 
@@ -299,6 +301,29 @@ class _RegisterScreenState extends State<_RegisterScreenBody> {
                     )
                   : Text(context.t('register.submit')),
             ),
+            // Apple and Google (HP-25): an account in one tap instead of
+            // the form.
+            if (visibleSocialProvidersOf(context).isNotEmpty) ...[
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      context.t('auth.or'),
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SocialSignInSection(
+                title: SocialButtonTitle.signUp,
+                enabled: !_submitting,
+              ),
+            ],
             const SizedBox(height: 8),
             // A wrap: at a large text size the question and the button do
             // not fit on one line of a phone.

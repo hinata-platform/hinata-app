@@ -382,6 +382,16 @@
         "expired": "サインインに時間がかかりすぎました。もう一度やり直してください。",
         "sheetFailed": "サインイン画面を開けませんでした。もう一度お試しください。",
         "browserFailed": "ブラウザを開けませんでした。"
+      },
+      "apple": {
+        "signIn": "Appleでサインイン",
+        "continue": "Appleで続ける",
+        "signUp": "Appleでサインアップ"
+      },
+      "google": {
+        "signIn": "Google でログイン",
+        "continue": "Google で続行",
+        "signUp": "Google で登録"
       }
     }
   },

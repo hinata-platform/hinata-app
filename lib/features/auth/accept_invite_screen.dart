@@ -17,6 +17,8 @@ import '../../core/widgets/hive_loader.dart';
 import '../sprint/modals/glass_modal.dart' show showGlassErrorToast;
 import 'auth_shell.dart';
 import 'auth_flow_cubit.dart';
+import 'social/social_buttons.dart' show SocialButtonTitle;
+import 'social/social_sign_in_section.dart';
 import 'sso_launch.dart';
 
 /// Lands here from the invitation deep link (web URL or `hinata://invite`).
@@ -239,6 +241,8 @@ class _AcceptInviteScreenState extends State<_AcceptInviteScreenBody> {
       (AppConfigBloc b) => b.state.meta?.localAuthEnabled ?? true,
     );
     final busy = _submitting || _launchingSsoId != null;
+    // Apple and Google (HP-25) come before the SSO providers.
+    final social = visibleSocialProvidersOf(context).isNotEmpty;
     return Form(
       key: _formKey,
       // Lets a password manager capture the new password (and offer to save it
@@ -335,7 +339,7 @@ class _AcceptInviteScreenState extends State<_AcceptInviteScreenBody> {
                     : Text(context.t('invite.createAccount')),
               ),
             ],
-            if (localAuth && _providers.isNotEmpty) ...[
+            if (localAuth && (social || _providers.isNotEmpty)) ...[
               const SizedBox(height: 18),
               Row(
                 children: [
@@ -351,7 +355,15 @@ class _AcceptInviteScreenState extends State<_AcceptInviteScreenBody> {
                 ],
               ),
             ],
-            if (_providers.isNotEmpty) const SizedBox(height: 12),
+            if (social) ...[
+              const SizedBox(height: 12),
+              SocialSignInSection(
+                title: SocialButtonTitle.continueWith,
+                invite: widget.token,
+                enabled: !busy,
+              ),
+            ],
+            if (_providers.isNotEmpty) SizedBox(height: social ? 10 : 12),
             for (final provider in _providers)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -376,7 +388,7 @@ class _AcceptInviteScreenState extends State<_AcceptInviteScreenBody> {
               ),
             // SSO is the only way in here, so a lookup that failed or found
             // nothing must say so: silence would be a dead end.
-            if (!localAuth && _providers.isEmpty) ...[
+            if (!localAuth && !social && _providers.isEmpty) ...[
               const SizedBox(height: 16),
               Text(
                 context.t(

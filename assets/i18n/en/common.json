@@ -382,6 +382,16 @@
         "expired": "Signing in took too long. Please start again.",
         "sheetFailed": "The sign-in window could not open. Please try again.",
         "browserFailed": "The browser could not be opened."
+      },
+      "apple": {
+        "signIn": "Sign in with Apple",
+        "continue": "Continue with Apple",
+        "signUp": "Sign up with Apple"
+      },
+      "google": {
+        "signIn": "Sign in with Google",
+        "continue": "Continue with Google",
+        "signUp": "Sign up with Google"
       }
     }
   },

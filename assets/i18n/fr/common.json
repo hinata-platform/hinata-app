@@ -382,6 +382,16 @@
         "expired": "La connexion a pris trop de temps. Veuillez recommencer.",
         "sheetFailed": "La fenêtre de connexion n’a pas pu s’ouvrir. Veuillez réessayer.",
         "browserFailed": "Le navigateur n’a pas pu s’ouvrir."
+      },
+      "apple": {
+        "signIn": "Se connecter avec Apple",
+        "continue": "Continuer avec Apple",
+        "signUp": "S’inscrire avec Apple"
+      },
+      "google": {
+        "signIn": "Se connecter avec Google",
+        "continue": "Continuer avec Google",
+        "signUp": "S’inscrire avec Google"
       }
     }
   },

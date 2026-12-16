@@ -21,6 +21,8 @@ import '../sprint/modals/glass_modal.dart' show showGlassErrorToast;
 import 'auth_shell.dart';
 import 'auth_flow_cubit.dart';
 import 'sso_errors.dart';
+import 'social/social_buttons.dart' show SocialButtonTitle;
+import 'social/social_sign_in_section.dart';
 import 'sso_launch.dart';
 import '../../core/theme/app_type.dart';
 
@@ -262,6 +264,8 @@ class _LoginScreenState extends State<_LoginScreenBody>
             // While any login is in flight every button is disabled, so a
             // second flow can't start on top of the first.
             final busy = passwordBusy || _launchingSsoId != null;
+            // Apple and Google (HP-25) come before the SSO providers.
+            final social = visibleSocialProvidersOf(context).isNotEmpty;
             return AuthGlassCard(
               child: Form(
                 key: _formKey,
@@ -373,7 +377,7 @@ class _LoginScreenState extends State<_LoginScreenBody>
                       ],
                       // The "or" divider only makes sense when both local
                       // sign-in and SSO are offered.
-                      if (localAuth && _providers.isNotEmpty) ...[
+                      if (localAuth && (social || _providers.isNotEmpty)) ...[
                         const SizedBox(height: 18),
                         Row(
                           children: [
@@ -393,10 +397,17 @@ class _LoginScreenState extends State<_LoginScreenBody>
                           ],
                         ),
                       ],
+                      if (social) ...[
+                        const SizedBox(height: 12),
+                        SocialSignInSection(
+                          title: SocialButtonTitle.signIn,
+                          enabled: !busy,
+                        ),
+                      ],
                       // SSO buttons are shown whenever a provider exists,
                       // including SSO-only mode (localAuth == false).
                       if (_providers.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        SizedBox(height: social ? 10 : 12),
                         for (final provider in _providers)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
@@ -473,6 +484,7 @@ class _LoginScreenState extends State<_LoginScreenBody>
                       // SSO-only, and the server really did answer "none" — the
                       // user has no way to sign in; point them at their admin.
                       if (!localAuth &&
+                          !social &&
                           _providers.isEmpty &&
                           _ssoDiscovery == _SsoDiscovery.done) ...[
                         const SizedBox(height: 16),

@@ -382,6 +382,16 @@
         "expired": "登录耗时过长。请重新开始。",
         "sheetFailed": "无法打开登录窗口。请重试。",
         "browserFailed": "无法打开浏览器。"
+      },
+      "apple": {
+        "signIn": "通过Apple登录",
+        "continue": "通过Apple继续",
+        "signUp": "通过Apple注册"
+      },
+      "google": {
+        "signIn": "使用 Google 账号登录",
+        "continue": "使用 Google 账号继续",
+        "signUp": "使用 Google 账号注册"
       }
     }
   },

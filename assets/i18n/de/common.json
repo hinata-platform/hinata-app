@@ -382,6 +382,16 @@
         "expired": "Die Anmeldung hat zu lange gedauert. Bitte starte sie neu.",
         "sheetFailed": "Das Anmeldefenster ließ sich nicht öffnen. Bitte versuch es noch einmal.",
         "browserFailed": "Der Browser ließ sich nicht öffnen."
+      },
+      "apple": {
+        "signIn": "Mit Apple anmelden",
+        "continue": "Mit Apple fortfahren",
+        "signUp": "Mit Apple registrieren"
+      },
+      "google": {
+        "signIn": "Über Google anmelden",
+        "continue": "Weiter mit Google",
+        "signUp": "Über Google registrieren"
       }
     }
   },

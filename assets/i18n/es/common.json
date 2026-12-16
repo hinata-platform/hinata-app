@@ -382,6 +382,16 @@
         "expired": "El inicio de sesión tardó demasiado. Vuelve a empezar.",
         "sheetFailed": "No se pudo abrir la ventana de inicio de sesión. Inténtalo de nuevo.",
         "browserFailed": "No se pudo abrir el navegador."
+      },
+      "apple": {
+        "signIn": "Iniciar sesión con Apple",
+        "continue": "Continuar con Apple",
+        "signUp": "Registrarse con Apple"
+      },
+      "google": {
+        "signIn": "Iniciar sesión con Google",
+        "continue": "Continuar con Google",
+        "signUp": "Registrarse con Google"
       }
     }
   },
