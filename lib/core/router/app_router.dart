@@ -193,6 +193,13 @@ class BootGate {
           ? null
           : '/dashboard';
     }
+    // Linking Apple or Google from inside an account comes back here while the
+    // person is signed in (HP-25): the screen hands the code to the account.
+    if (location == '/auth-callback' &&
+        ssoPending &&
+        Uri.parse(uri).queryParameters['link'] == '1') {
+      return null;
+    }
 
     // The invite + password-reset deep links are self-contained public flows
     // (validate token → set password → auto-sign-in). Let them render
@@ -378,6 +385,8 @@ GoRouter buildRouter({
           // bearer tokens are never carried in the URL.
           code: state.uri.queryParameters['code'],
           error: state.uri.queryParameters['error'],
+          iss: state.uri.queryParameters['iss'],
+          link: state.uri.queryParameters['link'] == '1',
         ),
       ),
       // The focus view. A top-level route on purpose, outside the ShellRoute:

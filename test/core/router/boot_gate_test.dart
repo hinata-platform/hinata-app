@@ -241,6 +241,23 @@ void main() {
       );
     });
 
+    test('the way back from a link this device started reaches the signed-in '
+        'person (HP-25)', () {
+      expect(
+        at(
+          '/auth-callback',
+          uri: '/auth-callback?code=abc&link=1',
+          ssoPending: true,
+        ),
+        null,
+      );
+      // Nobody here started a link: home, as for any gate.
+      expect(
+        at('/auth-callback', uri: '/auth-callback?code=abc&link=1'),
+        '/dashboard',
+      );
+    });
+
     test('a callback for a sign-in this device did not start goes where the '
         'app would have gone', () {
       // A link to it in a comment, opened in a new tab while the session is

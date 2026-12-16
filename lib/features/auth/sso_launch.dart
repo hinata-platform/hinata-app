@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/models/core_models.dart';
 import '../../core/storage/app_storage.dart';
+import 'social/social_nonce.dart';
 
 /// Hands a sign-in to [provider] of the server [storage] is connected to.
 ///
@@ -47,6 +49,63 @@ Future<Uri> prepareSso(
     returnTo: kIsWeb ? Uri.base.origin : null,
     invite: invite,
     challenge: ssoChallengeOf(verifier),
+  );
+}
+
+/// Hands a sign-in with Apple or Google ([provider]) to the browser (HP-25):
+/// the platforms that have no native sheet for it, and the web. [link] starts
+/// linking from inside an account instead of signing in.
+///
+/// Android opens a Custom Tab, Windows and Linux the system browser, the web
+/// this tab. Never an embedded web view: Google refuses those.
+Future<bool> launchSocial(
+  AppStorage storage,
+  String provider, {
+  String? invite,
+  bool link = false,
+}) async {
+  final uri = await prepareSocial(
+    storage,
+    provider,
+    invite: invite,
+    link: link,
+  );
+  if (kIsWeb) return launchUrl(uri, webOnlyWindowName: '_self');
+  return launchUrl(
+    uri,
+    mode: defaultTargetPlatform == TargetPlatform.android
+        ? LaunchMode.inAppBrowserView
+        : LaunchMode.externalApplication,
+  );
+}
+
+/// Where a sign-in with Apple or Google starts, with a fresh verifier kept in
+/// [storage] together with the origin of the server: every way back from it
+/// names that origin in `iss`, and a callback naming another is not taken.
+Future<Uri> prepareSocial(
+  AppStorage storage,
+  String provider, {
+  String? invite,
+  bool link = false,
+}) async {
+  final serverUrl = storage.serverUrl ?? '';
+  final verifier = newSsoVerifier();
+  await storage.setPendingSsoVerifier(
+    verifier,
+    kind: link ? PendingSsoKind.socialLink : PendingSsoKind.social,
+    origin: serverOrigin(serverUrl),
+  );
+  final start = Uri.parse(
+    '${serverUrl.replaceAll(RegExp(r'/+$'), '')}'
+    '/api/v1/auth/social/${Uri.encodeComponent(provider)}/start',
+  );
+  return start.replace(
+    queryParameters: {
+      'challenge': ssoChallengeOf(verifier),
+      if (kIsWeb) 'return': Uri.base.origin,
+      'invite': ?invite,
+      if (link) 'link': '1',
+    },
   );
 }
 

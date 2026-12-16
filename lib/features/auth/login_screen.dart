@@ -126,7 +126,8 @@ class _LoginScreenState extends State<_LoginScreenBody>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final error = GoRouterState.of(context).uri.queryParameters['ssoError'];
-      if (error != null && error.isNotEmpty) {
+      // A cancel at Apple or Google is the person's own choice: no word.
+      if (error != null && error.isNotEmpty && !isSilentSsoReason(error)) {
         final passwordSignIn =
             context.read<AppConfigBloc>().state.meta?.localAuthEnabled ?? true;
         showGlassErrorToast(

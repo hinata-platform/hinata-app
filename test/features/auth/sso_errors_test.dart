@@ -42,4 +42,17 @@ void main() {
       'auth.ssoProviderFailed',
     );
   });
+
+  test('Apple and Google have their own sentences', () {
+    for (final reason in socialErrorReasons) {
+      expect(ssoErrorKey(reason), 'auth.social.errors.$reason');
+    }
+    expect(ssoErrorKey('auth.social.wrongServer'), 'auth.social.wrongServer');
+  });
+
+  test('a cancel is no error at all', () {
+    expect(isSilentSsoReason('cancelled'), isTrue);
+    expect(isSilentSsoReason('socialFailed'), isFalse);
+    expect(isSilentSsoReason(null), isFalse);
+  });
 }

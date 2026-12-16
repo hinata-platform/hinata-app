@@ -8,6 +8,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/blocs/auth_bloc.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/repositories/auth_repository.dart';
+import '../../core/storage/app_storage.dart';
+import 'social/social_link_return.dart';
+import 'social/social_nonce.dart';
 import 'auth_shell.dart';
 import 'auth_flow_cubit.dart';
 
@@ -45,7 +48,13 @@ const _handoffTimeout = Duration(seconds: 45);
 /// must therefore navigate to `/login` itself, or the user is left staring at a
 /// spinner forever with the app unusable.
 class SsoCallbackScreen extends StatelessWidget {
-  const SsoCallbackScreen({super.key, this.code, this.error});
+  const SsoCallbackScreen({
+    super.key,
+    this.code,
+    this.error,
+    this.iss,
+    this.link = false,
+  });
 
   /// Single-use handoff code; redeemed for the token pair with the verifier
   /// [launchSso] kept for the sign-in this device started.
@@ -63,18 +72,39 @@ class SsoCallbackScreen extends StatelessWidget {
   /// page can link here with any text.
   final String? error;
 
+  /// The origin of the server that sent this way back (RFC 9207). Every way
+  /// back from Apple or Google carries it (HP-25), and it must be the server
+  /// the sign-in started at; for SSO it is checked when present.
+  final String? iss;
+
+  /// The way back from linking Apple or Google inside an account: its code
+  /// completes the link in the account, it signs nobody in.
+  final bool link;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) => AuthFlowCubit(context.read<AuthRepository>()),
-    child: _SsoCallbackScreenBody(code: code, error: error),
+    child: _SsoCallbackScreenBody(
+      code: code,
+      error: error,
+      iss: iss,
+      link: link,
+    ),
   );
 }
 
 class _SsoCallbackScreenBody extends StatefulWidget {
-  const _SsoCallbackScreenBody({this.code, this.error});
+  const _SsoCallbackScreenBody({
+    this.code,
+    this.error,
+    this.iss,
+    this.link = false,
+  });
 
   final String? code;
   final String? error;
+  final String? iss;
+  final bool link;
 
   @override
   State<_SsoCallbackScreenBody> createState() => _SsoCallbackScreenState();
@@ -131,7 +161,37 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
       _auth.state.status == AuthStatus.authenticating ||
       _handoffAttempts.containsValue(null);
 
+  /// Whether this way back comes from the server the sign-in started at.
+  ///
+  /// A sign-in with Apple or Google remembered its server's origin, and the
+  /// way back must name it: otherwise a second server (or a page posing as
+  /// one) could hand this app a code it got for itself. An SSO way back is
+  /// checked against the current server when it names one at all.
+  bool _fromOurServer(PendingSso? pending) {
+    final iss = widget.iss;
+    if (pending != null && pending.kind != PendingSsoKind.sso) {
+      return iss != null && iss == pending.origin;
+    }
+    if (iss == null) return true;
+    try {
+      return iss == serverOrigin(_auth.storage.serverUrl ?? '');
+    } on FormatException {
+      return false;
+    }
+  }
+
   void _follow() {
+    final pending = _auth.storage.pendingSso();
+    if (widget.link || pending?.kind == PendingSsoKind.socialLink) {
+      _returnToAccount(pending);
+      return;
+    }
+    if (!_fromOurServer(pending)) {
+      // Not this sign-in's way back: it is over, and nothing in it is used.
+      _auth.storage.clearPendingSsoVerifier();
+      _bail('auth.social.wrongServer');
+      return;
+    }
     final code = widget.code;
     if (code != null && code.isNotEmpty) {
       if (_handoffAttempts.containsKey(code)) {
@@ -197,6 +257,32 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
       _handoffAttempts[code] = false;
       _bail('auth.ssoExchangeFailed');
     }
+  }
+
+  /// The way back from a link started in the account: the code (or the reason
+  /// it failed) goes to the account's security section, which completes the
+  /// link with a confirmation. Nothing is redeemed here.
+  void _returnToAccount(PendingSso? pending) {
+    final code = widget.code;
+    SocialLinkReturn back;
+    if (pending == null || pending.kind != PendingSsoKind.socialLink) {
+      back = const SocialLinkReturn(error: 'auth.ssoExchangeFailed');
+    } else if (!_fromOurServer(pending)) {
+      back = const SocialLinkReturn(error: 'auth.social.wrongServer');
+    } else if (widget.error != null) {
+      back = SocialLinkReturn(error: widget.error);
+    } else if (code == null || code.isEmpty) {
+      back = const SocialLinkReturn(error: 'auth.ssoNoCode');
+    } else {
+      back = SocialLinkReturn(code: code, verifier: pending.verifier);
+    }
+    _auth.storage.clearPendingSsoVerifier();
+    socialLinkReturns.value = back;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _watchdog?.cancel();
+      GoRouter.of(context).go('/settings?section=security');
+    });
   }
 
   /// Leaves for the login screen's second step: no reason, nothing failed.

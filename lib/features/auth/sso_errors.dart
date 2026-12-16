@@ -20,13 +20,30 @@ const ssoRefusalReasons = {
   'emailNotVerified',
 };
 
+/// What the way back from a sign-in with Apple or Google may say (HP-25),
+/// each with a sentence under `auth.social.errors`. `cancelled` is not among
+/// them: a cancel is no error, see [isSilentSsoReason].
+const socialErrorReasons = {
+  'forbidden',
+  'notOffered',
+  'socialFailed',
+  'socialUnavailable',
+  'invalidState',
+  'expired',
+};
+
 /// The app's own reasons, set by the callback screen when the handoff failed.
 const _appReasons = {
   'auth.ssoExchangeFailed',
   'auth.ssoNoCode',
   'auth.ssoTimedOut',
   'auth.ssoProviderFailed',
+  'auth.social.wrongServer',
 };
+
+/// Whether [reason] needs no word at all: the person cancelled the sign-in
+/// themselves.
+bool isSilentSsoReason(String? reason) => reason == 'cancelled';
 
 /// The i18n key for [reason]: its own sentence when it is one we know, the
 /// general "the sign-in service did not complete it" otherwise.
@@ -41,5 +58,6 @@ String ssoErrorKey(String? reason, {bool passwordSignIn = true}) {
     return 'auth.ssoRefused.ssoAccountNotLinkedSsoOnly';
   }
   if (ssoRefusalReasons.contains(reason)) return 'auth.ssoRefused.$reason';
+  if (socialErrorReasons.contains(reason)) return 'auth.social.errors.$reason';
   return 'auth.ssoProviderFailed';
 }

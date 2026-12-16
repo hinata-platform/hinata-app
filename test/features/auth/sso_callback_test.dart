@@ -11,6 +11,7 @@ import 'package:hinata/core/models/core_models.dart';
 import 'package:hinata/core/repositories/auth_repository.dart';
 import 'package:hinata/core/storage/app_storage.dart';
 import 'package:hinata/features/auth/sso_callback_screen.dart';
+import 'package:hinata/features/auth/social/social_link_return.dart';
 import 'package:hinata/features/auth/sso_errors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,11 +71,17 @@ void main() {
           builder: (_, state) => SsoCallbackScreen(
             code: state.uri.queryParameters['code'],
             error: state.uri.queryParameters['error'],
+            iss: state.uri.queryParameters['iss'],
+            link: state.uri.queryParameters['link'] == '1',
           ),
         ),
         GoRoute(
           path: '/login',
           builder: (_, _) => const Scaffold(body: Text('login-screen')),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (_, _) => const Scaffold(body: Text('settings-screen')),
         ),
       ],
     );
@@ -146,6 +153,166 @@ void main() {
     expect(auth.state.mfaToken, 'mfa-1');
     // The handoff is over: a second delivery of the link redeems nothing.
     expect(storage.pendingSsoVerifier(), isNull);
+  });
+
+  group('Apple and Google (HP-25)', () {
+    setUp(() async {
+      await storage.setPendingSsoVerifier(
+        _verifier,
+        kind: PendingSsoKind.social,
+        origin: 'https://server.test',
+      );
+      socialLinkReturns.value = null;
+    });
+
+    String? errorOf(GoRouter router) => router
+        .routerDelegate
+        .currentConfiguration
+        .uri
+        .queryParameters['ssoError'];
+
+    testWidgets('a way back from this server is redeemed', (tester) async {
+      var exchanged = 0;
+      await pumpCallback(
+        tester,
+        _FakeAuthRepository(
+          onExchange: () {
+            exchanged++;
+            return (access: 'access-1', refresh: 'refresh-1');
+          },
+        ),
+        link: '/auth-callback?code=c1&iss=https%3A%2F%2Fserver.test',
+      );
+      await advance(tester);
+      expect(exchanged, 1);
+    });
+
+    testWidgets('a way back that does not name the server is not taken', (
+      tester,
+    ) async {
+      var exchanged = 0;
+      final router = await pumpCallback(
+        tester,
+        _FakeAuthRepository(
+          onExchange: () {
+            exchanged++;
+            return (access: 'a', refresh: 'r');
+          },
+        ),
+        code: 'c1',
+      );
+      await advance(tester);
+      expect(exchanged, 0);
+      expect(location(router), '/login');
+      expect(errorOf(router), 'auth.social.wrongServer');
+      expect(storage.pendingSsoVerifier(), isNull);
+    });
+
+    testWidgets('a way back from another server is not taken', (tester) async {
+      var exchanged = 0;
+      final router = await pumpCallback(
+        tester,
+        _FakeAuthRepository(
+          onExchange: () {
+            exchanged++;
+            return (access: 'a', refresh: 'r');
+          },
+        ),
+        link: '/auth-callback?code=c1&iss=https%3A%2F%2Fevil.test',
+      );
+      await advance(tester);
+      expect(exchanged, 0);
+      expect(errorOf(router), 'auth.social.wrongServer');
+    });
+
+    testWidgets('a refusal from this server goes on as it came', (
+      tester,
+    ) async {
+      final router = await pumpCallback(
+        tester,
+        _FakeAuthRepository(),
+        link:
+            '/auth-callback?error=pendingApproval&iss=https%3A%2F%2Fserver.test',
+      );
+      await advance(tester);
+      expect(errorOf(router), 'pendingApproval');
+    });
+
+    testWidgets('a link goes to the account with its code, unredeemed', (
+      tester,
+    ) async {
+      await storage.setPendingSsoVerifier(
+        _verifier,
+        kind: PendingSsoKind.socialLink,
+        origin: 'https://server.test',
+      );
+      var exchanged = 0;
+      final router = await pumpCallback(
+        tester,
+        _FakeAuthRepository(
+          onExchange: () {
+            exchanged++;
+            return (access: 'a', refresh: 'r');
+          },
+        ),
+        link: '/auth-callback?code=lc1&link=1&iss=https%3A%2F%2Fserver.test',
+      );
+      await advance(tester);
+      expect(exchanged, 0);
+      expect(location(router), '/settings');
+      expect(
+        router
+            .routerDelegate
+            .currentConfiguration
+            .uri
+            .queryParameters['section'],
+        'security',
+      );
+      final back = socialLinkReturns.value!;
+      expect(back.code, 'lc1');
+      expect(back.verifier, _verifier);
+      expect(back.error, isNull);
+      expect(storage.pendingSsoVerifier(), isNull);
+    });
+
+    testWidgets('a failed link goes back to the account with its reason', (
+      tester,
+    ) async {
+      await storage.setPendingSsoVerifier(
+        _verifier,
+        kind: PendingSsoKind.socialLink,
+        origin: 'https://server.test',
+      );
+      final router = await pumpCallback(
+        tester,
+        _FakeAuthRepository(),
+        link:
+            '/auth-callback?error=cancelled&link=1&iss=https%3A%2F%2Fserver.test',
+      );
+      await advance(tester);
+      expect(location(router), '/settings');
+      expect(socialLinkReturns.value!.error, 'cancelled');
+      expect(socialLinkReturns.value!.code, isNull);
+    });
+  });
+
+  testWidgets('an SSO way back naming another server is not taken', (
+    tester,
+  ) async {
+    var exchanged = 0;
+    final router = await pumpCallback(
+      tester,
+      _FakeAuthRepository(
+        onExchange: () {
+          exchanged++;
+          return (access: 'a', refresh: 'r');
+        },
+      ),
+      link: '/auth-callback?code=c1&iss=https%3A%2F%2Fevil.test',
+    );
+    await advance(tester);
+    expect(exchanged, 0);
+    expect(location(router), '/login');
   });
 
   testWidgets('an exchange that fails on the transport still leaves', (

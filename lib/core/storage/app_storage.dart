@@ -489,7 +489,14 @@ class AppStorage {
   /// app, and natively the system may end it while the browser has the
   /// sign-in. Not a secret worth the keychain: it only completes a sign-in this
   /// device started, and it is gone once that has.
-  String? pendingSsoVerifier({DateTime? now}) {
+  String? pendingSsoVerifier({DateTime? now}) => pendingSso(now: now)?.verifier;
+
+  /// The sign-in this device started within [ssoPendingFor], with what its
+  /// callback must match: [PendingSso.kind] says whether it went to an SSO
+  /// provider or to Apple or Google (HP-25), and for the latter
+  /// [PendingSso.origin] is the server it started at, which the way back must
+  /// name in `iss`.
+  PendingSso? pendingSso({DateTime? now}) {
     final raw = _prefs.getString(_kSsoPending);
     if (raw == null) return null;
     try {
@@ -499,20 +506,30 @@ class AppStorage {
       );
       final age = (now ?? DateTime.now()).difference(started);
       if (age.isNegative || age >= ssoPendingFor) return null;
-      return pending['verifier'] as String;
+      return (
+        verifier: pending['verifier'] as String,
+        kind: pending['kind'] as String? ?? PendingSsoKind.sso,
+        origin: pending['origin'] as String?,
+      );
     } catch (_) {
       return null;
     }
   }
 
-  Future<void> setPendingSsoVerifier(String verifier, {DateTime? now}) =>
-      _prefs.setString(
-        _kSsoPending,
-        jsonEncode({
-          'verifier': verifier,
-          'startedAt': (now ?? DateTime.now()).millisecondsSinceEpoch,
-        }),
-      );
+  Future<void> setPendingSsoVerifier(
+    String verifier, {
+    DateTime? now,
+    String kind = PendingSsoKind.sso,
+    String? origin,
+  }) => _prefs.setString(
+    _kSsoPending,
+    jsonEncode({
+      'verifier': verifier,
+      'startedAt': (now ?? DateTime.now()).millisecondsSinceEpoch,
+      'kind': kind,
+      'origin': ?origin,
+    }),
+  );
 
   Future<void> clearPendingSsoVerifier() => _prefs.remove(_kSsoPending);
 
@@ -615,4 +632,19 @@ class AppStorage {
 
   Future<void> setRecentSearches(List<String> list) =>
       _prefs.setStringList(_kRecentSearch, list.take(recentSearchMax).toList());
+}
+
+/// A sign-in waiting for its callback, see [AppStorage.pendingSso].
+typedef PendingSso = ({String verifier, String kind, String? origin});
+
+/// What a [PendingSso] went to.
+abstract final class PendingSsoKind {
+  /// An SSO provider of the server (OIDC, SAML, …).
+  static const sso = 'sso';
+
+  /// A sign-in with Apple or Google.
+  static const social = 'social';
+
+  /// Linking Apple or Google from inside an account.
+  static const socialLink = 'socialLink';
 }

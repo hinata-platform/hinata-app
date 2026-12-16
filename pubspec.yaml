@@ -421,4 +421,7 @@ msix_config:
   # The "Supported languages" the Microsoft Store lists. Same set as
   # I18n.supportedLocales; store_languages_test.dart fails if they drift.
   languages: en-us, de-de, zh-cn, hi-in, es-es, ja-jp, fr-fr, ru-ru, ar-sa
+  # hinata:// brings the browser's way back from SSO and from Apple/Google
+  # (auth-callback) into the app; main.cpp hands it to a running instance.
+  protocol_activation: hinata
   store: true
