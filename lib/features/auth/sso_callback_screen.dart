@@ -274,7 +274,11 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
     } else if (code == null || code.isEmpty) {
       back = const SocialLinkReturn(error: 'auth.ssoNoCode');
     } else {
-      back = SocialLinkReturn(code: code, verifier: pending.verifier);
+      back = SocialLinkReturn(
+        code: code,
+        verifier: pending.verifier,
+        account: pending.account,
+      );
     }
     _auth.storage.clearPendingSsoVerifier();
     socialLinkReturns.value = back;

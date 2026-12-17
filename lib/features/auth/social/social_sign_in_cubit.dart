@@ -87,6 +87,13 @@ class SocialSignInCubit extends Cubit<SocialSignInState> {
   final SocialRoute Function(String provider) _routeOf;
   final Future<bool> Function(String provider, {String? invite}) _launchBrowser;
 
+  /// The screen can close while a sheet or request is still out; its answer
+  /// then has nobody to tell.
+  @override
+  void emit(SocialSignInState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   /// Starts a sign-in with [provider], completing the invitation [invite]
   /// when given. Ignored while another one runs.
   Future<void> start(String provider, {String? invite}) async {

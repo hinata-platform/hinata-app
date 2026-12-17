@@ -35,11 +35,25 @@ void main() {
   });
 
   test('a link from inside an account says so', () async {
-    final uri = await prepareSocial(storage, 'google', link: true);
+    final uri = await prepareSocial(
+      storage,
+      'google',
+      link: true,
+      account: 'acc-1',
+    );
 
     expect(uri.path, '/api/v1/auth/social/google/start');
     expect(uri.queryParameters['link'], '1');
-    expect(storage.pendingSso()!.kind, PendingSsoKind.socialLink);
+    expect(uri.queryParameters.containsKey('account'), isFalse);
+    final pending = storage.pendingSso()!;
+    expect(pending.kind, PendingSsoKind.socialLink);
+    expect(pending.account, 'acc-1');
+  });
+
+  test('a sign-in remembers no account', () async {
+    await prepareSocial(storage, 'apple', account: 'acc-1');
+
+    expect(storage.pendingSso()!.account, isNull);
   });
 
   test('an SSO sign-in is remembered as one, with no origin', () async {

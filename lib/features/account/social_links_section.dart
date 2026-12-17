@@ -34,11 +34,15 @@ const _appleRelayDomain = '@privaterelay.appleid.com';
 class SocialLinksSection extends StatelessWidget {
   const SocialLinksSection({
     super.key,
+    required this.accountId,
     required this.email,
     required this.twoFactorOn,
     required this.onPasswordReset,
   });
 
+  /// The signed-in account: a link started in the browser carries it, and
+  /// only this account completes it.
+  final String accountId;
   final String email;
   final bool twoFactorOn;
 
@@ -59,9 +63,10 @@ class SocialLinksSection extends StatelessWidget {
         serverUrl: () => storage.serverUrl ?? '',
         routeOf: socialRouter(officialBuild: official),
         launchBrowser: (provider) =>
-            launchSocial(storage, provider, link: true),
+            launchSocial(storage, provider, link: true, account: accountId),
       )..load(),
       child: SocialLinksView(
+        accountId: accountId,
         email: email,
         twoFactorOn: twoFactorOn,
         onPasswordReset: onPasswordReset,
@@ -74,11 +79,13 @@ class SocialLinksSection extends StatelessWidget {
 class SocialLinksView extends StatefulWidget {
   const SocialLinksView({
     super.key,
+    required this.accountId,
     required this.email,
     required this.twoFactorOn,
     required this.onPasswordReset,
   });
 
+  final String accountId;
   final String email;
   final bool twoFactorOn;
   final VoidCallback onPasswordReset;
@@ -112,6 +119,8 @@ class _SocialLinksViewState extends State<SocialLinksView> {
     final back = socialLinkReturns.value;
     if (back == null || !mounted) return;
     socialLinkReturns.value = null;
+    // Started by another account on this device: not this person's to finish.
+    if (back.error == null && back.account != widget.accountId) return;
     if (back.error != null || back.code == null) {
       if (isSilentSsoReason(back.error)) return;
       showGlassToast(
@@ -125,8 +134,9 @@ class _SocialLinksViewState extends State<SocialLinksView> {
     if (cubit.state.status == SocialLinksStatus.loading) {
       await cubit.stream.firstWhere(
         (s) => s.status != SocialLinksStatus.loading,
+        orElse: () => cubit.state,
       );
-      if (!mounted) return;
+      if (!mounted || cubit.isClosed) return;
     }
     final confirmation = await _askConfirmation(null);
     if (confirmation == null || !mounted) return;

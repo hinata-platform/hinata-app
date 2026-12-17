@@ -118,6 +118,13 @@ class SocialLinksCubit extends Cubit<SocialLinksState> {
   final SocialRoute Function(String provider) _routeOf;
   final Future<bool> Function(String provider) _launchBrowser;
 
+  /// The screen can close while a sheet or request is still out; its answer
+  /// then has nobody to tell.
+  @override
+  void emit(SocialLinksState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   SocialRoute routeOf(String provider) => _routeOf(provider);
 
   /// The providers this account could link here: what the server offers, as

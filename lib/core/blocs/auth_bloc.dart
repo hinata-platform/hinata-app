@@ -263,6 +263,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       // in on this device next.
     }
     await storage.clearTokens();
+    // A sign-in or link started in the browser belongs to this session: the
+    // next person on the device must not finish it.
+    await storage.clearPendingSsoVerifier();
     emit(const AuthState(status: AuthStatus.unauthenticated));
   }
 }

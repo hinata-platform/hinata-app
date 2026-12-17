@@ -50,6 +50,7 @@ void main() {
           body: BlocProvider.value(
             value: cubit..load(),
             child: SocialLinksView(
+              accountId: 'acc-1',
               email: email,
               twoFactorOn: twoFactorOn,
               onPasswordReset: () => resets++,
@@ -214,6 +215,7 @@ void main() {
     socialLinkReturns.value = const SocialLinkReturn(
       code: 'c-1',
       verifier: 'v-1',
+      account: 'acc-1',
     );
     await tester.pumpAndSettle();
     expect(
@@ -233,6 +235,23 @@ void main() {
     ));
     expect(socialLinkReturns.value, isNull);
     await letToastsGo(tester);
+  });
+
+  testWidgets('a way back started by another account is dropped', (
+    tester,
+  ) async {
+    repo.status = const SocialLinks(offered: ['apple'], passwordSet: true);
+    socialLinkReturns.value = const SocialLinkReturn(
+      code: 'c-1',
+      verifier: 'v-1',
+      account: 'someone-else',
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(socialLinkReturns.value, isNull);
+    expect(find.text('account.security.social.confirmPassword'), findsNothing);
+    expect(repo.completed, isEmpty);
   });
 
   testWidgets('a cancelled way back says nothing', (tester) async {
