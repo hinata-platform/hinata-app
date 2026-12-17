@@ -116,11 +116,17 @@ class _SocialLinksViewState extends State<SocialLinksView> {
 
   /// A link begun in the browser came back: confirm it here, then complete.
   Future<void> _onReturn() async {
-    final back = socialLinkReturns.value;
+    var back = socialLinkReturns.value;
     if (back == null || !mounted) return;
     socialLinkReturns.value = null;
-    // Started by another account on this device: not this person's to finish.
-    if (back.error == null && back.account != widget.accountId) return;
+    if (back.account != widget.accountId) {
+      // Started by another account on this device: not this person's to
+      // finish, nor to hear about.
+      if (back.account != null) return;
+      // Started before the app knew whose it was: it cannot be finished, but
+      // whoever just agreed in the browser hears that it did not go through.
+      back = SocialLinkReturn(error: back.error ?? 'auth.ssoExchangeFailed');
+    }
     if (back.error != null || back.code == null) {
       if (isSilentSsoReason(back.error)) return;
       showGlassToast(

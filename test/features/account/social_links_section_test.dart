@@ -260,6 +260,38 @@ void main() {
     expect(repo.completed, isEmpty);
   });
 
+  testWidgets('a failed way back of another account is not shown', (
+    tester,
+  ) async {
+    repo.status = const SocialLinks(offered: ['apple'], passwordSet: true);
+    socialLinkReturns.value = const SocialLinkReturn(
+      error: 'socialFailed',
+      account: 'someone-else',
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(socialLinkReturns.value, isNull);
+    expect(find.text('auth.social.errors.socialFailed'), findsNothing);
+  });
+
+  testWidgets('a way back that names no account says it did not go through', (
+    tester,
+  ) async {
+    repo.status = const SocialLinks(offered: ['apple'], passwordSet: true);
+    socialLinkReturns.value = const SocialLinkReturn(
+      code: 'c-1',
+      verifier: 'v-1',
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('auth.ssoExchangeFailed'), findsOneWidget);
+    expect(find.text('account.security.social.confirmPassword'), findsNothing);
+    expect(repo.completed, isEmpty);
+    await letToastsGo(tester);
+  });
+
   testWidgets('a cancelled way back says nothing', (tester) async {
     repo.status = const SocialLinks(offered: ['apple']);
     socialLinkReturns.value = const SocialLinkReturn(error: 'cancelled');

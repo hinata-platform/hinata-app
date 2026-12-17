@@ -3823,7 +3823,7 @@
       "apple": "Iniciar sesión con Apple",
       "appleHint": "Muestra el botón de Apple en la página de inicio de sesión y en la cuenta.",
       "appleLocked": "Sigue activado mientras Google lo esté: quien ofrece Google también debe ofrecer Apple.",
-      "google": "Acceder con Google",
+      "google": "Iniciar sesión con Google",
       "googleHint": "Solo junto con Apple.",
       "appleEnabledToast": "Apple también se ha activado.",
       "appleWithGoogle": "Apple se activó junto con Google, porque Google solo puede ofrecerse junto con Apple.",
