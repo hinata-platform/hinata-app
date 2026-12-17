@@ -298,45 +298,27 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
             minHeight: 120,
             autofocus: true,
             placeholderKey: 'comments.editorPlaceholder',
-            trailing: [
-              ...hinataEditorTools(context, doc),
-              if (widget.onAttachFile case final attach?)
-                HinataToolButton(
-                  icon: LucideIcons.paperclip,
-                  tooltipKey: 'comments.actionFile',
-                  onTap: attach,
-                ),
-            ],
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ListenableBuilder(
-                listenable: doc,
-                builder: (context, _) => FilledButton(
-                  onPressed: doc.hasContent && !_saving ? _save : null,
-                  child: Text(context.t('common.save')),
-                ),
-              ),
-              TextButton(
-                onPressed: _saving ? null : _cancel,
-                child: Text(
-                  context.t('common.cancel'),
-                  style: TextStyle(color: AppColors.inkSoft),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 6),
-                child: Text(
-                  context.t('comments.saveHint', variables: {'save': saveKeys}),
-                  style: TextStyle(
-                    fontSize: AppType.caption,
-                    color: AppColors.inkFaint,
-                  ),
-                ),
+              Expanded(child: _actions(context, doc, saveKeys)),
+              const SizedBox(width: 8),
+              // Image, mention and file sit here rather than at the end of the
+              // toolbar: in the comment column the toolbar overflows, and a
+              // mouse cannot scroll it sideways to reach them.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ...hinataEditorTools(context, doc),
+                  if (widget.onAttachFile case final attach?)
+                    HinataToolButton(
+                      icon: LucideIcons.paperclip,
+                      tooltipKey: 'comments.actionFile',
+                      onTap: attach,
+                    ),
+                ],
               ),
             ],
           ),
@@ -344,6 +326,43 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
       ),
     );
   }
+
+  /// Save, cancel and the keyboard hint, wrapping when the column is narrow.
+  Widget _actions(
+    BuildContext context,
+    HinataEditorController doc,
+    String saveKeys,
+  ) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      ListenableBuilder(
+        listenable: doc,
+        builder: (context, _) => FilledButton(
+          onPressed: doc.hasContent && !_saving ? _save : null,
+          child: Text(context.t('common.save')),
+        ),
+      ),
+      TextButton(
+        onPressed: _saving ? null : _cancel,
+        child: Text(
+          context.t('common.cancel'),
+          style: TextStyle(color: AppColors.inkSoft),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(start: 6),
+        child: Text(
+          context.t('comments.saveHint', variables: {'save': saveKeys}),
+          style: TextStyle(
+            fontSize: AppType.caption,
+            color: AppColors.inkFaint,
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// "Tip: press M to comment", with the key drawn as a key cap.
