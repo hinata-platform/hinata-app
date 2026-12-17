@@ -25,7 +25,6 @@ import '../../core/widgets/glass_filter_bar.dart' show WideToolbar;
 import '../../core/widgets/glass_popup_menu.dart';
 import '../../core/widgets/hive_loader.dart';
 import '../../core/widgets/hive_widgets.dart';
-import '../../core/widgets/subtask_widgets.dart';
 import '../issues/issue_detail_sheet.dart';
 import '../shell/page_chrome.dart';
 import '../sprint/modals/glass_modal.dart' show showGlassErrorToast;
@@ -35,6 +34,7 @@ import 'board_card_list.dart';
 import 'board_drag.dart';
 import 'board_feedback.dart';
 import 'board_header.dart';
+import 'board_issue_card.dart';
 import 'board_people_strip.dart';
 import 'board_projects_cubit.dart';
 import 'board_swimlanes.dart';
@@ -423,6 +423,17 @@ class _KanbanViewState extends State<_KanbanView>
       !column.states.contains(issue.state) &&
       boardDropState(issue, column.states, widget.projects.byId) != null;
 
+  /// Every column of the wall as a place a card's options can move it to,
+  /// tested and moved the way a drop is.
+  List<BoardMoveTarget> _moveTargets(BoardWallState wall) => [
+    for (final column in wall.columns)
+      BoardMoveTarget(
+        name: column.name,
+        canAccept: (issue) => _canDrop(issue, column),
+        move: (issue) => _moveIssue(issue, column),
+      ),
+  ];
+
   /// Moves the card on the wall at once; a refusal puts it back, and the wall
   /// raises the reason as a toast.
   Future<void> _moveIssue(Issue issue, BoardColumnView column) async {
@@ -803,6 +814,7 @@ class _KanbanViewState extends State<_KanbanView>
           onLoadMore: slice.canLoadMore
               ? () => _wall.loadMore(column.name)
               : null,
+          moveTargets: _moveTargets(wall),
         );
       },
     );
@@ -874,6 +886,7 @@ class _KanbanViewState extends State<_KanbanView>
               ),
               onCreated: _onQuickCreated,
               onOpenIssue: widget.onOpenIssue,
+              moveTargets: _moveTargets(wall),
             ),
             footerBuilder: (column) => BoardLaneFooter(name: column.name),
             onNearEnd: ({required retry}) => readOnUnderLanes(_wall, [

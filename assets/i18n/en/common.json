@@ -2618,7 +2618,8 @@
       "wipLabel": "WIP limit"
     },
     "searchIssues": "Search issues…",
-    "laneLimit": "{{count}} more. Search or filter to find them."
+    "laneLimit": "{{count}} more. Search or filter to find them.",
+    "moveTo": "Move to"
   },
   "gantt": {
     "subtitle": "Gantt view with dependencies, milestones and the critical path",

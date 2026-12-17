@@ -2618,7 +2618,8 @@
       "wipLabel": "Limite WIP"
     },
     "searchIssues": "Rechercher des tickets…",
-    "laneLimit": "{{count}} de plus. Recherchez ou filtrez pour les trouver."
+    "laneLimit": "{{count}} de plus. Recherchez ou filtrez pour les trouver.",
+    "moveTo": "Déplacer vers"
   },
   "gantt": {
     "subtitle": "Vue Gantt avec les dépendances, les jalons et le chemin critique",

@@ -2618,7 +2618,8 @@
       "wipLabel": "在制品上限"
     },
     "searchIssues": "搜索事项…",
-    "laneLimit": "还有 {{count}} 张。请搜索或筛选来查找。"
+    "laneLimit": "还有 {{count}} 张。请搜索或筛选来查找。",
+    "moveTo": "移动到"
   },
   "gantt": {
     "subtitle": "包含依赖关系、里程碑和关键路径的甘特图视图",
