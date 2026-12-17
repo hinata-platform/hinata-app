@@ -3538,6 +3538,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
               child: _composerDock(
                 deviceSafeArea: deviceSafeArea,
                 horizontal: 20,
+                column: true,
                 child: child,
               ),
             ),
@@ -3547,14 +3548,20 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     );
   }
 
-  /// The docked composer chrome: a bottom-up fade into the translucent modal
-  /// surface (so the feed dissolves behind it) wrapping the glass composer.
-  /// Bottom-anchored at the modal edge, so the inline format editor grows
-  /// *upward* in place.
+  /// The docked composer chrome wrapping the glass composer, bottom-anchored
+  /// at the modal edge, so the inline format editor grows *upward* in place.
+  ///
+  /// Full width ([column] false), the feed dissolves behind it through a
+  /// progressive blur, heaviest at the modal's bottom edge and sharp at the
+  /// dock's top. In the left column of the 2-column view ([column] true) it
+  /// keeps the bottom-up fade into the translucent modal surface, whose
+  /// tapered sides hide the column's edges; a blur there would end in hard
+  /// vertical cuts until the wide composer gets its own design.
   Widget _composerDock({
     required bool deviceSafeArea,
     required Widget child,
     double horizontal = 16,
+    bool column = false,
   }) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     // Fade INTO the *translucent* modal surface (glassWoltSurface floats content
@@ -3571,6 +3578,21 @@ class IssueDetailBodyState extends State<IssueDetailBody>
                 : MediaQuery.viewPaddingOf(context).bottom)
           : 12,
     );
+    if (!column) {
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ProgressiveBlur(
+                maxSigma: dark ? 14 : 12,
+                direction: ProgressiveBlurDirection.bottomToTop,
+              ),
+            ),
+          ),
+          Padding(padding: padding, child: child),
+        ],
+      );
+    }
     return Stack(
       children: [
         Positioned.fill(
