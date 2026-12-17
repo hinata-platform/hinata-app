@@ -426,31 +426,18 @@ class _NavRail extends StatelessWidget {
                         ),
                       ),
 
-                      // Collapse / expand toggle — desktop only, sits above the user.
+                      // Collapse / expand toggle — desktop only, the rail's last
+                      // row. Settings live in the avatar menu at the top right.
                       if (canToggle && onToggle != null)
-                        _CollapseToggle(
-                          collapsed: collapsed,
-                          onToggle: onToggle!,
-                        ),
-
-                      // Settings entry — a standard rail item so it matches the nav
-                      // above (icon + label expanded, icon-only collapsed).
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4, bottom: 8),
-                        child: _RailItem(
-                          destination: const NavDestination(
-                            '/settings',
-                            'nav.settings',
-                            LucideIcons.settings,
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _CollapseToggle(
+                            collapsed: collapsed,
+                            onToggle: onToggle!,
                           ),
-                          selected: isNavActive(
-                            location,
-                            '/settings',
-                            advancedTime: advancedTime,
-                          ),
-                          collapsed: collapsed,
-                        ),
-                      ),
+                        )
+                      else
+                        const SizedBox(height: 8),
                     ],
                   ),
                 );
@@ -464,7 +451,7 @@ class _NavRail extends StatelessWidget {
 }
 
 /// Desktop rail collapse/expand control. Full-width labelled row when expanded,
-/// a centered icon button when collapsed. Sits just above the user button.
+/// a centered icon button when collapsed. The rail's last row.
 class _CollapseToggle extends StatelessWidget {
   const _CollapseToggle({required this.collapsed, required this.onToggle});
 
@@ -693,7 +680,7 @@ class _RailIconButton extends StatelessWidget {
 
 // ─────────────────────── Desktop / tablet floating topbar ──────────────────
 // A full-width floating glass bar: brand mark + wordmark (left), a centred ⌘K
-// search pill, and the notification bell + avatar (→ settings) on the right.
+// search pill, and the notification bell + avatar (account menu) on the right.
 // The compact shell keeps its own overlay glass app bar (_GlassTopBar).
 
 class _GlassFloatingTopBar extends StatelessWidget {
@@ -785,8 +772,8 @@ class _GlassFloatingTopBar extends StatelessWidget {
 }
 
 /// The top-right avatar on the desktop / tablet topbar. Tapping it opens a
-/// Liquid-Glass options menu anchored beneath the avatar with quick account
-/// actions — edit the profile inline (no detour through Settings) or sign out.
+/// Liquid-Glass pull-down menu that grows out of the avatar: Settings, edit
+/// the profile inline, or sign out.
 class _AvatarMenuButton extends StatefulWidget {
   const _AvatarMenuButton({required this.name, this.imageUrl});
 
@@ -807,27 +794,40 @@ class _AvatarMenuButtonState extends State<_AvatarMenuButton> {
   }
 
   Future<void> _openMenu() async {
-    final choice = await showGlassOptions<String>(
-      context,
-      title: context.t('account.title'),
-      anchorRect: _anchorRect(),
-      options: [
-        (
-          value: 'profile',
-          child: _menuRow(LucideIcons.pencil, context.t('account.editProfile')),
+    final anchor = _anchorRect();
+    if (anchor == null) return;
+    final choice = await showGlassMenu<String>(
+      context: context,
+      anchorRect: anchor,
+      items: [
+        GlassMenuItem(
+          value: 'settings',
+          label: context.t('nav.settings'),
+          leading: const Icon(LucideIcons.settings, size: 16),
         ),
-        (
+        GlassMenuItem(
+          value: 'profile',
+          label: context.t('account.editProfile'),
+          leading: const Icon(LucideIcons.pencil, size: 16),
+        ),
+        // Set apart and in red: the one row that ends the session.
+        GlassMenuItem(
           value: 'logout',
-          child: _menuRow(
+          label: context.t('account.signOut'),
+          color: AppColors.dangerInkOnGlass,
+          dividerAbove: true,
+          leading: Icon(
             LucideIcons.logOut,
-            context.t('account.signOut'),
-            danger: true,
+            size: 16,
+            color: AppColors.dangerInkOnGlass,
           ),
         ),
       ],
     );
     if (!mounted || choice == null) return;
     switch (choice) {
+      case 'settings':
+        context.go('/settings');
       case 'profile':
         await _editProfile();
       case 'logout':
@@ -889,27 +889,6 @@ class _AvatarMenuButtonState extends State<_AvatarMenuButton> {
       ),
     );
   }
-}
-
-/// A leading-icon + label row for the avatar options menu; [danger] tints the
-/// destructive sign-out entry.
-Widget _menuRow(IconData icon, String label, {bool danger = false}) {
-  return Builder(
-    builder: (context) {
-      final color = danger ? AppColors.danger : AppColors.ink;
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 10),
-          Text(
-            label,
-            style: TextStyle(fontSize: AppType.label, color: color),
-          ),
-        ],
-      );
-    },
-  );
 }
 
 /// Slim contextual bar shown on sub-pages under the floating topbar: a back
