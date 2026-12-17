@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
+import 'package:lexical_editor_flutter/lexical_editor_flutter.dart'
+    show CommandPriority, keyDownCommand;
 import 'package:lexical_markdown/lexical_markdown.dart' show $convertToMarkdown;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -121,14 +125,33 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
     setState(() {
       if (_doc == null || markdown != null) {
         _doc?.dispose();
-        _doc = HinataEditorController(
-          doc: seed == null ? null : markdownToDocument(seed),
-        );
+        _doc = _newDoc(seed);
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _editorKey.currentState?.focus();
     });
+  }
+
+  /// A fresh editor whose ⌘↩ / Ctrl+↩ saves. The editor claims every Enter
+  /// itself, modifiers or not, before a shortcut further up the tree is asked,
+  /// so the save has to be one of its own key commands. The registration goes
+  /// with the controller when it is disposed.
+  HinataEditorController _newDoc(String? seed) {
+    final doc = HinataEditorController(
+      doc: seed == null ? null : markdownToDocument(seed),
+    );
+    doc.editor.registerCommand<KeyEvent>(keyDownCommand, (event) {
+      final enter =
+          event.logicalKey == LogicalKeyboardKey.enter ||
+          event.logicalKey == LogicalKeyboardKey.numpadEnter;
+      if (!enter) return false;
+      final keys = HardwareKeyboard.instance;
+      if (!keys.isMetaPressed && !keys.isControlPressed) return false;
+      unawaited(_save());
+      return true;
+    }, CommandPriority.high);
+    return doc;
   }
 
   String _markdownOf(HinataEditorController doc) => doc.editor.editorState.read(
