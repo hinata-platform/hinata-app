@@ -600,8 +600,7 @@
     "addPlaceholder": "Ajouter un commentaire…",
     "shortcutTip": "Astuce : appuyez sur {{key}} pour commenter.",
     "editorPlaceholder": "Écrivez un commentaire. Tapez @ pour mentionner quelqu’un.",
-    "saveHint": "{{save}} enregistre · Échap annule",
-    "compose": "Commenter"
+    "saveHint": "{{save}} enregistre · Échap annule"
   },
   "filePicker": {
     "images": "Images",

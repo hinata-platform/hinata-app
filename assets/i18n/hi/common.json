@@ -600,8 +600,7 @@
     "addPlaceholder": "टिप्पणी जोड़ें…",
     "shortcutTip": "सुझाव: टिप्पणी करने के लिए {{key}} दबाएँ।",
     "editorPlaceholder": "टिप्पणी लिखें। किसी का उल्लेख करने के लिए @ लिखें।",
-    "saveHint": "{{save}} सहेजता है · Esc रद्द करता है",
-    "compose": "टिप्पणी करें"
+    "saveHint": "{{save}} सहेजता है · Esc रद्द करता है"
   },
   "filePicker": {
     "images": "छवियाँ",

@@ -600,8 +600,7 @@
     "addPlaceholder": "コメントを追加…",
     "shortcutTip": "ヒント：{{key}} を押すとコメントできます。",
     "editorPlaceholder": "コメントを入力。@ で誰かをメンションできます。",
-    "saveHint": "{{save}} で保存 · Esc でキャンセル",
-    "compose": "コメント"
+    "saveHint": "{{save}} で保存 · Esc でキャンセル"
   },
   "filePicker": {
     "images": "画像",

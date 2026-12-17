@@ -600,8 +600,7 @@
     "addPlaceholder": "أضف تعليقًا…",
     "shortcutTip": "تلميح: اضغط {{key}} للتعليق.",
     "editorPlaceholder": "اكتب تعليقًا. اكتب @ لذكر شخص ما.",
-    "saveHint": "{{save}} للحفظ · Esc للإلغاء",
-    "compose": "تعليق"
+    "saveHint": "{{save}} للحفظ · Esc للإلغاء"
   },
   "filePicker": {
     "images": "الصور",

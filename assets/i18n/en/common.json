@@ -600,8 +600,7 @@
     "addPlaceholder": "Add a comment…",
     "shortcutTip": "Tip: press {{key}} to comment.",
     "editorPlaceholder": "Write a comment. Type @ to mention someone.",
-    "saveHint": "{{save}} saves · Esc cancels",
-    "compose": "Comment"
+    "saveHint": "{{save}} saves · Esc cancels"
   },
   "filePicker": {
     "images": "Images",

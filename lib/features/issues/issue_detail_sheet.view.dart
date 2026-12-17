@@ -337,7 +337,6 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     _commentFocus.addListener(_onCommentFocusChanged);
     // Auto-load older comments as the user scrolls toward the top of the thread.
     widget.sheetScroll?.addListener(_onCommentScroll);
-    widget.sheetScroll?.addListener(_trackInlineComposer);
     HardwareKeyboard.instance.addHandler(_onKey);
     _takeLinks();
     _load();
@@ -409,9 +408,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     _commentResyncDebounce?.cancel();
     _highlightTimer?.cancel();
     widget.sheetScroll?.removeListener(_onCommentScroll);
-    widget.sheetScroll?.removeListener(_trackInlineComposer);
     HardwareKeyboard.instance.removeHandler(_onKey);
-    _inlineInView.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _commentFocus.removeListener(_onCommentFocusChanged);
     _comment.dispose();
@@ -3401,27 +3398,15 @@ class IssueDetailBodyState extends State<IssueDetailBody>
   /// rather than showing it inline in the activity card.
   ///
   /// From tablet width up the composer sits inline at the top of the activity
-  /// instead (HP-79), so nothing floats over the comments but the "Comment"
-  /// capsule that brings it back.
+  /// instead (HP-79), on every platform alike, and nothing floats over the
+  /// comments.
   bool composerFloats(BuildContext context) =>
       widget.floatingComposer && context.isCompact;
 
-  /// The inline composer of the wide view, so the M key, a reply, an edit and
-  /// the "Comment" capsule can open it.
+  /// The inline composer of the wide view, so the M key, a reply and an edit
+  /// can open it.
   final GlobalKey<InlineCommentComposerState> _inlineKey =
       GlobalKey<InlineCommentComposerState>();
-
-  /// Whether the inline composer is on screen; the capsule shows when not.
-  final ValueNotifier<bool> _inlineInView = ValueNotifier<bool>(true);
-
-  /// Measures where the inline composer is against the screen, on scroll.
-  void _trackInlineComposer() {
-    final box = _inlineKey.currentContext?.findRenderObject();
-    if (box is! RenderBox || !box.attached) return;
-    final top = box.localToGlobal(Offset.zero).dy;
-    final screen = MediaQuery.sizeOf(context).height;
-    _inlineInView.value = top + box.size.height > 0 && top < screen - 60;
-  }
 
   /// Opens the inline composer and scrolls it into view.
   ///
@@ -3595,14 +3580,9 @@ class IssueDetailBodyState extends State<IssueDetailBody>
         child: _selectionBar(floating: true),
       );
     }
-    // Wide: the composer is inline at the top of the activity. Once it is
-    // out of sight, the "Comment" capsule brings it back (HP-79).
-    if (!composerFloats(context)) {
-      if (_activityFilter == _ActivityFilter.history) {
-        return const SizedBox.shrink();
-      }
-      return _jumpAligned(deviceSafeArea: deviceSafeArea);
-    }
+    // Wide: the composer is inline at the top of the activity, on every
+    // platform alike; nothing floats over the comments (HP-79).
+    if (!composerFloats(context)) return const SizedBox.shrink();
     // While the keyboard is up for some *other* field in the sheet (sub-task,
     // linked issue, inline title edit), the dock takes itself out of the tree
     // rather than ride above a keyboard that is not its own — Wolt lifts the
@@ -3618,58 +3598,6 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           deviceSafeArea: deviceSafeArea,
           child: _commentComposer(),
         ),
-      ),
-    );
-  }
-
-  /// The "Comment" capsule at the bottom end of the comment column, shown
-  /// while the inline composer is out of sight.
-  Widget _jumpAligned({required bool deviceSafeArea}) {
-    final bottom = deviceSafeArea
-        ? MediaQuery.viewPaddingOf(context).bottom.clamp(16.0, 48.0)
-        : 16.0;
-    return ValueListenableBuilder<bool>(
-      valueListenable: _inlineInView,
-      builder: (context, inView, _) => LayoutBuilder(
-        builder: (context, c) {
-          final contentW = c.maxWidth - 40;
-          final columnW = contentW < 800
-              ? contentW
-              : (contentW - 18) * 1618 / 2618;
-          final reduce = MediaQuery.disableAnimationsOf(context);
-          return Padding(
-            padding: EdgeInsetsDirectional.only(start: 20, bottom: bottom),
-            child: Align(
-              alignment: AlignmentDirectional.bottomStart,
-              child: SizedBox(
-                width: columnW,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: IgnorePointer(
-                    ignoring: inView,
-                    child: AnimatedOpacity(
-                      opacity: inView ? 0 : 1,
-                      duration: reduce
-                          ? Duration.zero
-                          : const Duration(milliseconds: 200),
-                      child: AnimatedScale(
-                        scale: inView ? .9 : 1,
-                        duration: reduce
-                            ? Duration.zero
-                            : const Duration(milliseconds: 260),
-                        curve: Curves.easeOutBack,
-                        child: ExcludeSemantics(
-                          excluding: inView,
-                          child: ComposeJumpButton(onTap: openInlineComposer),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
       ),
     );
   }

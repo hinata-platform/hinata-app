@@ -600,8 +600,7 @@
     "addPlaceholder": "Kommentar hinzufügen…",
     "shortcutTip": "Tipp: Drücke {{key}}, um zu kommentieren.",
     "editorPlaceholder": "Schreib einen Kommentar. Mit @ erwähnst du jemanden.",
-    "saveHint": "{{save}} speichert · Esc bricht ab",
-    "compose": "Kommentieren"
+    "saveHint": "{{save}} speichert · Esc bricht ab"
   },
   "filePicker": {
     "images": "Bilder",
