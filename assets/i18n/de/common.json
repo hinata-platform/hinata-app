@@ -4216,7 +4216,11 @@
     "selectIssue": "{{issue}} auswählen",
     "doneOfCommitted": "erledigt von committed",
     "shortName": "S{{n}}",
-    "dragHereTouch": "Halte einen Vorgang gedrückt und wähle „Verschieben nach“, oder füge unten einen hinzu."
+    "dragHereTouch": "Halte einen Vorgang gedrückt und wähle „Verschieben nach“, oder füge unten einen hinzu.",
+    "info": {
+      "button": "{{name}}, Tag {{day}} von {{total}}",
+      "day": "Tag {{day}} von {{total}}"
+    }
   },
   "teams": {
     "avatar": {

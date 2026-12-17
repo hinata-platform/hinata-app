@@ -4216,7 +4216,11 @@
     "selectIssue": "تحديد {{issue}}",
     "doneOfCommitted": "المنجز من الملتزم به",
     "shortName": "س{{n}}",
-    "dragHereTouch": "اضغط مطولًا على مهمة واختر «النقل إلى»، أو أضف واحدة بالأسفل."
+    "dragHereTouch": "اضغط مطولًا على مهمة واختر «النقل إلى»، أو أضف واحدة بالأسفل.",
+    "info": {
+      "button": "{{name}}، اليوم {{day}} من {{total}}",
+      "day": "اليوم {{day}} من {{total}}"
+    }
   },
   "teams": {
     "avatar": {

@@ -4216,7 +4216,11 @@
     "selectIssue": "{{issue}} を選択",
     "doneOfCommitted": "完了 / コミット",
     "shortName": "S{{n}}",
-    "dragHereTouch": "課題を長押しして「移動先」を選ぶか、下で追加してください。"
+    "dragHereTouch": "課題を長押しして「移動先」を選ぶか、下で追加してください。",
+    "info": {
+      "button": "{{name}}、{{total}}日中{{day}}日目",
+      "day": "{{total}}日中{{day}}日目"
+    }
   },
   "projectSettings": {
     "avatar": {

@@ -4216,7 +4216,11 @@
     "selectIssue": "选择 {{issue}}",
     "doneOfCommitted": "完成 / 承诺",
     "shortName": "冲刺{{n}}",
-    "dragHereTouch": "长按事项并选择“移动到”，或在下方添加。"
+    "dragHereTouch": "长按事项并选择“移动到”，或在下方添加。",
+    "info": {
+      "button": "{{name}}，第 {{day}} 天，共 {{total}} 天",
+      "day": "第 {{day}} 天，共 {{total}} 天"
+    }
   },
   "teams": {
     "avatar": {

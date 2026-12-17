@@ -4216,7 +4216,11 @@
     "selectIssue": "Select {{issue}}",
     "doneOfCommitted": "done of committed",
     "shortName": "S{{n}}",
-    "dragHereTouch": "Touch and hold an issue and choose “Move to”, or add one below."
+    "dragHereTouch": "Touch and hold an issue and choose “Move to”, or add one below.",
+    "info": {
+      "button": "{{name}}, day {{day}} of {{total}}",
+      "day": "Day {{day}} of {{total}}"
+    }
   },
   "teams": {
     "avatar": {

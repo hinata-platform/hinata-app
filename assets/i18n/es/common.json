@@ -4216,7 +4216,11 @@
     "selectIssue": "Seleccionar {{issue}}",
     "doneOfCommitted": "hechos de comprometidos",
     "shortName": "S{{n}}",
-    "dragHereTouch": "Mantén pulsada una incidencia y elige «Mover a», o añade una abajo."
+    "dragHereTouch": "Mantén pulsada una incidencia y elige «Mover a», o añade una abajo.",
+    "info": {
+      "button": "{{name}}, día {{day}} de {{total}}",
+      "day": "Día {{day}} de {{total}}"
+    }
   },
   "teams": {
     "avatar": {

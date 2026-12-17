@@ -1154,6 +1154,11 @@ class _WidePageAction extends StatelessWidget {
               height: 15,
               child: HiveLoader(size: 15, strokeWidth: 2, color: fg),
             )
+          else if (action.ring case final ring?)
+            IconTheme.merge(
+              data: IconThemeData(color: fg),
+              child: ProgressRingGlyph(value: ring, size: 15),
+            )
           else
             Icon(action.icon, size: 15, color: fg),
           const SizedBox(width: 7),

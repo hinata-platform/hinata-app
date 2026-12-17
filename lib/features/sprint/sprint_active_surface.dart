@@ -15,7 +15,6 @@ import '../board/board_swimlanes.dart';
 import '../board/issue_quick_create.dart';
 import '../board/wall/board_wall_columns.dart';
 import '../board/wall/board_wall_cubit.dart';
-import 'widgets/glass_sprint_header.dart';
 import '../../core/theme/app_type.dart';
 
 /// Active-sprint surface: the Liquid-Glass sprint header above a sprint-scoped
@@ -193,13 +192,13 @@ class SprintActiveSurface extends StatelessWidget {
         .where((c) => !_isBacklogColumn(c))
         .toList(growable: false);
 
+    // The sprint itself is the bar's ring button (see showSprintInfo): the
+    // columns start right under the bar and keep the height a header card
+    // took.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(gutter, topInset, gutter, 12),
-          child: GlassSprintHeader(sprint: sprint),
-        ),
+        SizedBox(height: topInset),
         Expanded(
           child: boardColumns.isEmpty
               ? Center(

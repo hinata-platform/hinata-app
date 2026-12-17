@@ -4216,7 +4216,11 @@
     "selectIssue": "Sélectionner {{issue}}",
     "doneOfCommitted": "faits sur engagés",
     "shortName": "S{{n}}",
-    "dragHereTouch": "Maintenez un ticket appuyé et choisissez « Déplacer vers », ou ajoutez-en un ci-dessous."
+    "dragHereTouch": "Maintenez un ticket appuyé et choisissez « Déplacer vers », ou ajoutez-en un ci-dessous.",
+    "info": {
+      "button": "{{name}}, jour {{day}} sur {{total}}",
+      "day": "Jour {{day}} sur {{total}}"
+    }
   },
   "teams": {
     "avatar": {

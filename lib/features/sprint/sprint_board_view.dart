@@ -39,6 +39,7 @@ import 'planning/sprint_planning_cubit.dart';
 import 'sprint_active_surface.dart';
 import 'sprint_insights_surface.dart';
 import 'sprint_planning_surface.dart';
+import 'widgets/sprint_info_panel.dart';
 import '../../core/theme/app_type.dart';
 
 /// The Scrum board: Planning · Active sprint · Insights, switched by a
@@ -526,6 +527,14 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
   /// action compares equal from one build to the next (see [PageAction.==]).
   void _createSprintFromBar(Rect? anchor) => unawaited(_createSprint());
 
+  /// The ring button's tap: the running sprint's details, read at the tap.
+  /// A tear-off, so the bar's action compares equal across rebuilds.
+  void _showSprintInfo(Rect? anchor) {
+    final active = _activeSprint(_wall.state);
+    if (active == null) return;
+    showSprintInfo(context, active, anchor: anchor);
+  }
+
   /// The search, the filter and the faces apply to the planning and the active
   /// sprint. The insights are numbers about the whole sprint.
   bool get _filterable => _tab != _Tab.insights;
@@ -633,16 +642,27 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
       contentMax: widget.fullWidth ? double.infinity : Breakpoints.readingWidth,
       // Sprints are made while planning. On a phone this is the bar's one page
       // action, on a wide window a labelled button in the sub-page bar.
-      actions: _tab == _Tab.planning
-          ? [
-              PageAction(
-                icon: LucideIcons.plus,
-                label: context.t('sprint.createSprint'),
-                primary: true,
-                onTap: _createSprintFromBar,
-              ),
-            ]
-          : const [],
+      actions: switch (_tab) {
+        _Tab.planning => [
+          PageAction(
+            icon: LucideIcons.plus,
+            label: context.t('sprint.createSprint'),
+            primary: true,
+            onTap: _createSprintFromBar,
+          ),
+        ],
+        // The running sprint at a glance: a ring of the days it has run,
+        // its details a tap away rather than a card above the columns.
+        _Tab.active when active != null => [
+          PageAction(
+            icon: LucideIcons.zap,
+            label: sprintRunLabel(context, active),
+            ring: sprintRunProgress(active),
+            onTap: _showSprintInfo,
+          ),
+        ],
+        _ => const [],
+      },
       // Docked from the first frame, so the bar does not grow a row once the
       // sprints arrive and push the page down.
       bottom: compact ? _dock(headState) : null,
