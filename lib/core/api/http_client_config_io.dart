@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 
+import 'app_user_agent.dart';
+
 /// Tunes the native `HttpClient` so the client drops idle keep-alive sockets
 /// *before* the server closes them.
 ///
@@ -27,6 +29,10 @@ void configureHttpClient(Dio dio) {
     createHttpClient: () {
       final client = HttpClient();
       client.idleTimeout = const Duration(seconds: 5);
+      // The app's own agent, so the server can name the device (see
+      // AppUserAgent); Dart's default where it was never worked out.
+      final agent = AppUserAgent.value;
+      if (agent != null) client.userAgent = agent;
       return client;
     },
   );
