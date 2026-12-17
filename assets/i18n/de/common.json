@@ -5006,7 +5006,7 @@
     "useRecoveryCode": "Wiederherstellungscode verwenden",
     "useAuthenticatorCode": "Code aus der Authenticator-App verwenden",
     "recoveryCodeLabel": "Wiederherstellungscode",
-    "recoveryCodeHint": "ABCDE-FGHIJ"
+    "recoveryCodeHint": "XXXXX-XXXXX"
   },
   "invite": {
     "title": "Konto einrichten",

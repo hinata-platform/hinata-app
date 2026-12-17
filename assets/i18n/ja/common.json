@@ -5006,7 +5006,7 @@
     "useRecoveryCode": "リカバリーコードを使う",
     "useAuthenticatorCode": "認証アプリのコードを使う",
     "recoveryCodeLabel": "リカバリーコード",
-    "recoveryCodeHint": "ABCDE-FGHIJ"
+    "recoveryCodeHint": "XXXXX-XXXXX"
   },
   "invite": {
     "title": "アカウントを設定",

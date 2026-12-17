@@ -5006,7 +5006,7 @@
     "useRecoveryCode": "Utiliser un code de récupération",
     "useAuthenticatorCode": "Utiliser le code de l'application d'authentification",
     "recoveryCodeLabel": "Code de récupération",
-    "recoveryCodeHint": "ABCDE-FGHIJ"
+    "recoveryCodeHint": "XXXXX-XXXXX"
   },
   "invite": {
     "title": "Configurez votre compte",

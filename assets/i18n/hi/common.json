@@ -5006,7 +5006,7 @@
     "useRecoveryCode": "रिकवरी कोड इस्तेमाल करें",
     "useAuthenticatorCode": "ऑथेंटिकेटर ऐप का कोड इस्तेमाल करें",
     "recoveryCodeLabel": "रिकवरी कोड",
-    "recoveryCodeHint": "ABCDE-FGHIJ"
+    "recoveryCodeHint": "XXXXX-XXXXX"
   },
   "invite": {
     "title": "अपना खाता सेट अप करें",

@@ -5006,7 +5006,7 @@
     "useRecoveryCode": "Ввести код восстановления",
     "useAuthenticatorCode": "Ввести код из приложения-аутентификатора",
     "recoveryCodeLabel": "Код восстановления",
-    "recoveryCodeHint": "ABCDE-FGHIJ"
+    "recoveryCodeHint": "XXXXX-XXXXX"
   },
   "invite": {
     "title": "Настройка учётной записи",

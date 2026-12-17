@@ -5006,7 +5006,7 @@
     "useRecoveryCode": "Use a recovery code",
     "useAuthenticatorCode": "Use the authenticator code",
     "recoveryCodeLabel": "Recovery code",
-    "recoveryCodeHint": "ABCDE-FGHIJ"
+    "recoveryCodeHint": "XXXXX-XXXXX"
   },
   "invite": {
     "title": "Set up your account",

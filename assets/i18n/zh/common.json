@@ -5006,7 +5006,7 @@
     "useRecoveryCode": "使用恢复码",
     "useAuthenticatorCode": "使用身份验证器中的验证码",
     "recoveryCodeLabel": "恢复码",
-    "recoveryCodeHint": "ABCDE-FGHIJ"
+    "recoveryCodeHint": "XXXXX-XXXXX"
   },
   "invite": {
     "title": "设置你的账户",

@@ -187,10 +187,12 @@ class _SecondFactorInputState extends State<SecondFactorInput> {
       ),
       decoration: InputDecoration(
         hintText: context.t('twofa.recoveryCodeHint'),
+        // Lighter than a typed code, so the empty field does not read as
+        // filled in.
         hintStyle: TextStyle(
           fontFamily: AppTheme.fontMono,
           fontSize: AppType.title,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w400,
           letterSpacing: 1.5,
           color: AppColors.inkFaint,
         ),

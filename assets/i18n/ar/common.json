@@ -5006,7 +5006,7 @@
     "useRecoveryCode": "استخدام رمز استرداد",
     "useAuthenticatorCode": "استخدام رمز تطبيق المصادقة",
     "recoveryCodeLabel": "رمز الاسترداد",
-    "recoveryCodeHint": "ABCDE-FGHIJ"
+    "recoveryCodeHint": "XXXXX-XXXXX"
   },
   "invite": {
     "title": "إعداد حسابك",
