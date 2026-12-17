@@ -117,7 +117,9 @@ void main() {
     expect(codes.sent, ['123456']);
   });
 
-  testWidgets('a recovery code is sent as typed, trimmed', (tester) async {
+  testWidgets('a recovery code is sent in capitals with its dash', (
+    tester,
+  ) async {
     final codes = await pumpChallenge(tester);
 
     await tester.tap(find.text('twofa.useRecoveryCode'));
@@ -136,7 +138,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 
-    expect(codes.sent, ['abcde-fghij']);
+    expect(codes.sent, ['ABCDE-FGHIJ']);
   });
 }
 

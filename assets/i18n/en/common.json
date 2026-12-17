@@ -4985,8 +4985,8 @@
     "scanHint": "Scan this with an authenticator app (Google Authenticator, 1Password, Authy…). Can't scan? Enter the key manually.",
     "manualKey": "Manual entry key",
     "verifyHint": "Enter the 6-digit code your authenticator app shows for hinata.",
-    "recoveryHint": "Save these recovery codes somewhere safe. Each can be used once if you lose access to your authenticator. They won't be shown again.",
-    "newCodesHint": "Your new recovery codes — save them now, they won't be shown again.",
+    "recoveryHint": "Keep these recovery codes somewhere safe. If you lose access to your authenticator app, enter one of them when you sign in. Each code works only once. They will not be shown again.",
+    "newCodesHint": "Your new recovery codes. You need only one of them to sign in, and each works once. Save them now; they will not be shown again.",
     "copyAll": "Copy all",
     "saved": "I've saved them",
     "continueStep": "Continue",
@@ -5007,7 +5007,8 @@
     "useRecoveryCode": "Use a recovery code",
     "useAuthenticatorCode": "Use the authenticator code",
     "recoveryCodeLabel": "Recovery code",
-    "recoveryCodeHint": "XXXXX-XXXXX"
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "Enter one of your recovery codes, a single line such as ABCDE-FGHIJ. Each code works only once."
   },
   "invite": {
     "title": "Set up your account",

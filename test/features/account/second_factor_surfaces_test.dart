@@ -84,7 +84,7 @@ void main() {
     await tester.tap(find.text(go));
     await tester.pumpAndSettle();
 
-    expect(results, [const SocialConfirmation.totp('abcde-fghij')]);
+    expect(results, [const SocialConfirmation.totp('ABCDE-FGHIJ')]);
   });
 
   testWidgets('turning 2FA off takes a recovery code', (tester) async {
@@ -118,7 +118,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    expect(account.regeneratedWith, ['abcde-fghij']);
+    expect(account.regeneratedWith, ['ABCDE-FGHIJ']);
   });
 }
 

@@ -182,30 +182,31 @@ void main() {
     expect(focused(tester, firstDigit()), isTrue);
   });
 
-  testWidgets('a recovery code is sent as typed, trimmed, once complete', (
-    tester,
-  ) async {
-    final resets = await pumpReset(tester, _Resets(wrongFirst: false));
-    await typePassword(tester);
-    await submit(tester);
-    expect(updateEnabled(tester), isFalse);
+  testWidgets(
+    'a recovery code is sent in capitals with its dash, once complete',
+    (tester) async {
+      final resets = await pumpReset(tester, _Resets(wrongFirst: false));
+      await typePassword(tester);
+      await submit(tester);
+      expect(updateEnabled(tester), isFalse);
 
-    await tester.tap(find.text('twofa.useRecoveryCode'));
-    await tester.pump();
-    await tester.pump();
-    expect(focused(tester, recoveryField), isTrue);
+      await tester.tap(find.text('twofa.useRecoveryCode'));
+      await tester.pump();
+      await tester.pump();
+      expect(focused(tester, recoveryField), isTrue);
 
-    await tester.enterText(recoveryField, 'abcde-fghi');
-    await tester.pump();
-    expect(updateEnabled(tester), isFalse);
+      await tester.enterText(recoveryField, 'abcde-fghi');
+      await tester.pump();
+      expect(updateEnabled(tester), isFalse);
 
-    await tester.enterText(recoveryField, ' abcde-fghij ');
-    await tester.pump();
-    expect(updateEnabled(tester), isTrue);
-    await submit(tester);
+      await tester.enterText(recoveryField, ' abcde-fghij ');
+      await tester.pump();
+      expect(updateEnabled(tester), isTrue);
+      await submit(tester);
 
-    expect(resets.codes, [null, 'abcde-fghij']);
-  });
+      expect(resets.codes, [null, 'ABCDE-FGHIJ']);
+    },
+  );
 
   testWidgets('after a wrong recovery code it stays empty and focused', (
     tester,

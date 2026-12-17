@@ -4985,8 +4985,8 @@
     "scanHint": "Scannez ce code avec une application d'authentification (Google Authenticator, 1Password, Authy…). Impossible de scanner ? Saisissez la clé manuellement.",
     "manualKey": "Clé de saisie manuelle",
     "verifyHint": "Saisissez le code à 6 chiffres que votre application d'authentification affiche pour hinata.",
-    "recoveryHint": "Conservez ces codes de récupération en lieu sûr. Chacun peut servir une fois si vous perdez l'accès à votre application d'authentification. Ils ne seront plus affichés.",
-    "newCodesHint": "Vos nouveaux codes de récupération — enregistrez-les maintenant, ils ne seront plus affichés.",
+    "recoveryHint": "Conserve ces codes de récupération en lieu sûr. Si tu n’as plus accès à ton application d’authentification, saisis l’un d’eux à la connexion. Chaque code ne fonctionne qu’une fois. Ils ne seront plus affichés.",
+    "newCodesHint": "Tes nouveaux codes de récupération. Un seul suffit pour te connecter, et chacun ne fonctionne qu’une fois. Enregistre-les maintenant, ils ne seront plus affichés.",
     "copyAll": "Tout copier",
     "saved": "Je les ai enregistrés",
     "continueStep": "Continuer",
@@ -5007,7 +5007,8 @@
     "useRecoveryCode": "Utiliser un code de récupération",
     "useAuthenticatorCode": "Utiliser le code de l'application d'authentification",
     "recoveryCodeLabel": "Code de récupération",
-    "recoveryCodeHint": "XXXXX-XXXXX"
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "Saisis un de tes codes de récupération, une seule ligne comme ABCDE-FGHIJ. Chaque code ne fonctionne qu’une fois."
   },
   "invite": {
     "title": "Configurez votre compte",

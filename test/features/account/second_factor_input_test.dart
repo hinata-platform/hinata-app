@@ -89,7 +89,7 @@ void main() {
     expect(focused(tester, digits().first), isTrue);
   });
 
-  testWidgets('a recovery code counts once complete and goes as typed', (
+  testWidgets('a recovery code counts once complete, shaped as printed', (
     tester,
   ) async {
     final values = await pump(tester);
@@ -101,7 +101,47 @@ void main() {
     await tester.enterText(recoveryField, '  ABCDE-FGHIJ ');
     expect(values.last, 'ABCDE-FGHIJ');
     await tester.enterText(recoveryField, 'abcdefghij');
-    expect(values.last, 'abcdefghij');
+    expect(values.last, 'ABCDE-FGHIJ');
+    expect(
+      tester.widget<TextField>(recoveryField).controller?.text,
+      'ABCDE-FGHIJ',
+      reason: 'capitals, and the dash put in after the fifth',
+    );
+  });
+
+  testWidgets('pasting the whole list of codes keeps the first one', (
+    tester,
+  ) async {
+    // The codes are handed out as ten lines; copying them all is easy, and
+    // only one of them is a code.
+    final values = await pump(tester);
+    await tester.tap(switchButton);
+    await tester.pump();
+
+    await tester.enterText(
+      recoveryField,
+      // What a single-line field makes of the pasted lines.
+      'ZE46M-BWPHQ2MG4U-M6QEXURFWF-B7C65',
+    );
+
+    expect(
+      tester.widget<TextField>(recoveryField).controller?.text,
+      'ZE46M-BWPHQ',
+    );
+    expect(values.last, 'ZE46M-BWPHQ');
+  });
+
+  test('the formatter keeps the caret after the same letter', () {
+    const formatter = RecoveryCodeFormatter();
+    final out = formatter.formatEditUpdate(
+      TextEditingValue.empty,
+      const TextEditingValue(
+        text: 'abcdef',
+        selection: TextSelection.collapsed(offset: 6),
+      ),
+    );
+    expect(out.text, 'ABCDE-F');
+    expect(out.selection.extentOffset, 7);
   });
 
   testWidgets('pasting a lower-case code with its dash works', (tester) async {
@@ -129,9 +169,9 @@ void main() {
 
     expect(
       tester.widget<TextField>(recoveryField).controller?.text,
-      'abcde-fghij',
+      'ABCDE-FGHIJ',
     );
-    expect(values.last, 'abcde-fghij');
+    expect(values.last, 'ABCDE-FGHIJ');
   });
 
   testWidgets('Enter in the recovery field submits', (tester) async {

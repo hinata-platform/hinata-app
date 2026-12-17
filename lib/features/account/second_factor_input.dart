@@ -175,10 +175,9 @@ class _SecondFactorInputState extends State<SecondFactorInput> {
       keyboardType: TextInputType.text,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.oneTimeCode],
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9\s-]')),
-        LengthLimitingTextInputFormatter(24),
-      ],
+      // One code, shaped as it is printed: a pasted list of all ten keeps
+      // only its first line.
+      inputFormatters: const [RecoveryCodeFormatter()],
       style: const TextStyle(
         fontFamily: AppTheme.fontMono,
         fontSize: AppType.title,
@@ -187,6 +186,14 @@ class _SecondFactorInputState extends State<SecondFactorInput> {
       ),
       decoration: InputDecoration(
         hintText: context.t('twofa.recoveryCodeHint'),
+        // One line of the ten is enough; the list as a whole is not a code.
+        helperText: context.t('twofa.recoveryCodeHelp'),
+        helperMaxLines: 4,
+        helperStyle: TextStyle(
+          fontSize: AppType.caption,
+          height: 1.4,
+          color: AppColors.inkSoft,
+        ),
         // Lighter than a typed code, so the empty field does not read as
         // filled in.
         hintStyle: TextStyle(
@@ -211,6 +218,44 @@ class _SecondFactorInputState extends State<SecondFactorInput> {
       ),
       onChanged: (_) => widget.onChanged(_recoveryValue()),
       onSubmitted: (_) => widget.onSubmitted?.call(),
+    );
+  }
+}
+
+/// Shapes a recovery code as it is printed, `ABCDE-FGHIJ`: capitals and
+/// digits only, the dash after the fifth, and no more than one code.
+///
+/// Pasting the whole list of ten keeps the first code: a single-line field
+/// joins the lines before this formatter sees them, and the first ten
+/// letters and digits are exactly the first line.
+class RecoveryCodeFormatter extends TextInputFormatter {
+  const RecoveryCodeFormatter();
+
+  static const _length = 10;
+  static final _other = RegExp('[^A-Z0-9]');
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String clean(String text) => text.toUpperCase().replaceAll(_other, '');
+    final raw = clean(newValue.text);
+    final kept = raw.length > _length ? raw.substring(0, _length) : raw;
+    final text = kept.length > 5
+        ? '${kept.substring(0, 5)}-${kept.substring(5)}'
+        : kept;
+    // Keep the caret after the same letter it followed, counting past the
+    // dash this formatter puts in.
+    final caret = newValue.selection.isValid
+        ? newValue.selection.extentOffset.clamp(0, newValue.text.length)
+        : newValue.text.length;
+    final before = clean(newValue.text.substring(0, caret)).length;
+    final at = before > _length ? _length : before;
+    final offset = at > 5 ? at + 1 : at;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: offset),
     );
   }
 }

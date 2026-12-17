@@ -208,35 +208,36 @@ void main() {
     expect(focused(tester, digits().first), isTrue);
   });
 
-  testWidgets('a recovery code is sent as typed, trimmed, once complete', (
-    tester,
-  ) async {
-    final account = _Account(methods: 'totp');
-    final cubit = AccountCubit(account);
-    addTearDown(cubit.close);
-    final outcomes = await open(tester, cubit);
+  testWidgets(
+    'a recovery code is sent in capitals with its dash, once complete',
+    (tester) async {
+      final account = _Account(methods: 'totp');
+      final cubit = AccountCubit(account);
+      addTearDown(cubit.close);
+      final outcomes = await open(tester, cubit);
 
-    await tester.ensureVisible(find.text('twofa.useRecoveryCode'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('twofa.useRecoveryCode'));
-    await tester.pumpAndSettle();
-    expect(focused(tester, recoveryField), isTrue);
+      await tester.ensureVisible(find.text('twofa.useRecoveryCode'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('twofa.useRecoveryCode'));
+      await tester.pumpAndSettle();
+      expect(focused(tester, recoveryField), isTrue);
 
-    await tester.enterText(recoveryField, 'abcde-fgh');
-    await tester.pump();
-    await send(tester);
-    expect(account.sent, hasLength(1), reason: 'incomplete: nothing sent');
+      await tester.enterText(recoveryField, 'abcde-fgh');
+      await tester.pump();
+      await send(tester);
+      expect(account.sent, hasLength(1), reason: 'incomplete: nothing sent');
 
-    await tester.enterText(recoveryField, ' abcde-fghij ');
-    await tester.pump();
-    await send(tester);
+      await tester.enterText(recoveryField, ' abcde-fghij ');
+      await tester.pump();
+      await send(tester);
 
-    expect(
-      account.sent.last.confirmation,
-      const SocialConfirmation.totp('abcde-fghij'),
-    );
-    expect(outcomes, [EmailChangeOutcome.sent]);
-  });
+      expect(
+        account.sent.last.confirmation,
+        const SocialConfirmation.totp('ABCDE-FGHIJ'),
+      );
+      expect(outcomes, [EmailChangeOutcome.sent]);
+    },
+  );
 
   testWidgets('asked again: the field starts empty and takes the focus', (
     tester,

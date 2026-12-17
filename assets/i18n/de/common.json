@@ -4985,8 +4985,8 @@
     "scanHint": "Scanne dies mit einer Authenticator-App (Google Authenticator, 1Password, Authy …). Kannst du nicht scannen? Gib den Schlüssel manuell ein.",
     "manualKey": "Schlüssel zur manuellen Eingabe",
     "verifyHint": "Gib den 6-stelligen Code ein, den deine Authenticator-App für hinata anzeigt.",
-    "recoveryHint": "Bewahre diese Wiederherstellungscodes sicher auf. Jeder ist einmal verwendbar, falls du den Zugriff auf deine Authenticator-App verlierst. Sie werden nicht erneut angezeigt.",
-    "newCodesHint": "Deine neuen Wiederherstellungscodes – speichere sie jetzt, sie werden nicht erneut angezeigt.",
+    "recoveryHint": "Bewahre diese Wiederherstellungscodes sicher auf. Kommst du nicht mehr an deine Authenticator-App, gibst du bei der Anmeldung einen davon ein. Jeder Code gilt nur einmal. Sie werden nicht erneut angezeigt.",
+    "newCodesHint": "Deine neuen Wiederherstellungscodes. Für eine Anmeldung brauchst du nur einen davon, jeder gilt einmal. Speichere sie jetzt, sie werden nicht erneut angezeigt.",
     "copyAll": "Alle kopieren",
     "saved": "Ich habe sie gespeichert",
     "continueStep": "Weiter",
@@ -5007,7 +5007,8 @@
     "useRecoveryCode": "Wiederherstellungscode verwenden",
     "useAuthenticatorCode": "Code aus der Authenticator-App verwenden",
     "recoveryCodeLabel": "Wiederherstellungscode",
-    "recoveryCodeHint": "XXXXX-XXXXX"
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "Gib einen deiner Wiederherstellungscodes ein, also eine Zeile wie ABCDE-FGHIJ. Jeder Code gilt nur einmal."
   },
   "invite": {
     "title": "Konto einrichten",

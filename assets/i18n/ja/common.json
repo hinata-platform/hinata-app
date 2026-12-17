@@ -4985,8 +4985,8 @@
     "scanHint": "認証アプリ（Google Authenticator、1Password、Authy など）でこれをスキャンしてください。スキャンできない場合は、キーを手入力できます。",
     "manualKey": "手入力用のキー",
     "verifyHint": "認証アプリに表示されている hinata 用の 6 桁のコードを入力してください。",
-    "recoveryHint": "このリカバリーコードは安全な場所に保管してください。認証アプリを使えなくなったとき、1 つにつき 1 回だけ使用できます。この画面を閉じると再表示されません。",
-    "newCodesHint": "新しいリカバリーコードです。いま保存してください。再表示されません。",
+    "recoveryHint": "これらのリカバリーコードは安全な場所に保管してください。認証アプリを使えなくなったときは、サインイン時にそのうち1つを入力します。各コードは1回だけ使えます。再表示はされません。",
+    "newCodesHint": "新しいリカバリーコードです。サインインに必要なのはそのうち1つだけで、各コードは1回だけ使えます。今すぐ保存してください。再表示はされません。",
     "copyAll": "すべてコピー",
     "saved": "保存しました",
     "continueStep": "続ける",
@@ -5007,7 +5007,8 @@
     "useRecoveryCode": "リカバリーコードを使う",
     "useAuthenticatorCode": "認証アプリのコードを使う",
     "recoveryCodeLabel": "リカバリーコード",
-    "recoveryCodeHint": "XXXXX-XXXXX"
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "リカバリーコードを1つ入力してください（ABCDE-FGHIJ のような1行）。各コードは1回だけ使えます。"
   },
   "invite": {
     "title": "アカウントを設定",
