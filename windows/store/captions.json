@@ -16,33 +16,47 @@
       }
     },
     {
-      "file": "03_issues.png",
+      "file": "03_issue.png",
       "captions": {
-        "en-us": "Find the issue you need. Filter by state, person or priority. Hold one to edit several.",
-        "de-de": "Das richtige Ticket schnell gefunden. Nach Status, Person oder Priorität filtern. Lange drücken, um mehrere zu bearbeiten."
+        "en-us": "Code and issue on one page. Branches, commits, pull requests and builds from GitHub, GitLab or Bitbucket.",
+        "de-de": "Code und Ticket auf einer Seite. Branches, Commits, Pull Requests und Builds aus GitHub, GitLab oder Bitbucket."
       }
     },
     {
-      "file": "04_gantt.png",
+      "file": "04_comments.png",
+      "captions": {
+        "en-us": "Sort it out on the issue. Reply in threads, react, or record a voice note.",
+        "de-de": "Fragen klären, direkt am Ticket. Antworten im Thread, Reaktionen und Sprachnotizen."
+      }
+    },
+    {
+      "file": "05_gantt.png",
       "captions": {
         "en-us": "Which task holds up the rest? The Gantt chart draws dependencies and marks the critical path.",
         "de-de": "Welche Aufgabe bremst den Rest? Das Gantt-Diagramm zeigt Abhängigkeiten und den kritischen Pfad."
       }
     },
     {
-      "file": "05_reports.png",
+      "file": "06_reports.png",
       "captions": {
-        "en-us": "Will the team finish the sprint? Burndown, velocity and a count of issues per state.",
-        "de-de": "Schafft das Team den Sprint? Burndown, Velocity und Tickets je Status."
+        "en-us": "Will the budget last? Time budgets per project and sprint, with a forecast before they run out.",
+        "de-de": "Reicht das Budget? Zeitbudgets je Projekt und Sprint, mit Prognose, bevor es knapp wird."
       }
     },
     {
-      "file": "06_comments.png",
+      "file": "07_weekly.png",
       "captions": {
-        "en-us": "Sort it out on the issue. Reply in threads, react, or record a voice note.",
-        "de-de": "Fragen klären, direkt am Ticket. Antworten im Thread, Reaktionen und Sprachnotizen."
+        "en-us": "Your week at a glance. What your team finished and started this week, and who helped most.",
+        "de-de": "Deine Woche auf einen Blick. Was dein Team diese Woche erledigt und angelegt hat, und wer am meisten beigetragen hat."
+      }
+    },
+    {
+      "file": "08_knowledge.png",
+      "captions": {
+        "en-us": "Knowledge that stays with the work. Spaces, page history and links to issues, in your own wiki.",
+        "de-de": "Wissen, das bei der Arbeit bleibt. Bereiche, Seitenverlauf und Links zu Tickets, im eigenen Wiki."
       }
     }
   ],
-  "notesForCertification": "Hinata is the client of a self-hosted Hinata server, so it asks for the server address before signing in. People share issues, comments, voice messages, files and knowledge base pages there, and the app gives them these tools: \"Report …\" sits in the menu of every issue, comment, voice message, file and knowledge base page and on every person's profile, and the report goes to the moderators of the server. A person can be blocked from the menu of a comment or from their profile; Settings, Blocked people lists every block. Settings, Help and contact holds the house rules, the contact for reports and the imprint of the server, and the sign in screen links the contact as well. Moderators work through the reports under Settings, Moderation. Links open in the default browser."
+  "notesForCertification": "Hinata is the client of a self-hosted Hinata server, so it asks for the server address before signing in. People share issues, comments, voice messages, files and knowledge base pages there, and the app gives them these tools: \"Report …\" sits in the menu of every issue, comment, voice message, file and knowledge base page and on every person's profile, and the report goes to the moderators of the server. A person can be blocked from the menu of a comment or from their profile; Settings, Blocked people lists every block. Settings, Help and contact holds the house rules, the contact for reports and the imprint of the server, and the sign in screen links the contact as well. Moderators work through the reports under Settings, Moderation. Links open in the default browser. Sign in works with the password demo account given in the submission. A server can also offer sign-in with Apple or Google, which opens the provider's own page in the default browser; the review server has this switched off, so the buttons do not show there. An account is deleted under Settings, Account, Danger zone, Delete account."
 }
