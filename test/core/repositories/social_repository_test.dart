@@ -149,12 +149,12 @@ void main() {
       expect(refusal.needsConfirmation, isTrue);
     });
 
-    test('a lockout is told by its status', () {
+    test('a lockout asks for nothing new', () {
       final refusal = SocialRefusal.of(
         ApiFailure('Zu viele Versuche', statusCode: 429),
       );
-      expect(refusal.tooManyAttempts, isTrue);
       expect(refusal.code, isNull);
+      expect(refusal.needsConfirmation, isFalse);
     });
 
     test('totp is understood as a method', () {

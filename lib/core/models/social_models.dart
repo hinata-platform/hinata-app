@@ -35,7 +35,9 @@ class NativeCredential extends Equatable {
 }
 
 /// How a link to Apple or Google is confirmed: the password, or for an account
-/// without one a code from the authenticator (or a recovery code).
+/// without one a code from the authenticator. The server also takes a
+/// recovery code there; the app does not ask for one: an account without its
+/// authenticator sets a password first.
 enum SocialConfirmMethod { password, totp }
 
 /// A fresh confirmation for linking.
@@ -132,8 +134,6 @@ class SocialRefusal {
   final List<SocialConfirmMethod> methods;
 
   bool get needsConfirmation => code == 'error.social.confirmationRequired';
-  bool get confirmationFailed => code == 'error.social.confirmationFailed';
   bool get confirmationUnavailable =>
       code == 'error.social.confirmationUnavailable';
-  bool get tooManyAttempts => failure.statusCode == 429;
 }

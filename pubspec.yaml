@@ -347,6 +347,8 @@ flutter:
     - assets/branding/
     # Menu bar and tray icons (HIN-101), a few kilobytes on every platform.
     - assets/branding/tray/
+    # Google's "G" for the sign-in button (HP-25), from Google's branding kit.
+    - assets/branding/google/
     # The end-of-interval chime (HIN-86). One file, 40 KB: a sound the app
     # plays is a sound it has to carry on every platform, and a soft two-tone
     # bell is all an interval ending needs to be.

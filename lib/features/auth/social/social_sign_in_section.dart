@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/blocs/app_config_bloc.dart';
@@ -92,11 +93,17 @@ class SocialSignInButtons extends StatelessWidget {
     final outcome = state.outcome;
     if (outcome == null) return;
     context.read<SocialSignInCubit>().consumed();
+    // Registration and the invitation stay put once signed in, and only the
+    // sign-in screen asks for a second factor: both go on from here, as the
+    // password path of the invitation and the browser's way back do.
+    final router = GoRouter.maybeOf(context);
     switch (outcome) {
       case SocialSignedIn(:final access, :final refresh):
         context.read<AuthBloc>().add(SsoTokensReceived(access, refresh));
+        router?.go('/dashboard');
       case SocialTwoFactor(:final mfaToken):
         context.read<AuthBloc>().add(TwoFactorChallenged(mfaToken));
+        router?.go('/login');
       case SocialFailed(:final message):
         showGlassErrorToast(context, context.t(message));
     }

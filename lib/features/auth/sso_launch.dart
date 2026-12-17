@@ -63,12 +63,14 @@ Future<bool> launchSocial(
   String provider, {
   String? invite,
   bool link = false,
+  String? account,
 }) async {
   final uri = await prepareSocial(
     storage,
     provider,
     invite: invite,
     link: link,
+    account: account,
   );
   if (kIsWeb) return launchUrl(uri, webOnlyWindowName: '_self');
   return launchUrl(
@@ -87,6 +89,7 @@ Future<Uri> prepareSocial(
   String provider, {
   String? invite,
   bool link = false,
+  String? account,
 }) async {
   final serverUrl = storage.serverUrl ?? '';
   final verifier = newSsoVerifier();
@@ -94,6 +97,7 @@ Future<Uri> prepareSocial(
     verifier,
     kind: link ? PendingSsoKind.socialLink : PendingSsoKind.social,
     origin: serverOrigin(serverUrl),
+    account: link ? account : null,
   );
   final start = Uri.parse(
     '${serverUrl.replaceAll(RegExp(r'/+$'), '')}'

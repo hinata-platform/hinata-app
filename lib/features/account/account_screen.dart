@@ -1198,6 +1198,7 @@ class _AccountScreenState extends State<_AccountBody> {
           // Sign-in with Apple and Google (HP-25): nothing here while the
           // server offers neither and nothing is linked.
           SocialLinksSection(
+            accountId: me.id,
             email: me.email,
             twoFactorOn: me.twoFactor.enabled,
             onPasswordReset: _resetPassword,

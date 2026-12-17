@@ -34,11 +34,15 @@ const _appleRelayDomain = '@privaterelay.appleid.com';
 class SocialLinksSection extends StatelessWidget {
   const SocialLinksSection({
     super.key,
+    required this.accountId,
     required this.email,
     required this.twoFactorOn,
     required this.onPasswordReset,
   });
 
+  /// The signed-in account: a link started in the browser carries it, and
+  /// only this account completes it.
+  final String accountId;
   final String email;
   final bool twoFactorOn;
 
@@ -59,9 +63,10 @@ class SocialLinksSection extends StatelessWidget {
         serverUrl: () => storage.serverUrl ?? '',
         routeOf: socialRouter(officialBuild: official),
         launchBrowser: (provider) =>
-            launchSocial(storage, provider, link: true),
+            launchSocial(storage, provider, link: true, account: accountId),
       )..load(),
       child: SocialLinksView(
+        accountId: accountId,
         email: email,
         twoFactorOn: twoFactorOn,
         onPasswordReset: onPasswordReset,
@@ -74,11 +79,13 @@ class SocialLinksSection extends StatelessWidget {
 class SocialLinksView extends StatefulWidget {
   const SocialLinksView({
     super.key,
+    required this.accountId,
     required this.email,
     required this.twoFactorOn,
     required this.onPasswordReset,
   });
 
+  final String accountId;
   final String email;
   final bool twoFactorOn;
   final VoidCallback onPasswordReset;
@@ -109,9 +116,17 @@ class _SocialLinksViewState extends State<SocialLinksView> {
 
   /// A link begun in the browser came back: confirm it here, then complete.
   Future<void> _onReturn() async {
-    final back = socialLinkReturns.value;
+    var back = socialLinkReturns.value;
     if (back == null || !mounted) return;
     socialLinkReturns.value = null;
+    if (back.account != widget.accountId) {
+      // Started by another account on this device: not this person's to
+      // finish, nor to hear about.
+      if (back.account != null) return;
+      // Started before the app knew whose it was: it cannot be finished, but
+      // whoever just agreed in the browser hears that it did not go through.
+      back = SocialLinkReturn(error: back.error ?? 'auth.ssoExchangeFailed');
+    }
     if (back.error != null || back.code == null) {
       if (isSilentSsoReason(back.error)) return;
       showGlassToast(
@@ -125,8 +140,9 @@ class _SocialLinksViewState extends State<SocialLinksView> {
     if (cubit.state.status == SocialLinksStatus.loading) {
       await cubit.stream.firstWhere(
         (s) => s.status != SocialLinksStatus.loading,
+        orElse: () => cubit.state,
       );
-      if (!mounted) return;
+      if (!mounted || cubit.isClosed) return;
     }
     final confirmation = await _askConfirmation(null);
     if (confirmation == null || !mounted) return;
@@ -262,6 +278,28 @@ class _SocialLinksViewState extends State<SocialLinksView> {
                 busy: state.busy != null,
                 onLink: () => unawaited(_link(provider)),
                 onUnlink: () => unawaited(_unlink(provider)),
+              ),
+            ],
+            // Nothing to confirm a link with: said where it stays, with the
+            // way out, not only in a toast that goes away.
+            if (providers.any(
+                  (p) => visible.contains(p) && !state.links.isLinked(p),
+                ) &&
+                _cubit.confirmationMethod(twoFactorOn: widget.twoFactorOn) ==
+                    null) ...[
+              const SizedBox(height: 4),
+              AccountNote(
+                text: context.t('account.security.social.noConfirmation'),
+                icon: LucideIcons.keyRound,
+                tone: AccountNoteTone.info,
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: widget.onPasswordReset,
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                  child: Text(context.t('account.security.social.setPassword')),
+                ),
               ),
             ],
             if (relay) ...[

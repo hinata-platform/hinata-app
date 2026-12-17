@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -93,6 +94,8 @@ class PluginNativeSocialClient implements NativeSocialClient {
       throw SocialSheetFailed('apple:${e.code.name}');
     } on SignInWithAppleException catch (e) {
       throw SocialSheetFailed('apple:${e.runtimeType}');
+    } on PlatformException catch (e) {
+      throw SocialSheetFailed('apple:${e.code}');
     }
     final idToken = credential.identityToken;
     if (idToken == null || idToken.isEmpty) {
@@ -115,17 +118,17 @@ class PluginNativeSocialClient implements NativeSocialClient {
     // `GoogleSignIn.initialize` takes the nonce once per app run. Each try
     // needs its own, so this goes to the platform layer, whose init on
     // Android and iOS/macOS only stores the values and may run again.
-    await platform.init(
-      InitParameters(
-        clientId: isApplePlatform
-            ? HinataSocialClients.googleAppleClientId
-            : null,
-        serverClientId: HinataSocialClients.googleWebClientId,
-        nonce: boundNonce,
-      ),
-    );
     final AuthenticationResults result;
     try {
+      await platform.init(
+        InitParameters(
+          clientId: isApplePlatform
+              ? HinataSocialClients.googleAppleClientId
+              : null,
+          serverClientId: HinataSocialClients.googleWebClientId,
+          nonce: boundNonce,
+        ),
+      );
       result = await platform.authenticate(const AuthenticateParameters());
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled ||
@@ -133,6 +136,9 @@ class PluginNativeSocialClient implements NativeSocialClient {
         throw const SocialCancelled();
       }
       throw SocialSheetFailed('google:${e.code.name}');
+    } on PlatformException catch (e) {
+      // A missing client configuration fails in init, before any sheet.
+      throw SocialSheetFailed('google:${e.code}');
     }
     final idToken = result.authenticationTokens.idToken;
     // The app keeps no Google session: the ID token was all it needed.

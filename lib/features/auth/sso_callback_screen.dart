@@ -277,7 +277,14 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
       back = SocialLinkReturn(code: code, verifier: pending.verifier);
     }
     _auth.storage.clearPendingSsoVerifier();
-    socialLinkReturns.value = back;
+    // Every way back names the account it was started from, a failed one too:
+    // only that account hears about it.
+    socialLinkReturns.value = SocialLinkReturn(
+      code: back.code,
+      verifier: back.verifier,
+      account: pending?.account,
+      error: back.error,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _watchdog?.cancel();

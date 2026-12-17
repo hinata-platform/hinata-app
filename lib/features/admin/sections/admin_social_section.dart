@@ -99,8 +99,8 @@ class _AdminSocialCardState extends State<AdminSocialCard> {
   void _putDomains(String text) => _set(() {
     _app['socialAllowedDomains'] = <String>{
       for (final part in text.split(RegExp(r'[,;\s]+')))
-        if (part.replaceFirst('@', '').trim().toLowerCase() case final domain
-            when domain.isNotEmpty)
+        if (part.trim().toLowerCase().replaceFirst(RegExp('^@'), '')
+            case final domain when domain.isNotEmpty)
           domain,
     }.take(_domainsMax).toList();
   });
@@ -140,9 +140,7 @@ class _AdminSocialCardState extends State<AdminSocialCard> {
         AdminToggle(
           label: context.t('admin.social.apple'),
           subtitle: context.t(
-            appleLocked
-                ? 'admin.social.appleLocked'
-                : 'admin.social.appleHint',
+            appleLocked ? 'admin.social.appleLocked' : 'admin.social.appleHint',
           ),
           value: _apple,
           onChanged: appleChange,

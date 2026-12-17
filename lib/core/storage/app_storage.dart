@@ -510,6 +510,7 @@ class AppStorage {
         verifier: pending['verifier'] as String,
         kind: pending['kind'] as String? ?? PendingSsoKind.sso,
         origin: pending['origin'] as String?,
+        account: pending['account'] as String?,
       );
     } catch (_) {
       return null;
@@ -521,6 +522,7 @@ class AppStorage {
     DateTime? now,
     String kind = PendingSsoKind.sso,
     String? origin,
+    String? account,
   }) => _prefs.setString(
     _kSsoPending,
     jsonEncode({
@@ -528,6 +530,7 @@ class AppStorage {
       'startedAt': (now ?? DateTime.now()).millisecondsSinceEpoch,
       'kind': kind,
       'origin': ?origin,
+      'account': ?account,
     }),
   );
 
@@ -635,7 +638,15 @@ class AppStorage {
 }
 
 /// A sign-in waiting for its callback, see [AppStorage.pendingSso].
-typedef PendingSso = ({String verifier, String kind, String? origin});
+///
+/// [account] is the id of the account a link was started from: its way back
+/// belongs to that account only, not to whoever is signed in by then.
+typedef PendingSso = ({
+  String verifier,
+  String kind,
+  String? origin,
+  String? account,
+});
 
 /// What a [PendingSso] went to.
 abstract final class PendingSsoKind {

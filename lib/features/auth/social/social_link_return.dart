@@ -5,10 +5,15 @@ import 'package:flutter/foundation.dart';
 /// not happen.
 @immutable
 class SocialLinkReturn {
-  const SocialLinkReturn({this.code, this.verifier, this.error});
+  const SocialLinkReturn({this.code, this.verifier, this.account, this.error});
 
   final String? code;
   final String? verifier;
+
+  /// The id of the account the link was started from. Only that account
+  /// completes it: on a shared device somebody else may be signed in by the
+  /// time the browser comes back.
+  final String? account;
 
   /// The reason from the way back (`cancelled`, `socialFailed`, …), or an app
   /// reason such as `auth.social.wrongServer`.

@@ -50,6 +50,7 @@ void main() {
           body: BlocProvider.value(
             value: cubit..load(),
             child: SocialLinksView(
+              accountId: 'acc-1',
               email: email,
               twoFactorOn: twoFactorOn,
               onPasswordReset: () => resets++,
@@ -187,13 +188,19 @@ void main() {
     repo.status = const SocialLinks(passwordSet: false, offered: ['apple']);
     await pump(tester);
 
+    // Said in the card, where it stays, with the way out beside it.
+    expect(find.text('account.security.social.noConfirmation'), findsOneWidget);
+    await tester.tap(find.text('account.security.social.setPassword'));
+    expect(resets, 1);
+
     await tester.tap(find.text('account.security.social.link'));
     await tester.pumpAndSettle();
 
     expect(find.text('account.security.social.confirmTitle'), findsNothing);
-    expect(find.text('account.security.social.noConfirmation'), findsOneWidget);
-    await tester.tap(find.text('account.security.social.setPassword'));
-    expect(resets, 1);
+    expect(
+      find.text('account.security.social.noConfirmation'),
+      findsNWidgets(2),
+    );
     await letToastsGo(tester);
   });
 
@@ -214,6 +221,7 @@ void main() {
     socialLinkReturns.value = const SocialLinkReturn(
       code: 'c-1',
       verifier: 'v-1',
+      account: 'acc-1',
     );
     await tester.pumpAndSettle();
     expect(
@@ -232,6 +240,55 @@ void main() {
       const SocialConfirmation.password('secret'),
     ));
     expect(socialLinkReturns.value, isNull);
+    await letToastsGo(tester);
+  });
+
+  testWidgets('a way back started by another account is dropped', (
+    tester,
+  ) async {
+    repo.status = const SocialLinks(offered: ['apple'], passwordSet: true);
+    socialLinkReturns.value = const SocialLinkReturn(
+      code: 'c-1',
+      verifier: 'v-1',
+      account: 'someone-else',
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(socialLinkReturns.value, isNull);
+    expect(find.text('account.security.social.confirmPassword'), findsNothing);
+    expect(repo.completed, isEmpty);
+  });
+
+  testWidgets('a failed way back of another account is not shown', (
+    tester,
+  ) async {
+    repo.status = const SocialLinks(offered: ['apple'], passwordSet: true);
+    socialLinkReturns.value = const SocialLinkReturn(
+      error: 'socialFailed',
+      account: 'someone-else',
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(socialLinkReturns.value, isNull);
+    expect(find.text('auth.social.errors.socialFailed'), findsNothing);
+  });
+
+  testWidgets('a way back that names no account says it did not go through', (
+    tester,
+  ) async {
+    repo.status = const SocialLinks(offered: ['apple'], passwordSet: true);
+    socialLinkReturns.value = const SocialLinkReturn(
+      code: 'c-1',
+      verifier: 'v-1',
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('auth.ssoExchangeFailed'), findsOneWidget);
+    expect(find.text('account.security.social.confirmPassword'), findsNothing);
+    expect(repo.completed, isEmpty);
     await letToastsGo(tester);
   });
 

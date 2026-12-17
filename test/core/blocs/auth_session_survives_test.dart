@@ -73,6 +73,28 @@ void main() {
     expect(storage.accessToken, isNull);
   });
 
+  test(
+    'a sign-out drops a sign-in or link still waiting for the browser',
+    () async {
+      final storage = await signedIn();
+      await storage.setPendingSsoVerifier(
+        'v',
+        kind: PendingSsoKind.socialLink,
+        account: 'acc-1',
+      );
+      final bloc = AuthBloc(
+        repository: _FakeAuth(ApiFailure('errors.unexpected')),
+        storage: storage,
+      )..add(const LogoutRequested());
+      await bloc.stream.firstWhere(
+        (s) => s.status == AuthStatus.unauthenticated,
+      );
+      await bloc.close();
+
+      expect(storage.pendingSso(), isNull);
+    },
+  );
+
   test('a failing unregister does not block the sign-out', () async {
     final storage = await signedIn();
     final bloc = AuthBloc(
