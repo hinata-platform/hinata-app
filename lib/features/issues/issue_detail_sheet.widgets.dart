@@ -658,6 +658,7 @@ class _ActivityTile extends StatelessWidget {
     required this.actorName,
     required this.names,
     required this.sprintNames,
+    this.avatars = const {},
     this.issueIds = const {},
   });
 
@@ -665,6 +666,9 @@ class _ActivityTile extends StatelessWidget {
   final String actorName;
   final Map<String, String> names;
   final Map<String, String> sprintNames;
+
+  /// Person id → avatar URL, for the assignee before and after.
+  final Map<String, String> avatars;
 
   /// Issue id → readable id, so a PARENT change reads as `HIV-12`, not a raw id.
   final Map<String, String> issueIds;
@@ -688,81 +692,74 @@ class _ActivityTile extends StatelessWidget {
     final action = issueActivitySentence(context, activity, names);
     final showChips = _chipFields.contains(activity.field);
 
-    final dark = AppColors.brightness == Brightness.dark;
-    // System-note bubble: same rounded hairline shell as the "other" comment
-    // bubble (so all three activity tabs read as one feed), just a flatter,
-    // more muted fill to distinguish change events from real messages.
-    final bubble = Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * 0.72,
-      ),
-      decoration: BoxDecoration(
-        color: dark ? const Color(0xFF1E1D29) : AppColors.surfaceMuted,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-          bottomLeft: Radius.circular(5),
-          bottomRight: Radius.circular(16),
-        ),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      padding: const EdgeInsets.fromLTRB(13, 9, 13, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: actorName,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
-                  ),
-                ),
-                TextSpan(text: ' $action'),
-              ],
-            ),
-            style: TextStyle(
-              fontSize: AppType.label,
-              height: 1.4,
-              color: AppColors.inkSoft,
-            ),
-          ),
-          if (showChips) ...[const SizedBox(height: 7), _changeRow(context)],
-          if (activity.createdAt != null) ...[
-            const SizedBox(height: 3),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Text(
-                MaterialLocalizations.of(
-                  context,
-                ).formatShortDate(activity.createdAt!.toLocal()),
-                style: TextStyle(
-                  fontSize: AppType.caption,
-                  color: AppColors.inkFaint,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-
+    final dt = activity.createdAt?.toLocal();
+    final when = dt == null
+        ? ''
+        : '${MaterialLocalizations.of(context).formatMediumDate(dt)} '
+              '${context.t('comments.at')} ${hhmm(dt)}';
+    // Laid out like Jira's history: who did what on the first line, with the
+    // field in bold; the time beneath it; then the old value → the new one as
+    // plain text. Flush left beside the avatar, the way a comment sits.
+    final ink = TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink);
+    final field = _fieldLabel(context, activity.field);
+    final at = field.isEmpty ? -1 : action.indexOf(field);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           HiveAvatar(
             name: actorName,
-            size: 30,
+            size: 32,
+            imageUrl: activity.actorId == null
+                ? null
+                : avatars[activity.actorId!],
             glyph: activity.actorId == null ? const HexMark(size: 18) : null,
             background: activity.actorId == null ? AppColors.accentSoft : null,
           ),
-          const SizedBox(width: 9),
-          Flexible(child: bubble),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: actorName, style: ink),
+                      const TextSpan(text: ' '),
+                      if (at < 0)
+                        TextSpan(text: action)
+                      else ...[
+                        TextSpan(text: action.substring(0, at)),
+                        TextSpan(text: field, style: ink),
+                        TextSpan(text: action.substring(at + field.length)),
+                      ],
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: AppType.label,
+                    height: 1.35,
+                    color: AppColors.inkSoft,
+                  ),
+                ),
+                if (when.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    when,
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      color: AppColors.inkFaint,
+                    ),
+                  ),
+                ],
+                if (showChips) ...[
+                  const SizedBox(height: 9),
+                  _changeRow(context),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -772,14 +769,38 @@ class _ActivityTile extends StatelessWidget {
     final from = _displayValue(context, activity.fromValue);
     final to = _displayValue(context, activity.toValue);
     return Wrap(
-      spacing: 8,
+      spacing: 10,
       runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (from != null) _ChangeChip(from),
+        if (from != null) _value(from, activity.fromValue, before: true),
         if (from != null)
-          Icon(forwardArrow(context), size: 14, color: AppColors.inkFaint),
-        if (to != null) _ChangeChip(to),
+          Icon(forwardArrow(context), size: 15, color: AppColors.inkSoft),
+        if (to != null) _value(to, activity.toValue, before: false),
+      ],
+    );
+  }
+
+  /// One side of a change: the earlier value quieter than the new one, and a
+  /// person with their avatar.
+  Widget _value(String text, String? raw, {required bool before}) {
+    final label = Text(
+      text,
+      style: TextStyle(
+        fontSize: AppType.label,
+        height: 1.35,
+        color: before ? AppColors.inkFaint : AppColors.ink,
+      ),
+    );
+    final person =
+        activity.field == 'ASSIGNEE' && raw != null && raw.isNotEmpty;
+    if (!person) return label;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HiveAvatar(name: text, size: 22, imageUrl: avatars[raw]),
+        const SizedBox(width: 7),
+        Flexible(child: label),
       ],
     );
   }
@@ -834,31 +855,6 @@ String _fieldLabel(BuildContext context, String field) => switch (field) {
 };
 
 /// Small bordered pill used for before/after values in the history.
-class _ChangeChip extends StatelessWidget {
-  const _ChangeChip(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: AppType.caption,
-          fontWeight: FontWeight.w600,
-          color: AppColors.ink,
-        ),
-      ),
-    );
-  }
-}
-
 // ─────────────────── "Documented in" cross-reference ───────────────────────
 
 /// Knowledge-base backlinks: the KB articles whose body references this issue

@@ -642,7 +642,7 @@ class HinataEditorState extends State<HinataEditor> {
       // The toolbar scrolls rather than wrapping: on a phone the full set
       // does not fit, and a wrapped second row pushes the writing area
       // off-screen exactly when the keyboard is already taking half of it.
-      child: Center(
+      child: _EdgeFade(
         child: ListView(
           scrollDirection: Axis.horizontal,
           physics: const ClampingScrollPhysics(),
@@ -859,6 +859,72 @@ class _BlockPicker extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Fades the toolbar out at an edge where more buttons wait beyond it, so a
+/// cut-off icon reads as "this row goes on" rather than as a rendering fault.
+/// No fade while the row fits or at the end it has reached.
+class _EdgeFade extends StatefulWidget {
+  const _EdgeFade({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_EdgeFade> createState() => _EdgeFadeState();
+}
+
+class _EdgeFadeState extends State<_EdgeFade> {
+  static const double _fade = 28;
+
+  bool _before = false;
+  bool _after = false;
+
+  bool _onMetrics(ScrollMetrics m) {
+    final before = m.extentBefore > 0.5;
+    final after = m.extentAfter > 0.5;
+    if (before != _before || after != _after) {
+      // Metrics arrive during layout; the repaint waits for the next frame.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() {
+          _before = before;
+          _after = after;
+        });
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final list = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _onMetrics(n.metrics),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) => _onMetrics(n.metrics),
+        child: widget.child,
+      ),
+    );
+    if (!_before && !_after) return Center(child: list);
+    return Center(
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) {
+          final w = bounds.width <= 0 ? 1.0 : bounds.width;
+          final edge = (_fade / w).clamp(0.0, 0.5);
+          return LinearGradient(
+            colors: [
+              _before ? const Color(0x00000000) : const Color(0xFF000000),
+              const Color(0xFF000000),
+              const Color(0xFF000000),
+              _after ? const Color(0x00000000) : const Color(0xFF000000),
+            ],
+            stops: [0, edge, 1 - edge, 1],
+          ).createShader(bounds);
+        },
+        child: list,
       ),
     );
   }
