@@ -152,7 +152,9 @@ class _BoardColumnState extends State<_BoardColumn> {
               duration: const Duration(milliseconds: 160),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: dropping ? AppColors.accentSoft : AppColors.canvas2,
+                color: dropping
+                    ? AppColors.accentSoft
+                    : BoardWall.columnFill(context),
                 borderRadius: BorderRadius.circular(BoardWall.columnRadius),
                 border: Border.all(
                   width: 2,

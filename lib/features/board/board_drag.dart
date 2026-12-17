@@ -258,6 +258,18 @@ abstract final class BoardWall {
   /// A column's corner: concentric with its cards' around its 10 pt padding.
   static const columnRadius = FrostedItem.radius + 10;
 
+  /// A column's ground. Light: the recessed paper. Dark: a calm, half-clear
+  /// pane over the app's background with a touch of light in it, where the
+  /// opaque near-black read as a hole; the cards' brighter frosted face still
+  /// stands clear of it, and their glow still reads.
+  static Color columnFill(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? Color.alphaBlend(
+          const Color(0xFFC9C6FF).withValues(alpha: .045),
+          AppColors.canvas2Dark.withValues(alpha: .6),
+        )
+      : AppColors.canvas2Light;
+
   /// Gap between columns.
   static const columnGap = 16.0;
 

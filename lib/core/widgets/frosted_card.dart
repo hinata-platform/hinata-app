@@ -176,7 +176,7 @@ class FrostedItem extends StatelessWidget {
   /// The glow's alpha at its brightest point. On a board column's recessed
   /// ground the secondary text under it keeps 4.5:1 and the glyphs 3:1, in
   /// either mode and every status colour (measured on the renders).
-  static double glowAlpha(bool dark) => dark ? .22 : .2;
+  static double glowAlpha(bool dark) => dark ? .12 : .2;
 
   @override
   Widget build(BuildContext context) {
