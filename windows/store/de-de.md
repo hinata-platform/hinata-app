@@ -76,6 +76,7 @@ Falls du etwas eintragen willst:
     Befehlspalette mit globaler Suche (Strg + K)
     Benachrichtigungen zu den Zeiten, die du festlegst
     Single Sign-on: OpenID Connect, OAuth 2.0, SAML, LDAP
+    Social Sign-In, wenn dein Server es anbietet
     Zwei-Faktor-Authentifizierung (TOTP)
     Mehrere Server, jeder mit eigener sicherer Sitzung
     Neun Sprachen, Arabisch von rechts nach links

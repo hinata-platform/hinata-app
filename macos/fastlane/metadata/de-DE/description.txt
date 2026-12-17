@@ -31,7 +31,7 @@ ZUSAMMENARBEIT
 FÜR ORGANISATIONEN
 • Projekte und Teams mit eigenen Workflows, Schlüsseln und Mitgliedern
 • Eine Rolle für Organisations-Admins: Arbeitszeiten, Freigaben, Abwesenheiten, Feiertage und Abrechnung
-• Anmeldung mit Passwort und optionaler Zwei-Faktor-Authentifizierung (TOTP) oder per SSO mit OpenID Connect, OAuth 2.0, SAML oder LDAP
+• Anmeldung mit Passwort und optionaler 2FA (TOTP), über SSO (OpenID Connect, OAuth 2.0, SAML, LDAP) oder mit Social Sign-In, wenn dein Server es anbietet
 • Selbst registrieren mit E-Mail-Bestätigung, Passwort zurücksetzen
 • Mehrere Server speichern und wechseln, jeder mit eigener sicherer Sitzung
 

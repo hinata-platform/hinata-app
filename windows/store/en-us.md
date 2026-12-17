@@ -72,6 +72,7 @@ product."* Keeping a line is fine too — this one is accurate:
     Ctrl + K command palette with global search
     Notifications at the times you choose
     Single sign-on: OpenID Connect, OAuth 2.0, SAML, LDAP
+    Social sign-in, if your server offers it
     Two-factor authentication (TOTP)
     Several servers, each with its own secure session
     Nine languages, with a right-to-left layout for Arabic
