@@ -2448,6 +2448,7 @@
     "emptyArchived": "Archivierte Projekte erscheinen hier.",
     "summary": "{{active}} aktiv · {{archived}} archiviert",
     "settings": "Einstellungen",
+    "options": "Projektoptionen",
     "newSubtitle": "Jetzt einrichten — Workflow & Stichwörter später in den Einstellungen anpassen.",
     "projectLead": "Projektleitung",
     "color": "Farbe",

@@ -2448,6 +2448,7 @@
     "emptyArchived": "归档的项目会显示在这里。",
     "summary": "{{active}} 个进行中 · {{archived}} 个已归档",
     "settings": "设置",
+    "options": "项目选项",
     "newSubtitle": "先创建项目，之后可在设置中调整工作流与标签。",
     "projectLead": "项目负责人",
     "color": "颜色",

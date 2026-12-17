@@ -26,14 +26,15 @@ import '../../core/widgets/project_picker.dart';
 import '../shell/page_chrome.dart';
 import '../../core/widgets/glass_switch_chip.dart';
 import '../../core/widgets/hive_widgets.dart';
-import '../../core/widgets/soft_card.dart';
+import '../../core/widgets/frosted_card.dart';
 import '../../core/widgets/entity_avatar_editor.dart';
 import '../sprint/modals/glass_modal.dart';
 import 'deadline_basis_field.dart';
 import 'project_copy_sheet.dart';
 import 'project_create_form.dart';
 import 'projects_cubit.dart';
-import '../../core/widgets/hit_slop.dart';
+import '../../core/widgets/glass_popup_menu.dart';
+import '../../core/widgets/tile_options_button.dart';
 import '../../core/repositories/project_repository.dart';
 import '../../core/repositories/team_repository.dart';
 import '../../core/repositories/user_repository.dart';
@@ -605,9 +606,6 @@ class _ProjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Mobile shows the compact gear in the corner; larger views show the
-    // full-width "Settings" button in the footer instead.
-    final compact = context.isCompact;
     // Only project leads and Team-Admins of an owning team may open project
     // settings; regular members work on the project but never see its
     // configuration, and the platform admin role adds nothing here.
@@ -628,13 +626,13 @@ class _ProjectCard extends StatelessWidget {
         ? '${project.key} · ${context.t('projects.lead')} ${leadName.split(' ').first}'
         : project.key;
 
-    final card = SoftCard(
+    final card = FrostedTile(
       onTap: () => context.go('/issues?projectId=${project.id}'),
-      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // The project's picture when it has one, the mono-key square
               // otherwise — same 44px footprint either way, so the card's
@@ -647,16 +645,18 @@ class _ProjectCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.soft(glyphColor),
+                    color: glyphColor.withValues(alpha: .16),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     project.key,
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
                     style: TextStyle(
                       fontFamily: AppTheme.fontMono,
                       fontWeight: FontWeight.w600,
-                      fontSize: AppType.body,
+                      fontSize: AppType.label,
                       color: glyphColor,
                     ),
                   ),
@@ -667,19 +667,15 @@ class _ProjectCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Leave room for the corner gear only when it's shown.
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        end: compact && canManage ? 26 : 0,
-                      ),
-                      child: Text(
-                        project.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: AppType.body,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    Text(
+                      project.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppType.title,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -691,9 +687,8 @@ class _ProjectCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontFamily: AppTheme.fontMono,
                               fontSize: AppType.caption,
-                              color: AppColors.inkFaint,
+                              color: AppColors.inkSoft,
                             ),
                           ),
                         ),
@@ -706,9 +701,16 @@ class _ProjectCard extends StatelessWidget {
                   ],
                 ),
               ),
+              // Copying and the settings: occasional, so one step away in
+              // the glass menu rather than two buttons on every card.
+              if (canManage || onCopy != null)
+                TileOptionsButton(
+                  tooltip: context.t('projects.options'),
+                  onPressed: (anchor) => _openOptions(anchor, canManage),
+                ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
             children: [
               _Stat(
@@ -750,7 +752,7 @@ class _ProjectCard extends StatelessWidget {
               else
                 const Spacer(),
               if (project.labels.isNotEmpty) ...[
-                Icon(LucideIcons.tag, size: 14, color: AppColors.inkFaint),
+                Icon(LucideIcons.tag, size: 14, color: AppColors.inkSoft),
                 const SizedBox(width: 4),
                 Text(
                   '${project.labels.length}',
@@ -760,43 +762,56 @@ class _ProjectCard extends StatelessWidget {
                     color: AppColors.inkSoft,
                   ),
                 ),
-                const SizedBox(width: 10),
               ],
-              if (onInstantiate != null)
+              // A template is there to be turned into a project: that stays
+              // on the card, the one filled action it has.
+              if (onInstantiate != null) ...[
+                const SizedBox(width: 10),
                 _CardAction(
                   icon: LucideIcons.sparkles,
                   label: context.t('projects.copy.fromTemplateShort'),
                   onTap: onInstantiate!,
                   primary: true,
-                )
-              else if (onCopy != null && !compact)
-                _CardAction(
-                  icon: LucideIcons.copy,
-                  label: context.t('projects.copy.short'),
-                  onTap: onCopy!,
                 ),
-              if ((onInstantiate != null || (onCopy != null && !compact)) &&
-                  !compact &&
-                  canManage)
-                const SizedBox(width: 8),
-              if (!compact && canManage) _SettingsButton(onTap: onSettings),
+              ],
             ],
           ),
         ],
       ),
     );
 
-    final stacked = Stack(
-      children: [
-        card,
-        if (compact && canManage)
-          // Placed 9 px further out than the visible box: the gear pads its
-          // 30-point face to a 48-point target, so the face stays where it was.
-          Positioned(top: 1, right: 1, child: _GearButton(onTap: onSettings)),
+    return project.archived ? Opacity(opacity: 0.82, child: card) : card;
+  }
+
+  /// The card's options as the glass menu, grown out of [anchor].
+  Future<void> _openOptions(BuildContext anchor, bool canManage) async {
+    final box = anchor.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final choice = await showGlassMenu<String>(
+      context: anchor,
+      anchorRect: box.localToGlobal(Offset.zero) & box.size,
+      items: [
+        if (onCopy != null)
+          GlassMenuItem(
+            value: 'copy',
+            label: anchor.t('projects.copy.title'),
+            leading: const Icon(LucideIcons.copy, size: 16),
+          ),
+        if (canManage)
+          GlassMenuItem(
+            value: 'settings',
+            label: anchor.t('projects.settings'),
+            dividerAbove: onCopy != null,
+            leading: const Icon(LucideIcons.slidersHorizontal, size: 16),
+          ),
       ],
     );
-
-    return project.archived ? Opacity(opacity: 0.82, child: stacked) : stacked;
+    switch (choice) {
+      case 'copy':
+        onCopy?.call();
+      case 'settings':
+        onSettings();
+    }
   }
 
   // Resolved-state ratio gives a rough completion proxy when no counts exist.
@@ -804,104 +819,6 @@ class _ProjectCard extends StatelessWidget {
     if (project.workflowStates.isEmpty) return 0.0;
     return (project.resolvedStates.length / project.workflowStates.length)
         .clamp(0.0, 1.0);
-  }
-}
-
-/// Small gear affordance in the card corner that opens project settings.
-class _GearButton extends StatelessWidget {
-  const _GearButton({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // Its own named node for the same reason as [_SettingsButton]: the card
-    // is tappable and would otherwise swallow it as an unnamed "button".
-    return Semantics(
-      container: true,
-      button: true,
-      label: context.t('projects.settings'),
-      onTap: onTap,
-      excludeSemantics: true,
-      // A 9-point ring around the 30-point face: a 48×48 target.
-      child: HitSlop(
-        onTap: onTap,
-        padding: const EdgeInsets.all(9),
-        child: Material(
-          color: AppColors.surfaceMuted,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(9),
-            side: BorderSide(color: AppColors.hairline),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(9),
-            child: SizedBox(
-              width: 30,
-              height: 30,
-              child: Icon(
-                LucideIcons.settings,
-                size: 15,
-                color: AppColors.inkSoft,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Footer "Settings" ghost button on each project card.
-class _SettingsButton extends StatelessWidget {
-  const _SettingsButton({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      // `container: true` is what makes this a node of its own. A bare
-      // Semantics only annotates, and the card's own tappable node merges the
-      // annotation into itself — which is how the label went missing.
-      container: true,
-      button: true,
-      label: context.t('projects.settings'),
-      onTap: onTap,
-      excludeSemantics: true,
-      child: Material(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-              border: Border.all(color: AppColors.hairline),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  LucideIcons.slidersHorizontal,
-                  size: 14,
-                  color: AppColors.inkSoft,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  context.t('projects.settings'),
-                  style: TextStyle(
-                    fontSize: AppType.caption,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.inkSoft,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

@@ -2448,6 +2448,7 @@
     "emptyArchived": "アーカイブしたプロジェクトはここに表示されます。",
     "summary": "進行中 {{active}} 件 · アーカイブ済み {{archived}} 件",
     "settings": "設定",
+    "options": "プロジェクトのオプション",
     "newSubtitle": "まずは作成しましょう。ワークフローとラベルは後から設定で調整できます。",
     "projectLead": "プロジェクトリード",
     "color": "カラー",

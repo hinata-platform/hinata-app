@@ -2448,6 +2448,7 @@
     "emptyArchived": "Archived projects show up here.",
     "summary": "{{active}} active · {{archived}} archived",
     "settings": "Settings",
+    "options": "Project options",
     "newSubtitle": "Set it up now — tune workflow & labels in settings after.",
     "projectLead": "Project lead",
     "color": "Color",

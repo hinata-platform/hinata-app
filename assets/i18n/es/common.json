@@ -2448,6 +2448,7 @@
     "emptyArchived": "Aquí aparecen los proyectos archivados.",
     "summary": "{{active}} activos · {{archived}} archivados",
     "settings": "Ajustes",
+    "options": "Opciones del proyecto",
     "newSubtitle": "Configúralo ahora; el flujo de trabajo y las etiquetas se ajustan después en los ajustes.",
     "projectLead": "Responsable del proyecto",
     "color": "Color",

@@ -6,6 +6,7 @@ import '../../core/models/work_models.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_type.dart';
 import '../../core/widgets/frosted_card.dart';
+import '../../core/widgets/tile_options_button.dart';
 import 'board_manage_menu.dart';
 
 /// A board in a grid of boards: the overview at /board and a project's boards.
@@ -49,15 +50,14 @@ class BoardCard extends StatelessWidget {
             children: [
               _BoardGlyph(scrum: board.isScrum),
               const Spacer(),
-              // Pulled into the corner, so the 44 pt target does not push
-              // the name down.
               if (canManage)
-                Transform.translate(
-                  offset: Offset(
-                    Directionality.of(context) == TextDirection.rtl ? -8 : 8,
-                    -8,
-                  ),
-                  child: _BoardOptionsButton(board: board),
+                TileOptionsButton(
+                  tooltip: context.t('board.manageBoard'),
+                  // No onChanged: renaming, re-scoping and deleting all
+                  // broadcast on BoardEvents, which every list of boards
+                  // listens to.
+                  onPressed: (anchor) =>
+                      openBoardManageMenu(anchor, board: board),
                 ),
             ],
           ),
@@ -117,29 +117,4 @@ class _BoardGlyph extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The "…" in the tile's corner: opens the board's options as a glass menu.
-///
-/// Plain ink on the frosted face, not a glass button: glass on glass would
-/// refract twice. The target is 44 pt all the same.
-class _BoardOptionsButton extends StatelessWidget {
-  const _BoardOptionsButton({required this.board});
-
-  final AgileBoard board;
-
-  @override
-  Widget build(BuildContext context) => Builder(
-    // Its own context, so the menu grows out of this button.
-    builder: (anchor) => IconButton(
-      tooltip: context.t('board.manageBoard'),
-      constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-      padding: EdgeInsets.zero,
-      style: IconButton.styleFrom(shape: const CircleBorder()),
-      // No onChanged: renaming, re-scoping and deleting all broadcast on
-      // BoardEvents, which every list of boards listens to.
-      onPressed: () => openBoardManageMenu(anchor, board: board),
-      icon: Icon(LucideIcons.ellipsis, size: 20, color: AppColors.inkSoft),
-    ),
-  );
 }
