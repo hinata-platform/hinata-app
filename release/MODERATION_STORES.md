@@ -98,6 +98,8 @@ Von Hand:
   liegen. Prüfserver und Prüfkonten trägt man im Partner Center von Hand ein,
   nie in diese Datei. Actions, „Windows listing (screenshots)“ schiebt sie in die offene
   Einreichung, auch wenn die Bilder gleich bleiben.
-- Das Skript hängt eine geänderte Notiz an die vorhandene an und ersetzt sie
-  nicht. Nach einer Änderung der Notiz den alten Absatz im Partner Center von
-  Hand löschen, sonst stehen sich alter und neuer Text gegenüber.
+- Das Skript ersetzt den Absatz, den ein früherer Lauf eingetragen hat (er
+  beginnt mit demselben ersten Satz wie die Notiz in `captions.json`). Alle
+  anderen Absätze, also Prüfserver und Prüfkonten von Hand, bleiben stehen.
+  Partner Center nimmt höchstens 2000 Zeichen; wird es länger, bricht das
+  Skript vor dem Senden ab und nennt die Länge.
