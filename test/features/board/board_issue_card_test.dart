@@ -2,11 +2,13 @@
 /// opens: "Move to" for everyone who does not drag, and "Copy link".
 library;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/models/work_models.dart';
 import 'package:hinata/core/widgets/frosted_card.dart';
 import 'package:hinata/features/board/board_issue_card.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -30,6 +32,8 @@ void main() {
     VoidCallback? onOpen,
     double textScale = 1,
     bool highContrast = false,
+    bool reduceMotion = false,
+    TextDirection direction = TextDirection.ltr,
   }) async {
     final moved = <String>[];
     tester.view
@@ -47,8 +51,9 @@ void main() {
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
             highContrast: highContrast,
+            disableAnimations: reduceMotion,
           ),
-          child: child!,
+          child: Directionality(textDirection: direction, child: child!),
         ),
         home: Scaffold(
           body: Align(
@@ -180,5 +185,128 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(issue.title), findsOneWidget);
     expect(tester.getSize(options).height, greaterThanOrEqualTo(44));
+  });
+
+  group('with a mouse', () {
+    final priority = find.byTooltip('priority.major');
+    double opacity(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(of: options, matching: find.byType(AnimatedOpacity)),
+        )
+        .opacity;
+
+    Future<TestGesture> mouse(WidgetTester tester) async {
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: const Offset(380, 800));
+      addTearDown(gesture.removePointer);
+      await tester.pumpAndSettle();
+      return gesture;
+    }
+
+    testWidgets('keeps the "…" out of sight until the card is hovered', (
+      tester,
+    ) async {
+      await pump(tester);
+      final touchX = tester.getTopLeft(priority).dx;
+      final gesture = await mouse(tester);
+
+      // At rest the priority sits in the button's room at the trailing edge.
+      expect(opacity(tester), 0);
+      final restX = tester.getTopLeft(priority).dx;
+      expect(restX - touchX, BoardIssueCard.cornerReserve);
+      // Out of sight, the button is still there to reach and to read.
+      expect(options, findsOneWidget);
+      expect(tester.getSize(options).width, greaterThanOrEqualTo(44));
+
+      await gesture.moveTo(tester.getCenter(find.text(issue.title)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      // On its way: by a transform, a frame at a time.
+      final midX = tester.getTopLeft(priority).dx;
+      expect(midX, lessThan(restX));
+      expect(midX, greaterThan(touchX));
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 1);
+      expect(tester.getTopLeft(priority).dx, touchX);
+
+      await gesture.moveTo(const Offset(380, 800));
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 0);
+      expect(tester.getTopLeft(priority).dx, restX);
+    });
+
+    testWidgets('shows the "…" while it has keyboard focus', (tester) async {
+      await pump(tester);
+      await mouse(tester);
+      expect(opacity(tester), 0);
+
+      Focus.of(
+        tester.element(find.byIcon(LucideIcons.ellipsis)),
+      ).requestFocus();
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('keeps the "…" in sight while its menu is open', (
+      tester,
+    ) async {
+      await pump(tester);
+      final gesture = await mouse(tester);
+      await gesture.moveTo(tester.getCenter(find.text(issue.title)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(options);
+      await settle(tester);
+      expect(find.byType(lg.GlassMenu), findsOneWidget);
+      await gesture.moveTo(const Offset(380, 800));
+      await settle(tester);
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('moves without a slide under Reduce Motion', (tester) async {
+      await pump(tester, reduceMotion: true);
+      final touchX = tester.getTopLeft(priority).dx;
+      final gesture = await mouse(tester);
+
+      await gesture.moveTo(tester.getCenter(find.text(issue.title)));
+      await tester.pump();
+      expect(tester.getTopLeft(priority).dx, touchX);
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('mirrors right to left', (tester) async {
+      await pump(tester, direction: TextDirection.rtl);
+      final touchX = tester.getTopLeft(priority).dx;
+      await mouse(tester);
+
+      // The trailing edge is on the left.
+      expect(
+        touchX - tester.getTopLeft(priority).dx,
+        BoardIssueCard.cornerReserve,
+      );
+    });
+
+    testWidgets('the carried copy sits at rest', (tester) async {
+      await pump(tester, dragging: true);
+      final gesture = await mouse(tester);
+      await gesture.moveTo(tester.getCenter(find.text(issue.title)));
+      await tester.pumpAndSettle();
+
+      expect(options, findsNothing);
+      expect(find.byType(AnimatedOpacity), findsNothing);
+    });
+  });
+
+  testWidgets('without a mouse the "…" is always in sight', (tester) async {
+    await pump(tester);
+
+    expect(
+      tester
+          .widget<AnimatedOpacity>(
+            find.ancestor(of: options, matching: find.byType(AnimatedOpacity)),
+          )
+          .opacity,
+      1,
+    );
   });
 }

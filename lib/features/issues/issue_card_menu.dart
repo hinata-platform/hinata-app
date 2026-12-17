@@ -38,24 +38,34 @@ class IssueCardOptionsButton extends StatelessWidget {
     super.key,
     required this.issue,
     this.actions = const [],
+    this.onMenuOpen,
   });
 
   final Issue issue;
   final List<IssueCardAction> actions;
 
+  /// Told true when the menu opens and false once it is closed, for a card
+  /// that keeps its "…" in sight while its menu is up.
+  final ValueChanged<bool>? onMenuOpen;
+
   @override
   Widget build(BuildContext context) => TileOptionsButton(
     tooltip: context.t('issues.moreActions'),
     tucked: false,
-    onPressed: (anchor) {
+    onPressed: (anchor) async {
       final box = anchor.findRenderObject() as RenderBox?;
       if (box == null || !box.hasSize) return;
-      showIssueCardMenu(
-        anchor,
-        issue: issue,
-        anchorRect: box.localToGlobal(Offset.zero) & box.size,
-        actions: actions,
-      );
+      onMenuOpen?.call(true);
+      try {
+        await showIssueCardMenu(
+          anchor,
+          issue: issue,
+          anchorRect: box.localToGlobal(Offset.zero) & box.size,
+          actions: actions,
+        );
+      } finally {
+        onMenuOpen?.call(false);
+      }
     },
   );
 }
@@ -130,7 +140,7 @@ Future<void> showIssueCardMenu(
 }
 
 /// Opens [showIssueCardMenu] at the pointer of a right click on a card.
-void showIssueCardMenuAt(
+Future<void> showIssueCardMenuAt(
   BuildContext context,
   TapUpDetails details, {
   required Issue issue,
