@@ -392,6 +392,25 @@
         "signIn": "Über Google anmelden",
         "continue": "Weiter mit Google",
         "signUp": "Über Google registrieren"
+      },
+      "link": {
+        "title": "{{provider}} verknüpfen?",
+        "message": "Es gibt schon ein Konto mit dieser Adresse. Melde dich einmal mit deinem Passwort an, um {{provider}} zu verknüpfen.",
+        "confirm": "Anmelden und verknüpfen",
+        "pending": "Melde dich mit deinem Passwort an. Danach ist {{provider}} mit deinem Konto verknüpft.",
+        "skip": "Ohne Verknüpfen anmelden",
+        "done": "{{provider}} ist jetzt mit deinem Konto verknüpft.",
+        "refused": {
+          "expired": "Die Verknüpfung ist abgelaufen. Du bist angemeldet, aber {{provider}} wurde nicht verknüpft. Melde dich noch einmal mit {{provider}} an, um es erneut zu versuchen.",
+          "notOffered": "Du bist angemeldet. {{provider}} ist auf diesem Server gerade nicht verfügbar und wurde nicht verknüpft.",
+          "linkedElsewhere": "Du bist angemeldet. Dieses {{provider}}-Konto gehört schon zu einem anderen Konto und wurde nicht verknüpft.",
+          "alreadyLinked": "Du bist angemeldet. Dein Konto ist schon mit einem anderen {{provider}}-Konto verknüpft.",
+          "linkNotAllowed": "Du bist angemeldet. Dein Konto nutzt das Single Sign-on deiner Organisation und kann nicht mit {{provider}} verknüpft werden."
+        },
+        "blocked": {
+          "linkNotAllowed": "Für diese Adresse gibt es schon ein Konto. Es meldet sich über das Single Sign-on deiner Organisation an und kann nicht mit {{provider}} verknüpft werden.",
+          "confirmationUnavailable": "Für diese Adresse gibt es schon ein Konto ohne Passwort. Melde dich an wie bisher und lege unter Einstellungen → Sicherheit ein Passwort fest. Danach kannst du {{provider}} dort verknüpfen."
+        }
       }
     }
   },

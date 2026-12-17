@@ -392,6 +392,25 @@
         "signIn": "Acceder con Google",
         "continue": "Continuar con Google",
         "signUp": "Registrarse con Google"
+      },
+      "link": {
+        "title": "¿Vincular {{provider}}?",
+        "message": "Ya existe una cuenta con esta dirección. Inicia sesión una vez con tu contraseña para vincular {{provider}}.",
+        "confirm": "Iniciar sesión y vincular",
+        "pending": "Inicia sesión con tu contraseña. Después, {{provider}} quedará vinculado a tu cuenta.",
+        "skip": "Iniciar sesión sin vincular",
+        "done": "{{provider}} ya está vinculado a tu cuenta.",
+        "refused": {
+          "expired": "La vinculación caducó. Has iniciado sesión, pero {{provider}} no se vinculó. Vuelve a iniciar sesión con {{provider}} para intentarlo de nuevo.",
+          "notOffered": "Has iniciado sesión. {{provider}} no está disponible ahora en este servidor y no se vinculó.",
+          "linkedElsewhere": "Has iniciado sesión. Esta cuenta de {{provider}} ya pertenece a otra cuenta y no se vinculó.",
+          "alreadyLinked": "Has iniciado sesión. Tu cuenta ya está vinculada a otra cuenta de {{provider}}.",
+          "linkNotAllowed": "Has iniciado sesión. Tu cuenta usa el inicio de sesión único de tu organización y no se puede vincular a {{provider}}."
+        },
+        "blocked": {
+          "linkNotAllowed": "Ya existe una cuenta con esta dirección. Esa cuenta inicia sesión mediante el inicio de sesión único de tu organización y no se puede vincular a {{provider}}.",
+          "confirmationUnavailable": "Ya existe una cuenta sin contraseña para esta dirección. Inicia sesión como siempre y establece una contraseña en Ajustes → Seguridad. Después podrás vincular {{provider}} allí."
+        }
       }
     }
   },

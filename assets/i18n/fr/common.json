@@ -392,6 +392,25 @@
         "signIn": "Se connecter avec Google",
         "continue": "Continuer avec Google",
         "signUp": "S’inscrire avec Google"
+      },
+      "link": {
+        "title": "Associer {{provider}} ?",
+        "message": "Un compte existe déjà avec cette adresse. Connectez-vous une fois avec votre mot de passe pour associer {{provider}}.",
+        "confirm": "Se connecter et associer",
+        "pending": "Connectez-vous avec votre mot de passe. {{provider}} sera ensuite associé à votre compte.",
+        "skip": "Se connecter sans associer",
+        "done": "{{provider}} est maintenant associé à votre compte.",
+        "refused": {
+          "expired": "L'association a expiré. Vous êtes connecté, mais {{provider}} n'a pas été associé. Reconnectez-vous avec {{provider}} pour réessayer.",
+          "notOffered": "Vous êtes connecté. {{provider}} n'est pas disponible sur ce serveur pour le moment et n'a pas été associé.",
+          "linkedElsewhere": "Vous êtes connecté. Ce compte {{provider}} appartient déjà à un autre compte et n'a pas été associé.",
+          "alreadyLinked": "Vous êtes connecté. Votre compte est déjà associé à un autre compte {{provider}}.",
+          "linkNotAllowed": "Vous êtes connecté. Votre compte utilise l'authentification unique de votre organisation et ne peut pas être associé à {{provider}}."
+        },
+        "blocked": {
+          "linkNotAllowed": "Un compte existe déjà avec cette adresse. Il se connecte via l'authentification unique de votre organisation et ne peut pas être associé à {{provider}}.",
+          "confirmationUnavailable": "Un compte sans mot de passe existe déjà pour cette adresse. Connectez-vous comme d'habitude et définissez un mot de passe dans Réglages → Sécurité. Vous pourrez ensuite y associer {{provider}}."
+        }
       }
     }
   },

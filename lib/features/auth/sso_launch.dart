@@ -98,6 +98,7 @@ Future<Uri> prepareSocial(
     kind: link ? PendingSsoKind.socialLink : PendingSsoKind.social,
     origin: serverOrigin(serverUrl),
     account: link ? account : null,
+    provider: provider,
   );
   final start = Uri.parse(
     '${serverUrl.replaceAll(RegExp(r'/+$'), '')}'

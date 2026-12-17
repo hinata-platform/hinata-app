@@ -511,6 +511,7 @@ class AppStorage {
         kind: pending['kind'] as String? ?? PendingSsoKind.sso,
         origin: pending['origin'] as String?,
         account: pending['account'] as String?,
+        provider: pending['provider'] as String?,
       );
     } catch (_) {
       return null;
@@ -523,6 +524,7 @@ class AppStorage {
     String kind = PendingSsoKind.sso,
     String? origin,
     String? account,
+    String? provider,
   }) => _prefs.setString(
     _kSsoPending,
     jsonEncode({
@@ -531,6 +533,7 @@ class AppStorage {
       'kind': kind,
       'origin': ?origin,
       'account': ?account,
+      'provider': ?provider,
     }),
   );
 
@@ -641,11 +644,13 @@ class AppStorage {
 ///
 /// [account] is the id of the account a link was started from: its way back
 /// belongs to that account only, not to whoever is signed in by then.
+/// [provider] is Apple or Google for a sign-in with them.
 typedef PendingSso = ({
   String verifier,
   String kind,
   String? origin,
   String? account,
+  String? provider,
 });
 
 /// What a [PendingSso] went to.

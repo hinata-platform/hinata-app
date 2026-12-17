@@ -7,8 +7,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/blocs/auth_bloc.dart';
 import '../../core/i18n/i18n.dart';
+import '../../core/models/core_models.dart' show socialProviderOrder;
 import '../../core/repositories/auth_repository.dart';
 import '../../core/storage/app_storage.dart';
+import 'social/social_link_offer.dart';
 import 'social/social_link_return.dart';
 import 'social/social_nonce.dart';
 import 'auth_shell.dart';
@@ -54,6 +56,7 @@ class SsoCallbackScreen extends StatelessWidget {
     this.error,
     this.iss,
     this.link = false,
+    this.linkDetails = const {},
   });
 
   /// Single-use handoff code; redeemed for the token pair with the verifier
@@ -81,6 +84,13 @@ class SsoCallbackScreen extends StatelessWidget {
   /// completes the link in the account, it signs nobody in.
   final bool link;
 
+  /// What a refusal for an address with an account offers (HP-71):
+  /// `linkPledge` and `linkProvider`, or `linkBlocked`. A pledge counts only
+  /// on the way back of a sign-in with Apple or Google this device started,
+  /// with its verifier; the reason why none is offered goes on to the login
+  /// screen with [error].
+  final Map<String, String> linkDetails;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) => AuthFlowCubit(context.read<AuthRepository>()),
@@ -89,6 +99,7 @@ class SsoCallbackScreen extends StatelessWidget {
       error: error,
       iss: iss,
       link: link,
+      linkDetails: linkDetails,
     ),
   );
 }
@@ -99,12 +110,14 @@ class _SsoCallbackScreenBody extends StatefulWidget {
     this.error,
     this.iss,
     this.link = false,
+    this.linkDetails = const {},
   });
 
   final String? code;
   final String? error;
   final String? iss;
   final bool link;
+  final Map<String, String> linkDetails;
 
   @override
   State<_SsoCallbackScreenBody> createState() => _SsoCallbackScreenState();
@@ -215,11 +228,55 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
       // Hinata refused the person, or the provider did, or the server could
       // not finish with it. The reason goes on as it came: the login screen
       // turns it into one of our sentences, as for a web sign-in.
-      _bail(widget.error!);
+      if (_offeredLink(pending) case final link?) {
+        unawaited(_offerLink(link));
+        return;
+      }
+      _bail(
+        widget.error!,
+        details: {
+          for (final key in const ['linkBlocked', 'linkProvider'])
+            key: ?widget.linkDetails[key],
+        },
+      );
     } else {
       // Nothing usable in the URL: back to login.
       _bail('auth.ssoNoCode');
     }
+  }
+
+  /// The link a refusal offers for an address with an account (HP-71), bound
+  /// to the verifier of the sign-in with Apple or Google this device started
+  /// at the server the way back came from; null for anything else.
+  PendingSocialLink? _offeredLink(PendingSso? pending) {
+    final pledge = widget.linkDetails['linkPledge'];
+    final provider = pending?.provider;
+    final origin = pending?.origin;
+    if (widget.error != 'ssoAccountNotLinked' ||
+        pledge == null ||
+        pledge.isEmpty ||
+        pending == null ||
+        pending.kind != PendingSsoKind.social ||
+        provider == null ||
+        !socialProviderOrder.contains(provider) ||
+        origin == null) {
+      return null;
+    }
+    return PendingSocialLink(
+      provider: provider,
+      pledge: pledge,
+      verifier: pending.verifier,
+      origin: origin,
+    );
+  }
+
+  /// Asks whether to link [link]; the sign-in this device started is over
+  /// either way. Without a yes, the login screen comes back without a word.
+  Future<void> _offerLink(PendingSocialLink link) async {
+    await _auth.storage.clearPendingSsoVerifier();
+    if (!mounted) return;
+    final chosen = await offerSocialLink(context, link);
+    if (!chosen && mounted) _bail('cancelled');
   }
 
   Future<void> _redeem(String code) async {
@@ -309,7 +366,11 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
   /// in the dashboard, or in its own failure, which comes back through here.
   /// Only the watchdog leaves regardless — [evenIfUnderway] — because a sign-in
   /// that never finishes must not hold the screen forever either.
-  void _bail(String reason, {bool evenIfUnderway = false}) {
+  void _bail(
+    String reason, {
+    bool evenIfUnderway = false,
+    Map<String, String> details = const {},
+  }) {
     // Deferred: this is reachable straight from initState (no usable code in
     // the URL), and navigating while the route is still being built throws.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -324,7 +385,10 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
       // disabled — a second dead end right behind this one.
       _auth.add(const AuthChecked());
       GoRouter.of(context).go(
-        Uri(path: '/login', queryParameters: {'ssoError': reason}).toString(),
+        Uri(
+          path: '/login',
+          queryParameters: {'ssoError': reason, ...details},
+        ).toString(),
       );
     });
   }

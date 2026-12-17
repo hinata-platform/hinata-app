@@ -12,11 +12,27 @@ class AuthRepository {
   /// Authenticates with a password. When the account has 2FA enabled the server
   /// returns [LoginResult.mfaRequired] with an [LoginResult.mfaToken] the caller
   /// must complete via [verifyTwoFactor]; otherwise a token pair + user.
-  Future<LoginResult> login(String identifier, String password) async {
+  ///
+  /// [linkPledge] is the code a refused sign-in with Apple or Google handed
+  /// out (HP-71): the server links that provider once the sign-in is complete,
+  /// after the second step where there is one, and says so in
+  /// [LoginResult.link]. [linkVerifier] is the verifier behind the challenge
+  /// that sign-in started with; the pledge links nothing without it.
+  Future<LoginResult> login(
+    String identifier,
+    String password, {
+    String? linkPledge,
+    String? linkVerifier,
+  }) async {
     final data =
         await _api.post(
               '/api/v1/auth/login',
-              body: {'identifier': identifier, 'password': password},
+              body: {
+                'identifier': identifier,
+                'password': password,
+                'linkPledge': ?linkPledge,
+                'linkVerifier': ?linkVerifier,
+              },
             )
             as Map<String, dynamic>;
     if (data['mfaRequired'] == true) {
@@ -26,6 +42,7 @@ class AuthRepository {
       access: data['accessToken'] as String,
       refresh: data['refreshToken'] as String,
       user: AuthUser.fromJson(data['user'] as Map<String, dynamic>),
+      link: SocialLinkResult.fromJson(data),
     );
   }
 
@@ -114,11 +131,7 @@ class AuthRepository {
     final data =
         await _api.post(
               '/api/v1/auth/reset/accept',
-              body: {
-                'token': token,
-                'password': password,
-                'code': ?code,
-              },
+              body: {'token': token, 'password': password, 'code': ?code},
             )
             as Map<String, dynamic>;
     return (
@@ -170,20 +183,33 @@ class AuthRepository {
 
   /// Completes a 2FA login challenge. [mfaToken] comes from the login response;
   /// [code] is a current TOTP or a recovery code. Returns a real token pair.
-  Future<({String access, String refresh, AuthUser user})> verifyTwoFactor(
+  /// [linkPledge] and [linkVerifier] as for [login], carried again into this
+  /// step.
+  Future<
+    ({String access, String refresh, AuthUser user, SocialLinkResult? link})
+  >
+  verifyTwoFactor(
     String mfaToken,
-    String code,
-  ) async {
+    String code, {
+    String? linkPledge,
+    String? linkVerifier,
+  }) async {
     final data =
         await _api.post(
               '/api/v1/auth/2fa',
-              body: {'mfaToken': mfaToken, 'code': code},
+              body: {
+                'mfaToken': mfaToken,
+                'code': code,
+                'linkPledge': ?linkPledge,
+                'linkVerifier': ?linkVerifier,
+              },
             )
             as Map<String, dynamic>;
     return (
       access: data['accessToken'] as String,
       refresh: data['refreshToken'] as String,
       user: AuthUser.fromJson(data['user'] as Map<String, dynamic>),
+      link: SocialLinkResult.fromJson(data),
     );
   }
 

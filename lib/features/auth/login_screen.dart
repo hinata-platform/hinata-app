@@ -22,6 +22,7 @@ import 'auth_shell.dart';
 import 'auth_flow_cubit.dart';
 import 'sso_errors.dart';
 import 'social/social_buttons.dart' show SocialButtonTitle;
+import 'social/social_link_offer.dart';
 import 'social/social_sign_in_section.dart';
 import 'sso_launch.dart';
 import '../../core/theme/app_type.dart';
@@ -128,7 +129,22 @@ class _LoginScreenState extends State<_LoginScreenBody>
   void _showSsoErrorIfPresent() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final error = GoRouterState.of(context).uri.queryParameters['ssoError'];
+      final query = GoRouterState.of(context).uri.queryParameters;
+      final error = query['ssoError'];
+      // An address with an account of its own (HP-71) that no link can be
+      // made for: why not. A link that can be made is offered on the way back
+      // of the sign-in this device started, never from this address.
+      final blocked = error == 'ssoAccountNotLinked'
+          ? socialLinkBlockedMessage(
+              context,
+              query['linkBlocked'],
+              query['linkProvider'],
+            )
+          : null;
+      if (blocked != null) {
+        showGlassErrorToast(context, blocked);
+        return;
+      }
       // A cancel at Apple or Google is the person's own choice: no word.
       if (error != null && error.isNotEmpty && !isSilentSsoReason(error)) {
         final passwordSignIn =
@@ -254,6 +270,12 @@ class _LoginScreenState extends State<_LoginScreenBody>
             if (state.errorKey != null) {
               showGlassErrorToast(context, context.t(state.errorKey!));
             }
+            final linkResult = state.linkResult;
+            if (linkResult != null &&
+                state.status == AuthStatus.authenticated) {
+              reportSocialLink(context, linkResult);
+              context.read<AuthBloc>().add(const SocialLinkReported());
+            }
             // The code entry starts empty on the next challenge; a code
             // kept from this one must not enable its button.
             if (state.mfaToken == null) _otpCode = '';
@@ -302,6 +324,17 @@ class _LoginScreenState extends State<_LoginScreenBody>
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
+                      if (localAuth && state.pendingLink != null) ...[
+                        const SizedBox(height: 16),
+                        _PendingLinkNote(
+                          link: state.pendingLink!,
+                          onCancel: busy
+                              ? null
+                              : () => context.read<AuthBloc>().add(
+                                  const SocialLinkDismissed(),
+                                ),
+                        ),
+                      ],
                       if (localAuth) ...[
                         const SizedBox(height: 20),
                         TextFormField(
@@ -643,5 +676,58 @@ class _LoginScreenState extends State<_LoginScreenBody>
       setState(() => _launchingSsoId = null);
       showGlassErrorToast(context, context.t('auth.ssoLaunchFailed'));
     }
+  }
+}
+
+/// The link the next sign-in carries (HP-71): which provider, and a way to
+/// sign in without it.
+class _PendingLinkNote extends StatelessWidget {
+  const _PendingLinkNote({required this.link, required this.onCancel});
+
+  final PendingSocialLink link;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = socialProviderName(link.provider);
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 6, 6),
+      decoration: BoxDecoration(
+        color: AppColors.accent.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(LucideIcons.link, size: 18, color: AppColors.accentInk),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  context.t(
+                    'auth.social.link.pending',
+                    variables: {'provider': name},
+                  ),
+                  style: TextStyle(
+                    fontSize: AppType.label,
+                    height: 1.4,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: onCancel,
+              child: Text(context.t('auth.social.link.skip')),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

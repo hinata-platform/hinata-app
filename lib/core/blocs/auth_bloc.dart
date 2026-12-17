@@ -2,6 +2,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../features/auth/social/social_nonce.dart' show serverOrigin;
 import '../api/api_client.dart';
 import '../models/core_models.dart';
 import '../repositories/auth_repository.dart';
@@ -62,6 +63,28 @@ class LogoutRequested extends AuthEvent {
   const LogoutRequested();
 }
 
+/// A sign-in with Apple or Google met an account with the same address, and
+/// the person chose to link it (HP-71): the next password sign-in carries
+/// [link], and links its provider once it is complete.
+class SocialLinkPledged extends AuthEvent {
+  const SocialLinkPledged(this.link);
+
+  final PendingSocialLink link;
+
+  @override
+  List<Object?> get props => [link];
+}
+
+/// The person no longer wants the pending link: the sign-in goes on without.
+class SocialLinkDismissed extends AuthEvent {
+  const SocialLinkDismissed();
+}
+
+/// The screen told the person what came of the link.
+class SocialLinkReported extends AuthEvent {
+  const SocialLinkReported();
+}
+
 enum AuthStatus {
   unknown,
   unauthenticated,
@@ -76,6 +99,8 @@ class AuthState extends Equatable {
     this.user,
     this.errorKey,
     this.mfaToken,
+    this.pendingLink,
+    this.linkResult,
   });
 
   final AuthStatus status;
@@ -84,6 +109,14 @@ class AuthState extends Equatable {
 
   /// Short-lived challenge token while [status] is [AuthStatus.twoFactorRequired].
   final String? mfaToken;
+
+  /// The link the next password sign-in carries (HP-71), until it is done or
+  /// dismissed.
+  final PendingSocialLink? pendingLink;
+
+  /// What came of the link the last sign-in carried, until the screen has
+  /// said so.
+  final SocialLinkResult? linkResult;
 
   AuthState copyWith({
     AuthStatus? status,
@@ -95,10 +128,42 @@ class AuthState extends Equatable {
     user: user ?? this.user,
     errorKey: errorKey,
     mfaToken: mfaToken ?? this.mfaToken,
+    pendingLink: pendingLink,
+    linkResult: linkResult,
   );
 
   @override
-  List<Object?> get props => [status, user, errorKey, mfaToken];
+  List<Object?> get props => [
+    status,
+    user,
+    errorKey,
+    mfaToken,
+    pendingLink,
+    linkResult,
+  ];
+}
+
+/// A provider to link with the next password sign-in, and the pledge the
+/// server handed out for it (HP-71).
+///
+/// The pledge counts only with [verifier], kept on this device since the
+/// sign-in with Apple or Google started, and only at [origin], the server
+/// that handed it out.
+class PendingSocialLink extends Equatable {
+  const PendingSocialLink({
+    required this.provider,
+    required this.pledge,
+    required this.verifier,
+    required this.origin,
+  });
+
+  final String provider;
+  final String pledge;
+  final String verifier;
+  final String origin;
+
+  @override
+  List<Object?> get props => [provider, pledge, verifier, origin];
 }
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
@@ -121,6 +186,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
     on<LogoutRequested>(_onLogout);
+    on<SocialLinkPledged>(
+      (event, emit) => emit(
+        AuthState(status: AuthStatus.unauthenticated, pendingLink: event.link),
+      ),
+    );
+    on<SocialLinkDismissed>(
+      (event, emit) => emit(
+        AuthState(
+          status: state.status,
+          user: state.user,
+          mfaToken: state.mfaToken,
+          linkResult: state.linkResult,
+        ),
+      ),
+    );
+    on<SocialLinkReported>(
+      (event, emit) => emit(
+        AuthState(
+          status: state.status,
+          user: state.user,
+          mfaToken: state.mfaToken,
+          pendingLink: state.pendingLink,
+        ),
+      ),
+    );
   }
 
   final AuthRepository repository;
@@ -173,24 +263,63 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onLogin(LoginSubmitted event, Emitter<AuthState> emit) async {
-    emit(const AuthState(status: AuthStatus.authenticating));
+  /// The pending link, while the current server is the one that offered it.
+  PendingSocialLink? get _pendingLinkHere {
+    final link = state.pendingLink;
+    if (link == null) return null;
     try {
-      final result = await repository.login(event.identifier, event.password);
+      return serverOrigin(storage.serverUrl ?? '') == link.origin ? link : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> _onLogin(LoginSubmitted event, Emitter<AuthState> emit) async {
+    final link = _pendingLinkHere;
+    emit(AuthState(status: AuthStatus.authenticating, pendingLink: link));
+    try {
+      final result = await repository.login(
+        event.identifier,
+        event.password,
+        linkPledge: link?.pledge,
+        linkVerifier: link?.verifier,
+      );
       if (result.mfaRequired) {
+        // The pledge waits for the second step, which carries it again.
         emit(
           AuthState(
             status: AuthStatus.twoFactorRequired,
             mfaToken: result.mfaToken,
+            pendingLink: link,
           ),
         );
         return;
       }
       await storage.setTokens(access: result.access!, refresh: result.refresh!);
-      emit(AuthState(status: AuthStatus.authenticated, user: result.user));
+      emit(
+        AuthState(
+          status: AuthStatus.authenticated,
+          user: result.user,
+          linkResult: _resultFor(link, result.link),
+        ),
+      );
     } on ApiFailure catch (failure) {
-      emit(_loginFailure(failure));
+      // A wrong password spends nothing: the link waits for the next try.
+      emit(_loginFailure(failure, link));
     }
+  }
+
+  /// [result] with the provider the person chose, which a refusal does not
+  /// name; null without a pending link.
+  static SocialLinkResult? _resultFor(
+    PendingSocialLink? link,
+    SocialLinkResult? result,
+  ) {
+    if (link == null) return null;
+    return SocialLinkResult(
+      provider: result?.provider ?? link.provider,
+      refused: result == null ? 'expired' : result.refused,
+    );
   }
 
   Future<void> _onTwoFactor(
@@ -199,17 +328,30 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     final token = state.mfaToken;
     if (token == null) return;
+    final link = _pendingLinkHere;
     emit(state.copyWith(status: AuthStatus.authenticating));
     try {
-      final result = await repository.verifyTwoFactor(token, event.code);
+      final result = await repository.verifyTwoFactor(
+        token,
+        event.code,
+        linkPledge: link?.pledge,
+        linkVerifier: link?.verifier,
+      );
       await storage.setTokens(access: result.access, refresh: result.refresh);
-      emit(AuthState(status: AuthStatus.authenticated, user: result.user));
+      emit(
+        AuthState(
+          status: AuthStatus.authenticated,
+          user: result.user,
+          linkResult: _resultFor(link, result.link),
+        ),
+      );
     } on ApiFailure catch (failure) {
       // Stay on the challenge so the user can re-enter the code.
       emit(
         AuthState(
           status: AuthStatus.twoFactorRequired,
           mfaToken: token,
+          pendingLink: link,
           errorKey: failure.statusCode == 401
               ? 'auth.invalidTwoFactorCode'
               : failure.message,
@@ -218,14 +360,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  AuthState _loginFailure(ApiFailure failure) => AuthState(
-    status: AuthStatus.unauthenticated,
-    errorKey: failure.statusCode == 401
-        ? 'auth.invalidCredentials'
-        : failure.statusCode == 429
-        ? 'auth.tooManyAttempts'
-        : failure.message,
-  );
+  AuthState _loginFailure(ApiFailure failure, [PendingSocialLink? link]) =>
+      AuthState(
+        status: AuthStatus.unauthenticated,
+        pendingLink: link,
+        errorKey: failure.statusCode == 401
+            ? 'auth.invalidCredentials'
+            : failure.statusCode == 429
+            ? 'auth.tooManyAttempts'
+            : failure.message,
+      );
 
   Future<void> _onSsoTokens(
     SsoTokensReceived event,

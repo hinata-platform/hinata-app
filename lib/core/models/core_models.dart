@@ -482,17 +482,20 @@ class LoginResult {
     this.refresh,
     this.user,
     this.mfaToken,
+    this.link,
   });
 
   factory LoginResult.tokens({
     required String access,
     required String refresh,
     required AuthUser user,
+    SocialLinkResult? link,
   }) => LoginResult._(
     mfaRequired: false,
     access: access,
     refresh: refresh,
     user: user,
+    link: link,
   );
 
   factory LoginResult.twoFactor(String mfaToken) =>
@@ -503,6 +506,33 @@ class LoginResult {
   final String? refresh;
   final AuthUser? user;
   final String? mfaToken;
+
+  /// What came of the link pledge the sign-in carried, or null without one.
+  final SocialLinkResult? link;
+}
+
+/// What came of a link pledge carried into a sign-in (HP-71): [provider]
+/// linked, or, with [refused] set, the reason nothing was.
+class SocialLinkResult extends Equatable {
+  const SocialLinkResult({this.provider, this.refused});
+
+  /// The answer of `/api/v1/auth/login` or `/api/v1/auth/2fa`, or null when
+  /// the sign-in carried no pledge.
+  static SocialLinkResult? fromJson(Map<String, dynamic> json) {
+    final linked = json['linkedProvider'];
+    final refused = json['linkRefused'];
+    if (linked is String) return SocialLinkResult(provider: linked);
+    if (refused is String) return SocialLinkResult(refused: refused);
+    return null;
+  }
+
+  final String? provider;
+  final String? refused;
+
+  bool get linked => refused == null && provider != null;
+
+  @override
+  List<Object?> get props => [provider, refused];
 }
 
 class DirectoryUser extends Equatable {

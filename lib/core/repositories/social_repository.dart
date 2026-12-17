@@ -23,15 +23,24 @@ class SocialRepository {
   /// Signs in with a token from the platform's own sheet. Answers like the
   /// password sign-in: a token pair, or an mfa token to complete at
   /// `/api/v1/auth/2fa`.
+  ///
+  /// [linkChallenge] is the S256 challenge of a verifier the app keeps: where
+  /// the address belongs to another account, the link the server offers is
+  /// bound to it (HP-71).
   Future<LoginResult> signInNative(
     String provider,
     NativeCredential credential, {
     String? invite,
+    String? linkChallenge,
   }) async {
     final data =
         await _api.post(
               '/api/v1/auth/social/$provider/native',
-              body: {...credential.toJson(), 'invite': ?invite},
+              body: {
+                ...credential.toJson(),
+                'invite': ?invite,
+                'linkChallenge': ?linkChallenge,
+              },
             )
             as Map<String, dynamic>;
     if (data['mfaRequired'] == true) {

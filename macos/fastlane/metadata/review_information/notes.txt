@@ -8,6 +8,10 @@ SIGNING IN
 
 A second account with the moderator role is at the end of these notes. To switch accounts, open Settings (the gear icon) and tap Sign out.
 
+SIGN IN WITH APPLE AND GOOGLE
+The sign-in screen offers "Sign in with Apple" and "Sign in with Google" only on servers whose administrators switch them on, under Admin, Platform. They are off by default, and they are off on the review server. Google is never offered without Apple: switching Google on switches Apple on as well, and Apple stays on as long as Google does. The app uses Apple's own sign-in sheet and Google's own sheet, and it shows the providers' official buttons.
+When someone deletes their account (Settings, Account, Danger zone, Delete account), the server also revokes the Sign in with Apple token, so the app no longer appears under the Apple Account's "Sign in with Apple" list.
+
 REPORTING
 Open the menu of an issue, a comment, a voice message, a file or a knowledge base page and choose "Report …". Every person's profile has the same entry. Pick a reason (harassment, threat, sexual content, child safety, privacy, spam and more), add a note if needed and send. The reported person never learns who reported. For anything without a menu of its own, such as the name of a project, use Settings, Help and contact, Report something else.
 

@@ -319,6 +319,7 @@ class _FakeRepository implements SocialRepository {
     String provider,
     NativeCredential credential, {
     String? invite,
+    String? linkChallenge,
   }) async {
     invites.add(invite);
     providers.add(provider);

@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/api/api_client.dart';
+import 'package:hinata/core/blocs/auth_bloc.dart' show PendingSocialLink;
 import 'package:hinata/core/models/core_models.dart';
 import 'package:hinata/core/models/social_models.dart';
 import 'package:hinata/core/platform/native_social_client.dart';
@@ -8,6 +9,7 @@ import 'package:hinata/core/repositories/social_repository.dart';
 import 'package:hinata/features/auth/social/social_models.dart';
 import 'package:hinata/features/auth/social/social_nonce.dart';
 import 'package:hinata/features/auth/social/social_sign_in_cubit.dart';
+import 'package:hinata/features/auth/sso_launch.dart' show ssoChallengeOf;
 
 /// One sign-in with Apple or Google (HP-25), natively or in the browser, as
 /// the sign-in, registration and invitation screens start it.
@@ -79,6 +81,36 @@ void main() {
       const SocialSignInState(),
     ],
     verify: (_) => expect(repo.signedIn, isEmpty),
+  );
+
+  blocTest<SocialSignInCubit, SocialSignInState>(
+    'an address with an account of its own offers the link (HP-71)',
+    build: () {
+      repo.failure = ApiFailure(
+        'Für diese E-Mail-Adresse gibt es schon ein Konto.',
+        statusCode: 403,
+        details: const {'code': 'ssoAccountNotLinked', 'linkPledge': 'p-1'},
+      );
+      return build(SocialRoute.native);
+    },
+    act: (cubit) => cubit.start('google'),
+    expect: () => [
+      const SocialSignInState(busy: 'google'),
+      isA<SocialSignInState>().having(
+        (state) => (state.outcome as SocialLinkOffer?)?.link,
+        'the offered link',
+        isA<PendingSocialLink>()
+            .having((link) => link.provider, 'provider', 'google')
+            .having((link) => link.pledge, 'pledge', 'p-1')
+            .having((link) => link.origin, 'origin', 'https://server.test'),
+      ),
+    ],
+    verify: (cubit) {
+      // The pledge is bound to the challenge this sign-in sent, and only the
+      // verifier kept with the offer matches it.
+      final link = (cubit.state.outcome! as SocialLinkOffer).link;
+      expect(repo.linkChallenges.single, ssoChallengeOf(link.verifier));
+    },
   );
 
   blocTest<SocialSignInCubit, SocialSignInState>(
@@ -155,6 +187,7 @@ void main() {
 class _FakeRepository implements SocialRepository {
   final nonces = <String>[];
   final signedIn = <(String, NativeCredential, String?)>[];
+  final linkChallenges = <String?>[];
   LoginResult? result;
   ApiFailure? failure;
 
@@ -169,8 +202,10 @@ class _FakeRepository implements SocialRepository {
     String provider,
     NativeCredential credential, {
     String? invite,
+    String? linkChallenge,
   }) async {
     signedIn.add((provider, credential, invite));
+    linkChallenges.add(linkChallenge);
     if (failure != null) throw failure!;
     return result ??
         LoginResult.tokens(

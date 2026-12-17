@@ -359,7 +359,12 @@ class _FakeAuthRepository extends AuthRepository {
   /// Accepts two passwords, one asking for a second factor and one signing in
   /// straight away; refuses every other.
   @override
-  Future<LoginResult> login(String identifier, String password) async {
+  Future<LoginResult> login(
+    String identifier,
+    String password, {
+    String? linkPledge,
+    String? linkVerifier,
+  }) async {
     if (password == 'correct-passphrase') return LoginResult.twoFactor('mfa');
     if (password == 'direct-passphrase') {
       return LoginResult.tokens(
