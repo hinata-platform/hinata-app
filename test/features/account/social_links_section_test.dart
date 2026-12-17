@@ -188,13 +188,19 @@ void main() {
     repo.status = const SocialLinks(passwordSet: false, offered: ['apple']);
     await pump(tester);
 
+    // Said in the card, where it stays, with the way out beside it.
+    expect(find.text('account.security.social.noConfirmation'), findsOneWidget);
+    await tester.tap(find.text('account.security.social.setPassword'));
+    expect(resets, 1);
+
     await tester.tap(find.text('account.security.social.link'));
     await tester.pumpAndSettle();
 
     expect(find.text('account.security.social.confirmTitle'), findsNothing);
-    expect(find.text('account.security.social.noConfirmation'), findsOneWidget);
-    await tester.tap(find.text('account.security.social.setPassword'));
-    expect(resets, 1);
+    expect(
+      find.text('account.security.social.noConfirmation'),
+      findsNWidgets(2),
+    );
     await letToastsGo(tester);
   });
 

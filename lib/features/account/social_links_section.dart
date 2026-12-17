@@ -274,6 +274,28 @@ class _SocialLinksViewState extends State<SocialLinksView> {
                 onUnlink: () => unawaited(_unlink(provider)),
               ),
             ],
+            // Nothing to confirm a link with: said where it stays, with the
+            // way out, not only in a toast that goes away.
+            if (providers.any(
+                  (p) => visible.contains(p) && !state.links.isLinked(p),
+                ) &&
+                _cubit.confirmationMethod(twoFactorOn: widget.twoFactorOn) ==
+                    null) ...[
+              const SizedBox(height: 4),
+              AccountNote(
+                text: context.t('account.security.social.noConfirmation'),
+                icon: LucideIcons.keyRound,
+                tone: AccountNoteTone.info,
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: widget.onPasswordReset,
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                  child: Text(context.t('account.security.social.setPassword')),
+                ),
+              ),
+            ],
             if (relay) ...[
               const SizedBox(height: 4),
               AccountNote(
