@@ -5026,7 +5026,7 @@
     "invalidBody": "Dieser Link zum Zurücksetzen des Passworts fehlt oder ist ungültig. Bitte fordere einen neuen an.",
     "goToLogin": "Zur Anmeldung",
     "confirmLabel": "Neues Passwort bestätigen",
-    "codePrompt": "Dieses Konto hat Zwei-Faktor-Anmeldung. Gib einen Code aus deiner Authenticator-App oder einen Wiederherstellungscode ein."
+    "codePrompt": "Dieses Konto hat Zwei-Faktor-Anmeldung. Gib einen Code aus deiner Authenticator-App ein."
   },
   "git": {
     "connect": {

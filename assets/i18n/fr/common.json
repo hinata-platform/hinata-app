@@ -5026,7 +5026,7 @@
     "invalidBody": "Ce lien de réinitialisation du mot de passe est absent ou non valide. Demandez-en un nouveau.",
     "goToLogin": "Aller à la connexion",
     "confirmLabel": "Confirmer le nouveau mot de passe",
-    "codePrompt": "Ce compte utilise la double authentification. Saisissez un code de votre application d’authentification ou un code de récupération."
+    "codePrompt": "Ce compte utilise la double authentification. Saisissez un code de votre application d’authentification."
   },
   "git": {
     "connect": {

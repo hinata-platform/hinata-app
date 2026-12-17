@@ -5026,7 +5026,7 @@
     "invalidBody": "This password-reset link is missing or invalid. Please request a new one.",
     "goToLogin": "Go to sign in",
     "confirmLabel": "Confirm new password",
-    "codePrompt": "This account has two-factor authentication. Enter a code from your authenticator app or a recovery code."
+    "codePrompt": "This account has two-factor authentication. Enter a code from your authenticator app."
   },
   "git": {
     "connect": {

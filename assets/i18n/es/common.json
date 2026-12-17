@@ -5026,7 +5026,7 @@
     "invalidBody": "Falta este enlace de restablecimiento de contraseña o no es válido. Solicita uno nuevo.",
     "goToLogin": "Ir al inicio de sesión",
     "confirmLabel": "Confirmar la nueva contraseña",
-    "codePrompt": "Esta cuenta tiene verificación en dos pasos. Introduce un código de tu app de autenticación o un código de recuperación."
+    "codePrompt": "Esta cuenta tiene verificación en dos pasos. Introduce un código de tu app de autenticación."
   },
   "git": {
     "connect": {
