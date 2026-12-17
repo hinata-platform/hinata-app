@@ -3818,7 +3818,7 @@
     },
     "connectContactMissing": "Hinata Connect की शर्तों के अनुसार रिपोर्ट के लिए संपर्क देना ज़रूरी है। मॉडरेशन में रिपोर्ट के लिए ईमेल दर्ज करें।",
     "social": {
-      "title": "Apple और Google से साइन इन",
+      "title": "सोशल साइन-इन",
       "hint": "लोग Apple या Google से खाता बनाकर साइन इन करते हैं। यह hinata Connect से चलता है।",
       "apple": "Apple से साइन इन",
       "appleHint": "साइन-इन पेज और खाते में Apple बटन दिखाता है।",

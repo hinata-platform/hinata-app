@@ -3818,7 +3818,7 @@
     },
     "connectContactMissing": "Die Bedingungen von Hinata Connect verlangen einen Kontakt für Meldungen. Trag unter Moderation eine E-Mail für Meldungen ein.",
     "social": {
-      "title": "Anmeldung mit Apple und Google",
+      "title": "Anmeldung mit Social Sign-In",
       "hint": "Konten mit Apple oder Google anlegen und sich damit anmelden. Läuft über hinata Connect.",
       "apple": "Mit Apple anmelden",
       "appleHint": "Zeigt den Apple-Button auf der Anmeldeseite und im Konto.",

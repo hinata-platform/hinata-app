@@ -3818,7 +3818,7 @@
     },
     "connectContactMissing": "Hinata Connect 的条款要求提供举报联系方式。请在“内容审核”中填写举报邮箱。",
     "social": {
-      "title": "使用 Apple 和 Google 登录",
+      "title": "社交账号登录",
       "hint": "用户可以使用 Apple 或 Google 创建账户并登录。通过 hinata Connect 运行。",
       "apple": "通过 Apple 登录",
       "appleHint": "在登录页和账户中显示 Apple 按钮。",

@@ -3818,7 +3818,7 @@
     },
     "connectContactMissing": "Hinata Connect の規約では、報告の連絡先が必要です。「モデレーション」で報告用メールアドレスを入力してください。",
     "social": {
-      "title": "Apple と Google でサインイン",
+      "title": "ソーシャルサインイン",
       "hint": "Apple または Google でアカウントを作成してサインインできます。hinata Connect を経由します。",
       "apple": "Apple でサインイン",
       "appleHint": "サインインページとアカウントに Apple のボタンを表示します。",

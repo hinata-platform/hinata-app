@@ -3818,7 +3818,7 @@
     },
     "connectContactMissing": "The terms of Hinata Connect ask for a contact for reports. Enter an email for reports under Moderation.",
     "social": {
-      "title": "Sign in with Apple and Google",
+      "title": "Social sign-in",
       "hint": "People create accounts and sign in with Apple or Google. Runs through hinata Connect.",
       "apple": "Sign in with Apple",
       "appleHint": "Shows the Apple button on the sign-in page and in the account.",

@@ -3818,7 +3818,7 @@
     },
     "connectContactMissing": "Les conditions de Hinata Connect demandent un contact pour les signalements. Indique un e-mail pour les signalements sous Modération.",
     "social": {
-      "title": "Connexion avec Apple et Google",
+      "title": "Connexion sociale",
       "hint": "Les personnes créent un compte et se connectent avec Apple ou Google. Passe par hinata Connect.",
       "apple": "Se connecter avec Apple",
       "appleHint": "Affiche le bouton Apple sur la page de connexion et dans le compte.",

@@ -3818,7 +3818,7 @@
     },
     "connectContactMissing": "Las condiciones de Hinata Connect piden un contacto para denuncias. Indica un correo para denuncias en Moderación.",
     "social": {
-      "title": "Inicio de sesión con Apple y Google",
+      "title": "Inicio de sesión social",
       "hint": "Las personas crean cuentas e inician sesión con Apple o Google. Funciona a través de hinata Connect.",
       "apple": "Iniciar sesión con Apple",
       "appleHint": "Muestra el botón de Apple en la página de inicio de sesión y en la cuenta.",
