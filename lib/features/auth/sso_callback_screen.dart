@@ -207,7 +207,9 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
 
   void _follow() {
     final pending = _auth.storage.pendingSso();
-    if (widget.link || pending?.kind == PendingSsoKind.socialLink) {
+    if (widget.link ||
+        pending?.kind == PendingSsoKind.socialLink ||
+        pending?.kind == PendingSsoKind.emailConfirm) {
       _returnToAccount(pending);
       return;
     }
@@ -343,7 +345,9 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
   void _returnToAccount(PendingSso? pending) {
     final code = widget.code;
     SocialLinkReturn back;
-    if (pending == null || pending.kind != PendingSsoKind.socialLink) {
+    final confirming = pending?.kind == PendingSsoKind.emailConfirm;
+    if (pending == null ||
+        (pending.kind != PendingSsoKind.socialLink && !confirming)) {
       back = const SocialLinkReturn(error: 'auth.ssoExchangeFailed');
     } else if (!_fromOurServer(pending)) {
       back = const SocialLinkReturn(error: 'auth.social.wrongServer');
@@ -357,12 +361,16 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
     _auth.storage.clearPendingSsoVerifier();
     // Every way back names the account it was started from, a failed one too:
     // only that account hears about it.
-    socialLinkReturns.value = SocialLinkReturn(
-      code: back.code,
-      verifier: back.verifier,
-      account: pending?.account,
-      error: back.error,
-    );
+    // An address change waits for its own way back, with the address it is
+    // to send once confirmed (HP-77); a link goes to the security section.
+    (confirming ? emailConfirmReturns : socialLinkReturns).value =
+        SocialLinkReturn(
+          code: back.code,
+          verifier: back.verifier,
+          account: pending?.account,
+          error: back.error,
+          email: confirming ? pending?.email : null,
+        );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _watchdog?.cancel();

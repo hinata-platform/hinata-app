@@ -50,6 +50,46 @@ void main() {
     expect(pending.account, 'acc-1');
   });
 
+  test(
+    'confirming an address change runs as a link, with the address',
+    () async {
+      final uri = await prepareSocial(
+        storage,
+        'apple',
+        account: 'acc-1',
+        confirmEmail: 'new@example.org',
+      );
+
+      expect(uri.queryParameters['link'], '1');
+      expect(uri.queryParameters.containsKey('email'), isFalse);
+      final pending = storage.pendingSso()!;
+      expect(pending.kind, PendingSsoKind.emailConfirm);
+      expect(pending.account, 'acc-1');
+      expect(pending.email, 'new@example.org');
+    },
+  );
+
+  test('a sign-in that is over keeps nothing, not even the address', () async {
+    await prepareSocial(
+      storage,
+      'apple',
+      account: 'acc-1',
+      confirmEmail: 'new@example.org',
+    );
+
+    final later = DateTime.now().add(AppStorage.ssoPendingFor);
+    expect(storage.pendingSso(now: later), isNull);
+    await Future<void>.delayed(Duration.zero);
+    expect(storage.pendingSso(), isNull);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getKeys().any(
+        (k) => (prefs.get(k)?.toString() ?? '').contains('new@example.org'),
+      ),
+      isFalse,
+    );
+  });
+
   test('a sign-in remembers no account', () async {
     await prepareSocial(storage, 'apple', account: 'acc-1');
 

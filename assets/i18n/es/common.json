@@ -4788,6 +4788,8 @@
       "sentToast": "Enlace de verificación enviado a tu nueva dirección",
       "confirmPassword": "Confirma el cambio con tu contraseña.",
       "confirmCode": "Confirma el cambio con un código de tu app de autenticación.",
+      "confirmSocial": "Confirma el cambio iniciando sesión de nuevo.",
+      "noSignInHere": "El inicio de sesión que confirma este cambio no está disponible en esta versión de la app. Cambia tu dirección en hinata desde otro dispositivo.",
       "unchanged": "Esa ya es tu dirección."
     },
     "passwordModal": {

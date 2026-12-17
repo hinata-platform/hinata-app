@@ -9,15 +9,22 @@ import '../../core/api/api_client.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/models/account_models.dart';
 import '../../core/models/social_models.dart';
+import '../../core/platform/native_social_client.dart'
+    show SocialCancelled, SocialSheetFailed;
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/content_refused_notice.dart';
+import '../auth/social/social_buttons.dart';
+import '../auth/social/social_link_return.dart';
+import '../auth/social/social_models.dart';
+import '../auth/sso_errors.dart';
 import '../moderation/house_rules_sheet.dart' show showHouseRulesSheet;
 import '../sprint/modals/glass_modal.dart'
     show showGlassModal, GlassModalHeader, GlassField, glassInputDecoration;
 import 'account_cubit.dart';
 import 'account_widgets.dart';
 import 'confirmation_field.dart';
+import 'social_reconfirm.dart';
 import '../../core/theme/app_type.dart';
 
 /// Edit display name / job title / locale → PATCH /me. Returns the saved [Me].
@@ -191,26 +198,47 @@ enum EmailChangeOutcome {
 
   /// The account cannot confirm yet and asked to set a password first.
   setPassword,
+
+  /// The sign-in that confirms it went to the browser; the change is sent
+  /// once it is back (HP-77).
+  signingIn,
 }
 
 /// Change email → POST /me/email-change (double opt-in), confirmed with the
-/// account's password or a code (HP-69). Null when the person cancels.
+/// account's password or a code (HP-69), or for an account with neither by
+/// signing in again with Apple or Google through [reconfirm] (HP-77). [back]
+/// is such a sign-in come back from the browser: the dialog opens with its
+/// address and sends it. Null when the person cancels.
 Future<EmailChangeOutcome?> showChangeEmail(
   BuildContext context,
   AccountCubit account,
-  Me me,
-) {
+  Me me, {
+  SocialReconfirm? reconfirm,
+  SocialLinkReturn? back,
+}) {
   return showGlassModal<EmailChangeOutcome>(
     context,
     width: 460,
-    builder: (_) => _ChangeEmailModal(account: account, me: me),
+    builder: (_) => _ChangeEmailModal(
+      account: account,
+      me: me,
+      reconfirm: reconfirm,
+      back: back,
+    ),
   );
 }
 
 class _ChangeEmailModal extends StatefulWidget {
-  const _ChangeEmailModal({required this.account, required this.me});
+  const _ChangeEmailModal({
+    required this.account,
+    required this.me,
+    this.reconfirm,
+    this.back,
+  });
   final AccountCubit account;
   final Me me;
+  final SocialReconfirm? reconfirm;
+  final SocialLinkReturn? back;
 
   @override
   State<_ChangeEmailModal> createState() => _ChangeEmailModalState();
@@ -225,12 +253,46 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
   bool _offerPassword = false;
 
   /// Set once the server asked how the change is confirmed (HP-69): the
-  /// password, or for an account without one a code from the authenticator.
+  /// password, or for an account without one a code from the authenticator,
+  /// or for an account with neither a new sign-in (HP-77).
   SocialConfirmMethod? _method;
+
+  /// For [SocialConfirmMethod.social]: the providers the server named that
+  /// this build can reach.
+  List<String> _providers = const [];
+
+  /// The provider whose sign-in is under way.
+  String? _signingIn;
+
+  /// The first sign-in button: scrolled into view when the server asks for
+  /// it, as a field is by taking the focus.
+  final _firstSignIn = GlobalKey();
 
   /// Bumped after a wrong answer, which is cleared: the field takes the
   /// focus again.
   int _attempt = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final back = widget.back;
+    if (back == null) return;
+    // Back from the browser: the address it left with, sent with the sign-in.
+    _email.text = back.email ?? '';
+    _method = SocialConfirmMethod.social;
+    final code = back.code;
+    final verifier = back.verifier;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (code != null && verifier != null && back.error == null) {
+        _submit(SocialConfirmation.browser(code, verifier));
+      } else if (!isSilentSsoReason(back.error)) {
+        setState(
+          () => _error = context.t(ssoErrorKey(back.error ?? 'socialFailed')),
+        );
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -246,23 +308,35 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
           : SocialConfirmation.password(_password.text),
     SocialConfirmMethod.totp =>
       _code.isEmpty ? null : SocialConfirmation.totp(_code),
-    null => null,
+    // Given by the sign-in itself, never typed.
+    SocialConfirmMethod.social || null => null,
   };
 
-  Future<void> _send() async {
-    if (_busy) return;
+  /// The new address as typed, or null after saying what is wrong with it.
+  String? _address() {
     final value = _email.text.trim();
     if (!value.contains('@') || value.length < 5) {
       setState(() => _error = context.t('account.emailModal.invalid'));
-      return;
+      return null;
     }
     // The current address is refused before any password is asked for.
     if (value.toLowerCase() == widget.me.email.toLowerCase()) {
       setState(() => _error = context.t('account.emailModal.unchanged'));
-      return;
+      return null;
     }
+    return value;
+  }
+
+  Future<void> _send() async {
     final confirmation = _confirmation;
     if (_method != null && confirmation == null) return;
+    await _submit(confirmation);
+  }
+
+  Future<void> _submit(SocialConfirmation? confirmation) async {
+    if (_busy) return;
+    final value = _address();
+    if (value == null) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -281,15 +355,90 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
     }
   }
 
+  /// Signs in again with [provider] to confirm (HP-77): through the sheet the
+  /// change goes straight out; in the browser the dialog closes and the
+  /// change is sent once the sign-in is back.
+  Future<void> _signIn(String provider) async {
+    final reconfirm = widget.reconfirm;
+    if (_busy || reconfirm == null) return;
+    final value = _address();
+    if (value == null) return;
+    setState(() {
+      _signingIn = provider;
+      _error = null;
+    });
+    try {
+      if (reconfirm.routeOf(provider) == SocialRoute.browser) {
+        final opened = await reconfirm.browser(provider, value);
+        if (!mounted) return;
+        if (opened) {
+          Navigator.of(context).maybePop(EmailChangeOutcome.signingIn);
+        } else {
+          setState(
+            () => _error = context.t('auth.social.errors.browserFailed'),
+          );
+        }
+        return;
+      }
+      final confirmation = await reconfirm.sheet(provider);
+      if (!mounted) return;
+      setState(() => _signingIn = null);
+      await _submit(confirmation);
+    } on SocialCancelled {
+      // Closed the sheet: nothing to say.
+    } on SocialSheetFailed {
+      if (mounted) {
+        setState(() => _error = context.t('auth.social.errors.sheetFailed'));
+      }
+    } on ApiFailure catch (f) {
+      if (mounted) _refused(f, asked: true);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = context.t('auth.social.errors.socialFailed'));
+      }
+    } finally {
+      if (mounted) setState(() => _signingIn = null);
+    }
+  }
+
+  /// The providers in [named] this build can sign in with.
+  List<String> _reachable(List<String> named) {
+    final reconfirm = widget.reconfirm;
+    if (reconfirm == null) return const [];
+    return [
+      for (final p in named)
+        if (reconfirm.routeOf(p) != SocialRoute.hidden) p,
+    ];
+  }
+
+  static String _promptKey(SocialConfirmMethod method) => switch (method) {
+    SocialConfirmMethod.password => 'account.emailModal.confirmPassword',
+    SocialConfirmMethod.totp => 'account.emailModal.confirmCode',
+    SocialConfirmMethod.social => 'account.emailModal.confirmSocial',
+  };
+
   void _refused(ApiFailure f, {required bool asked}) {
     final refusal = SocialRefusal.of(f);
     if (refusal.needsConfirmation && refusal.methods.isNotEmpty) {
       final method = refusal.methods.first;
+      final providers = method == SocialConfirmMethod.social
+          ? _reachable(refusal.providers)
+          : const <String>[];
+      if (method == SocialConfirmMethod.social && providers.isEmpty) {
+        // Named a sign-in this build cannot offer (a fork on an Apple
+        // platform): nothing here can confirm it.
+        setState(() {
+          _method = null;
+          _error = context.t('account.emailModal.noSignInHere');
+        });
+        return;
+      }
       // The address field still holds the focus; let it go so the new
       // field can take it.
       if (!asked) FocusManager.instance.primaryFocus?.unfocus();
       setState(() {
         _method = method;
+        _providers = providers;
         // Asked again although an answer went: say why, and start the
         // answer empty so the field takes the focus back.
         _error = asked ? context.t(f.message) : null;
@@ -301,19 +450,27 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
       });
       SemanticsService.sendAnnouncement(
         View.of(context),
-        context.t(
-          method == SocialConfirmMethod.password
-              ? 'account.emailModal.confirmPassword'
-              : 'account.emailModal.confirmCode',
-        ),
+        context.t(_promptKey(method)),
         Directionality.of(context),
       );
+      if (method == SocialConfirmMethod.social) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final button = _firstSignIn.currentContext;
+          if (button != null && button.mounted) {
+            Scrollable.ensureVisible(
+              button,
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+            );
+          }
+        });
+      }
       return;
     }
     setState(() {
       _error = context.t(f.message);
       _offerPassword = refusal.confirmationUnavailable;
-      if (f.details['code'] == 'error.me.confirmationFailed') {
+      if (f.details['code'] == 'error.me.confirmationFailed' ||
+          f.details['code'] == 'error.me.socialConfirmationFailed') {
         // A wrong answer is not sent twice by accident: start empty again.
         _password.clear();
         _code = '';
@@ -328,22 +485,32 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
       children: [
         const SizedBox(height: 14),
         Text(
-          context.t(
-            method == SocialConfirmMethod.password
-                ? 'account.emailModal.confirmPassword'
-                : 'account.emailModal.confirmCode',
-          ),
+          context.t(_promptKey(method)),
           style: TextStyle(fontSize: AppType.label, color: AppColors.inkSoft),
         ),
         const SizedBox(height: 10),
-        ConfirmationField(
-          attempt: _attempt,
-          method: method,
-          password: _password,
-          onChanged: () => setState(() {}),
-          onCode: (v) => setState(() => _code = v),
-          onSubmitted: _send,
-        ),
+        if (method == SocialConfirmMethod.social)
+          for (final (i, provider) in _providers.indexed) ...[
+            if (i > 0) const SizedBox(height: 10),
+            SocialSignInButton(
+              key: i == 0 ? _firstSignIn : null,
+              provider: provider,
+              title: SocialButtonTitle.continueWith,
+              busy: _signingIn == provider || (_busy && _signingIn == null),
+              onPressed: _busy || _signingIn != null
+                  ? null
+                  : () => _signIn(provider),
+            ),
+          ]
+        else
+          ConfirmationField(
+            attempt: _attempt,
+            method: method,
+            password: _password,
+            onChanged: () => setState(() {}),
+            onCode: (v) => setState(() => _code = v),
+            onSubmitted: _send,
+          ),
       ],
     );
   }
@@ -428,6 +595,8 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
           label: context.t('account.emailModal.send'),
           icon: LucideIcons.sendHorizontal,
           busy: _busy,
+          // A sign-in confirms through its own button above.
+          showConfirm: _method != SocialConfirmMethod.social,
           onConfirm: _method != null && _confirmation == null ? null : _send,
         ),
       ],
@@ -757,6 +926,7 @@ class _Footer extends StatelessWidget {
     required this.busy,
     required this.onConfirm,
     this.danger = false,
+    this.showConfirm = true,
   });
 
   final String label;
@@ -764,6 +934,9 @@ class _Footer extends StatelessWidget {
   final bool busy;
   final VoidCallback? onConfirm;
   final bool danger;
+
+  /// False leaves only Cancel, where the confirm is a button in the body.
+  final bool showConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -791,28 +964,29 @@ class _Footer extends StatelessWidget {
                 onPressed: busy ? null : () => Navigator.of(context).maybePop(),
                 child: Text(context.t('common.cancel')),
               ),
-              FilledButton.icon(
-                onPressed: busy ? null : onConfirm,
-                style: FilledButton.styleFrom(
-                  backgroundColor: danger ? AppColors.danger : null,
-                  foregroundColor: danger ? Colors.white : null,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 13,
+              if (showConfirm)
+                FilledButton.icon(
+                  onPressed: busy ? null : onConfirm,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: danger ? AppColors.danger : null,
+                    foregroundColor: danger ? Colors.white : null,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 13,
+                    ),
                   ),
+                  icon: busy
+                      ? SizedBox(
+                          width: 15,
+                          height: 15,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: danger ? Colors.white : AppColors.navy,
+                          ),
+                        )
+                      : Icon(icon, size: 15),
+                  label: Text(label),
                 ),
-                icon: busy
-                    ? SizedBox(
-                        width: 15,
-                        height: 15,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: danger ? Colors.white : AppColors.navy,
-                        ),
-                      )
-                    : Icon(icon, size: 15),
-                label: Text(label),
-              ),
             ],
           ),
         ),
