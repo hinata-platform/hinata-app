@@ -4111,21 +4111,6 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           : null,
       onReport: moderated ? _reportComment : null,
     );
-    // Same flat tile as the Comments tab, so comments look identical in every
-    // tab (voice comments stay playable in the merged "All" feed too). The
-    // ValueKey gives each row a stable identity so a live reorder never reuses
-    // one comment's State (e.g. a voice controller) for a different comment;
-    // the RepaintBoundary keeps a bubble's glass/blur repaint from cascading.
-    Widget commentTile(IssueComment c) => RepaintBoundary(
-      key: ValueKey('cmt-${c.id}'),
-      child: CommentBubbleRow(
-        comment: c,
-        interactions: interactions,
-        selectionMode: _selectionMode,
-        selected: _selectedIds.contains(c.id),
-        onToggleSelected: _toggleSelected,
-      ),
-    );
     // id → readable id for the activity feed's PARENT rows. Drawn from the
     // referenced issues plus the loaded hierarchy (which always includes this
     // issue's parent), so a parent-change entry keeps its readable id without
@@ -4159,6 +4144,15 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           highlightedId: _highlightedCommentId,
           commentKeys: _commentKeys,
         );
+
+    // A comment in the merged "All" feed is a one-comment thread: the same row,
+    // reply thread and spacing as the Comments tab. The ValueKey keeps each
+    // row's State (a voice controller, say) with its comment on a reorder.
+    Widget commentTile(IssueComment c) => Padding(
+      key: ValueKey('cmt-${c.id}'),
+      padding: const EdgeInsets.only(bottom: 18),
+      child: thread([c]),
+    );
 
     switch (filter) {
       case _ActivityFilter.comments:
