@@ -155,7 +155,12 @@ jobs:
   ios:
     if: ${{ inputs.platforms == '' || inputs.platforms == 'all' || contains(format(',{0},', inputs.platforms), ',ios,') }}
     name: iOS → ${{ inputs.submit == 'true' && 'App Store (review)' || 'TestFlight' }}
-    runs-on: macos-26
+    # The iOS 27 SDK: App Store Connect takes iOS and iPadOS builds only from
+    # Xcode 27 or later from April 2027 (ITMS-90725). The xcode-27 image runs
+    # macOS 27; Xcode is pinned so a new default on the image changes nothing.
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -222,7 +227,12 @@ jobs:
   macos:
     if: ${{ inputs.platforms == '' || inputs.platforms == 'all' || contains(format(',{0},', inputs.platforms), ',macos,') }}
     name: macOS → ${{ inputs.submit == 'true' && 'Mac App Store (review)' || 'TestFlight' }}
-    runs-on: macos-26
+    # The iOS 27 SDK: App Store Connect takes iOS and iPadOS builds only from
+    # Xcode 27 or later from April 2027 (ITMS-90725). The xcode-27 image runs
+    # macOS 27; Xcode is pinned so a new default on the image changes nothing.
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
