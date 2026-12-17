@@ -24,6 +24,7 @@ class _BoardColumn extends StatefulWidget {
     this.projectsById = const {},
     this.loadingMore = false,
     this.onLoadMore,
+    this.moveTargets = const [],
   });
 
   final BoardColumnView column;
@@ -70,6 +71,9 @@ class _BoardColumn extends StatefulWidget {
   /// the whole wall is read again, and in a lane, where the board reads on
   /// under its lanes.
   final VoidCallback? onLoadMore;
+
+  /// The board's columns, for a card's "Move to".
+  final List<BoardMoveTarget> moveTargets;
 
   @override
   State<_BoardColumn> createState() => _BoardColumnState();
@@ -148,8 +152,10 @@ class _BoardColumnState extends State<_BoardColumn> {
               duration: const Duration(milliseconds: 160),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: dropping ? AppColors.accentSoft : AppColors.canvas2,
-                borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                color: dropping
+                    ? AppColors.accentSoft
+                    : BoardWall.columnFill(context),
+                borderRadius: BorderRadius.circular(BoardWall.columnRadius),
                 border: Border.all(
                   width: 2,
                   color: dropping
@@ -243,11 +249,10 @@ class _BoardColumnState extends State<_BoardColumn> {
                                   // drop; every other card renders untouched.
                                   final card = BoardLandingCard(
                                     issueId: issue.id,
-                                    accent: widget.palette.stateColor(
-                                      issue.state,
-                                    ),
-                                    child: _BoardCard(
+                                    accent: dotColor,
+                                    child: BoardIssueCard(
                                       issue: issue,
+                                      glow: dotColor,
                                       palette: widget.palette,
                                       assigneeName:
                                           widget.names[issue.assigneeId],
@@ -257,17 +262,19 @@ class _BoardColumnState extends State<_BoardColumn> {
                                           widget.pronouns[issue.assigneeId],
                                       onOpen: () => widget.onOpenIssue(issue),
                                       onOpenIssue: widget.onOpenIssue,
+                                      moveTargets: widget.moveTargets,
                                     ),
                                   );
                                   return BoardDragCard(
                                     issue: issue,
                                     columnWidth: widget.width,
                                     // Touch platforms: no drag — it fights the
-                                    // scroll gesture. State changes happen in the
-                                    // detail sheet.
+                                    // scroll gesture. "Move to" in the card's
+                                    // options moves it there instead.
                                     enabled: !isTouch,
-                                    ghost: _BoardCard(
+                                    ghost: BoardIssueCard(
                                       issue: issue,
+                                      glow: dotColor,
                                       palette: widget.palette,
                                       assigneeName:
                                           widget.names[issue.assigneeId],
@@ -321,191 +328,6 @@ class _BoardColumnState extends State<_BoardColumn> {
           },
         ),
       ),
-    );
-  }
-}
-
-class _BoardCard extends StatelessWidget {
-  const _BoardCard({
-    required this.issue,
-    required this.palette,
-    this.assigneeName,
-    this.assigneeAvatar,
-    this.assigneePronouns,
-    this.dragging = false,
-    this.onOpen,
-    this.onOpenIssue,
-  });
-
-  final Issue issue;
-  final ProjectPalette palette;
-  final String? assigneeName;
-  final String? assigneeAvatar;
-  final String? assigneePronouns;
-
-  final bool dragging;
-  final VoidCallback? onOpen;
-
-  /// Opens an arbitrary issue (used by the sub-task expander to navigate to a
-  /// child); mirrors the board's own card-open handler.
-  final void Function(Issue)? onOpenIssue;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = palette.stateColor(issue.state);
-    final due = dueLabel(context, issue.dueDate);
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-        border: Border.all(color: AppColors.hairline),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D191637),
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: Colors.transparent,
-        child: Semantics(
-          button: true,
-          child: InkWell(
-            onTap: dragging ? null : onOpen,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(height: 2, color: accent),
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          TypeGlyph(type: issue.type, size: 18),
-                          const SizedBox(width: 8),
-                          IdMono(issue.readableId),
-                          const Spacer(),
-                          PriorityFlag(priority: issue.priority),
-                        ],
-                      ),
-                      const SizedBox(height: 9),
-                      Text(
-                        issue.title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: AppType.label,
-                          height: 1.4,
-                        ),
-                      ),
-                      if (issue.tags.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 5,
-                          runSpacing: 5,
-                          children: [
-                            for (final t in issue.tags.take(3))
-                              LabelTag(t, hue: palette.labelHue(t)),
-                          ],
-                        ),
-                      ],
-                      const SizedBox(height: 11),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          // The metas wrap under each other before they push
-                          // the avatar off a narrow column.
-                          Expanded(
-                            child: Wrap(
-                              spacing: 10,
-                              runSpacing: 4,
-                              children: [
-                                if (issue.estimateMinutes != null &&
-                                    issue.estimateMinutes! > 0)
-                                  _MiniMeta(
-                                    icon: LucideIcons.timer,
-                                    text: fmtDuration(
-                                      context,
-                                      issue.spentMinutes,
-                                    ),
-                                  ),
-                                if (due != null)
-                                  _MiniMeta(
-                                    // A deadline that follows the project's event date
-                                    // gets the clock glyph, so a card says the date
-                                    // will move without spending a second line on it.
-                                    icon: issue.dueOffset == null
-                                        ? LucideIcons.calendar
-                                        : LucideIcons.calendarClock,
-                                    text: due.text,
-                                    color: due.late ? AppColors.danger : null,
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (issue.assigneeId != null) ...[
-                            const SizedBox(width: 8),
-                            HiveAvatar(
-                              name: assigneeName ?? issue.assigneeId!,
-                              imageUrl: assigneeAvatar,
-                              pronouns: assigneePronouns,
-                              size: 24,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                // On-demand sub-task list + progress, full card width below the
-                // body. Only on the interactive card (onOpenIssue set, not
-                // dragging) — never the drag ghost/placeholder.
-                if (!dragging && onOpenIssue != null && issue.hasSubtasks)
-                  SubtaskExpander(issue: issue, onOpenChild: onOpenIssue!),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniMeta extends StatelessWidget {
-  const _MiniMeta({required this.icon, required this.text, this.color});
-
-  final IconData icon;
-  final String text;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = color ?? AppColors.inkFaint;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: c),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: AppTheme.fontMono,
-              fontSize: AppType.caption,
-              color: c,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

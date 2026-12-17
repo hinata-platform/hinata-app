@@ -103,15 +103,22 @@ class AuthRepository {
   }
 
   /// Sets a new password from a reset link; the server signs the user in and
-  /// returns a token pair.
+  /// returns a token pair. An account with an authenticator sends its [code]
+  /// too (HP-69): without it the server refuses with
+  /// `error.me.passwordResetCodeRequired` and changes nothing.
   Future<({String access, String refresh})> acceptPasswordReset(
     String token,
-    String password,
-  ) async {
+    String password, {
+    String? code,
+  }) async {
     final data =
         await _api.post(
               '/api/v1/auth/reset/accept',
-              body: {'token': token, 'password': password},
+              body: {
+                'token': token,
+                'password': password,
+                'code': ?code,
+              },
             )
             as Map<String, dynamic>;
     return (

@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../models/account_models.dart';
 import '../models/moderation_models.dart';
 import '../models/personal_access_token.dart';
+import '../models/social_models.dart';
 
 /// The signed-in user's self-service account surface (`/me`): profile, avatar,
 /// sessions, notification preferences, 2FA management, access overview, GDPR,
@@ -76,8 +77,16 @@ class AccountRepository {
   Future<void> deleteAvatar() => _api.delete('/api/v1/me/avatar');
 
   /// Starts a double-opt-in change of the sign-in email (mails the new address).
-  Future<void> requestEmailChange(String newEmail) =>
-      _api.post('/api/v1/me/email-change', body: {'newEmail': newEmail});
+  /// The server asks for the account's password, or for an account without one
+  /// a code from its authenticator ([confirmation]); without it the refusal
+  /// names the method (see [SocialRefusal]).
+  Future<void> requestEmailChange(
+    String newEmail, {
+    SocialConfirmation? confirmation,
+  }) => _api.post(
+    '/api/v1/me/email-change',
+    body: {'newEmail': newEmail, ...?confirmation?.toJson()},
+  );
 
   /// Emails a one-time password-reset link (LOCAL accounts only).
   Future<void> sendPasswordReset() => _api.post('/api/v1/me/password-reset');

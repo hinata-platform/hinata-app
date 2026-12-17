@@ -128,7 +128,10 @@ class _AuditDetailPanel extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              context.auditAction(entry.action),
+                              context.auditAction(
+                                entry.action,
+                                metadata: entry.metadata,
+                              ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -455,6 +458,7 @@ IconData _actionIcon(String action) => switch (action) {
   'PASSWORD_RESET_REQUESTED' => LucideIcons.mailQuestion,
   'PASSWORD_RESET_COMPLETED' => LucideIcons.keyRound,
   'EMAIL_CHANGE_REQUESTED' => LucideIcons.mail,
+  'EMAIL_CHANGE_REFUSED' => LucideIcons.mailX,
   'EMAIL_CHANGED' => LucideIcons.mailCheck,
   'TWO_FACTOR_ENABLED' => LucideIcons.shieldCheck,
   'TWO_FACTOR_DISABLED' => LucideIcons.shieldOff,

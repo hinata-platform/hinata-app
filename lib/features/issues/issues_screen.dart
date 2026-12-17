@@ -31,6 +31,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/project_palette.dart';
 import '../../core/util/file_download.dart';
+import '../../core/widgets/frosted_card.dart';
 import '../../core/widgets/frosted_surface.dart';
 import '../../core/widgets/glass_bulk_bar.dart';
 import '../../core/widgets/glass_filter_bar.dart'
@@ -39,9 +40,9 @@ import '../../core/widgets/glass_popup_menu.dart';
 import '../../core/widgets/hive_empty_state.dart';
 import '../../core/widgets/hive_loader.dart';
 import '../../core/widgets/hive_widgets.dart';
+import '../../core/widgets/hover_reveal.dart';
 import '../../core/widgets/person_picker.dart' show showPersonPicker;
 import '../../core/widgets/subtask_widgets.dart';
-import '../../core/widgets/soft_card.dart';
 import '../../core/widgets/sortable_column_head.dart';
 import '../../core/util/dates.dart' show recentDay;
 import '../../core/repositories/sprint_repository.dart';
@@ -58,6 +59,7 @@ import '../sprint/modals/glass_modal.dart'
 import '../reports/logo_raster.dart';
 import '../shell/page_chrome.dart';
 import 'deadline_editor.dart';
+import 'issue_card_menu.dart';
 import 'issue_detail_sheet.dart';
 import 'issue_export.dart';
 import 'issue_columns.dart';

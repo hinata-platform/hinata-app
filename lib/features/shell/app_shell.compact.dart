@@ -835,9 +835,13 @@ class _FrostedCircleButton extends StatelessWidget {
     this.tooltip,
     this.active = false,
     this.overlay,
+    this.glyph,
   });
 
   final IconData icon;
+
+  /// Drawn in place of [icon], e.g. a progress ring.
+  final Widget? glyph;
   final VoidCallback onTap;
   final String? tooltip;
   final bool active;
@@ -875,12 +879,14 @@ class _FrostedCircleButton extends StatelessWidget {
                       ),
                     ),
                   ),
-                Icon(
-                  icon,
-                  size: 18,
-                  color: active
-                      ? (dark ? AppColors.accent : AppColors.accentStrong)
-                      : AppColors.ink,
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: 18,
+                    color: active
+                        ? (dark ? AppColors.accent : AppColors.accentStrong)
+                        : AppColors.ink,
+                  ),
+                  child: glyph ?? Icon(icon),
                 ),
                 ?overlay,
               ],
@@ -925,7 +931,10 @@ class _PageActionButton extends StatelessWidget {
       return Tooltip(
         message: action.label,
         child: GlassButton(
-          icon: Icon(action.icon),
+          icon: switch (action.ring) {
+            final ring? => ProgressRingGlyph(value: ring),
+            null => Icon(action.icon),
+          },
           label: action.label,
           onTap: tap,
           width: 42,
@@ -943,6 +952,10 @@ class _PageActionButton extends StatelessWidget {
     }
     return _FrostedCircleButton(
       icon: action.icon,
+      glyph: switch (action.ring) {
+        final ring? => ProgressRingGlyph(value: ring),
+        null => null,
+      },
       tooltip: action.label,
       active: action.primary,
       onTap: tap,

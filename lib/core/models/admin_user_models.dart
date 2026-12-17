@@ -26,23 +26,52 @@ enum UserRoleFilter {
   final String wire;
 }
 
+/// Where an account came from. [apple] and [google] are local accounts that a
+/// first sign-in with that provider made; the person still owns their address
+/// and password here, so neither counts as SSO.
 enum UserOrigin {
   local,
+  apple,
+  google,
   oidc,
   saml,
   ldap;
 
   /// OIDC/SAML/LDAP are governed by an external identity provider.
-  bool get isSso => this != UserOrigin.local;
+  bool get isSso =>
+      this == UserOrigin.oidc ||
+      this == UserOrigin.saml ||
+      this == UserOrigin.ldap;
 
   String get wire => name.toUpperCase();
 
-  static UserOrigin fromWire(String? value) => switch (value) {
+  static UserOrigin fromWire(String? value) => switch (value?.toUpperCase()) {
+    'APPLE' => UserOrigin.apple,
+    'GOOGLE' => UserOrigin.google,
     'OIDC' => UserOrigin.oidc,
     'SAML' => UserOrigin.saml,
     'LDAP' => UserOrigin.ldap,
     _ => UserOrigin.local,
   };
+}
+
+/// A link to Apple or Google, as an administrator sees it: which, and since
+/// when. Never the identity it binds.
+@immutable
+class AdminSocialLink {
+  const AdminSocialLink({required this.provider, this.linkedAt});
+
+  factory AdminSocialLink.fromJson(Map<String, dynamic> json) =>
+      AdminSocialLink(
+        provider: (json['provider'] as String?) ?? '',
+        linkedAt: DateTime.tryParse(
+          json['linkedAt'] as String? ?? '',
+        )?.toLocal(),
+      );
+
+  /// `apple` or `google`.
+  final String provider;
+  final DateTime? linkedAt;
 }
 
 enum UserStatus {
@@ -100,6 +129,8 @@ class AdminUser {
     this.joinedAt,
     this.suspended = false,
     this.suspendedUntil,
+    this.socialLinks = const [],
+    this.createdAt,
   });
 
   final String id;
@@ -140,6 +171,14 @@ class AdminUser {
   /// When the suspension ends by itself; null until further notice.
   final DateTime? suspendedUntil;
 
+  /// Apple and Google, where the person may sign in with them, in the order
+  /// linked. The one that made the account is among them and is [origin].
+  final List<AdminSocialLink> socialLinks;
+
+  /// When the account was written. A first sign-in waiting for approval has
+  /// not joined yet, so this is the only date it has.
+  final DateTime? createdAt;
+
   /// Invitation links live 7 days; anything older is expired and must be re-sent.
   bool get inviteExpired =>
       status == UserStatus.invited &&
@@ -160,7 +199,10 @@ class AdminUser {
     role: AdminRole.fromWire(json['role'] as String?),
     orgAdmin: json['orgAdmin'] == true,
     moderator: json['moderator'] == true,
-    origin: UserOrigin.fromWire(json['origin'] as String?),
+    // A local account that Apple or Google made reads as that provider.
+    origin: UserOrigin.fromWire(
+      (json['createdWith'] as String?) ?? json['origin'] as String?,
+    ),
     status: UserStatus.fromWire(json['status'] as String?),
     twoFA: json['twoFA'] == true,
     sso: json['sso'] == true,
@@ -172,6 +214,11 @@ class AdminUser {
     joinedAt: _date(json['joinedAt']),
     suspended: json['suspended'] == true,
     suspendedUntil: _date(json['suspendedUntil']),
+    socialLinks: [
+      for (final link in (json['socialLinks'] as List<dynamic>?) ?? const [])
+        if (link is Map<String, dynamic>) AdminSocialLink.fromJson(link),
+    ],
+    createdAt: _date(json['createdAt']),
   );
 }
 

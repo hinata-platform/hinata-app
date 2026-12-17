@@ -27,13 +27,13 @@ class IssueColumnSpec {
 /// The key column's width; fixed, as the keys are short and mono.
 const double kIssueKeyWidth = 76;
 
-/// What the check box at the head of a line takes while selecting: the box
-/// and the gap after it.
-const double kIssueSelectBoxWidth = 28;
+/// What the check mark at the head of a line takes while selecting: the
+/// 22 pt circle and the gap after it.
+const double kIssueSelectBoxWidth = 32;
 
-/// What every table line spends outside its columns: the card's padding, and
-/// the chevron with the gap before it.
-const double _kRowChrome = 32 + 36;
+/// What every table line spends outside its columns: the card's padding (16
+/// at the start, 4 at the end), and the options button with the gap before it.
+const double _kRowChrome = 20 + 52;
 
 const Map<IssueField, IssueColumnSpec> issueColumnSpecs = {
   IssueField.key: IssueColumnSpec(0, kIssueKeyWidth),

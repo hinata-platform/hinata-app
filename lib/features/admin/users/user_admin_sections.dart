@@ -384,12 +384,33 @@ class UserAdminSections extends StatelessWidget {
         umPrettyDate(context, u.joinedAt),
       ));
     }
+    // Apple or Google linked after the account was made, newest first. The
+    // one that made it is said by the line below.
+    final linked =
+        [
+          for (final link in u.socialLinks)
+            if (link.provider != u.origin.name) link,
+        ]..sort(
+          (a, b) =>
+              (b.linkedAt ?? DateTime(0)).compareTo(a.linkedAt ?? DateTime(0)),
+        );
+    for (final link in linked) {
+      entries.add((
+        context.t(
+          'admin.um.tlSocialLinked',
+          variables: {
+            'provider': context.t('account.security.social.${link.provider}'),
+          },
+        ),
+        umPrettyDate(context, link.linkedAt),
+      ));
+    }
     entries.add((
       context.t(
         'admin.um.tlCreatedVia',
         variables: {'origin': originLabel(context, u.origin)},
       ),
-      umPrettyDate(context, u.joinedAt ?? u.invitedAt),
+      umPrettyDate(context, u.createdAt ?? u.joinedAt ?? u.invitedAt),
     ));
 
     return [

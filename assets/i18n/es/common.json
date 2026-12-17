@@ -2448,6 +2448,7 @@
     "emptyArchived": "Aquí aparecen los proyectos archivados.",
     "summary": "{{active}} activos · {{archived}} archivados",
     "settings": "Ajustes",
+    "options": "Opciones del proyecto",
     "newSubtitle": "Configúralo ahora; el flujo de trabajo y las etiquetas se ajustan después en los ajustes.",
     "projectLead": "Responsable del proyecto",
     "color": "Color",
@@ -2617,7 +2618,8 @@
       "wipLabel": "Límite WIP"
     },
     "searchIssues": "Buscar incidencias…",
-    "laneLimit": "{{count}} más. Busca o filtra para encontrarlas."
+    "laneLimit": "{{count}} más. Busca o filtra para encontrarlas.",
+    "moveTo": "Mover a"
   },
   "gantt": {
     "subtitle": "Vista de Gantt con dependencias, hitos y camino crítico",
@@ -3500,6 +3502,7 @@
       "tlInvitedBy": "Invitado por {{name}}",
       "tlJoined": "Se unió al espacio de trabajo",
       "tlCreatedVia": "Cuenta creada mediante {{origin}}",
+      "tlSocialLinked": "Vinculado con {{provider}}",
       "selectedCount": "{{n}} seleccionados",
       "resend": "Reenviar",
       "delete": "Eliminar",
@@ -3756,9 +3759,9 @@
       "confirm": "Abrir sin aprobación",
       "way": {
         "registration": "el registro",
-        "social": "Apple y Google"
+        "social": "Inicio de sesión social"
       },
-      "social": "El inicio de sesión con Apple y Google crea cuentas activas la primera vez, sin que nadie las apruebe."
+      "social": "El inicio de sesión social crea cuentas activas la primera vez, sin que nadie las apruebe."
     },
     "ssoApproval": {
       "title": "Las cuentas nuevas necesitan aprobación",
@@ -3818,8 +3821,8 @@
     },
     "connectContactMissing": "Las condiciones de Hinata Connect piden un contacto para denuncias. Indica un correo para denuncias en Moderación.",
     "social": {
-      "title": "Inicio de sesión con Apple y Google",
-      "hint": "Las personas crean cuentas e inician sesión con Apple o Google. Funciona a través de hinata Connect.",
+      "title": "Inicio de sesión social",
+      "hint": "Las personas crean cuentas e inician sesión con una cuenta externa, por ejemplo su cuenta de Apple. Funciona a través de hinata Connect.",
       "apple": "Iniciar sesión con Apple",
       "appleHint": "Muestra el botón de Apple en la página de inicio de sesión y en la cuenta.",
       "appleLocked": "Sigue activado mientras Google lo esté: quien ofrece Google también debe ofrecer Apple.",
@@ -3915,6 +3918,7 @@
       "PASSWORD_RESET_REQUESTED": "Restablecimiento de contraseña solicitado",
       "PASSWORD_RESET_COMPLETED": "Contraseña restablecida",
       "EMAIL_CHANGE_REQUESTED": "Cambio de correo solicitado",
+      "EMAIL_CHANGE_REFUSED": "Cambio de correo rechazado",
       "EMAIL_CHANGED": "Correo cambiado",
       "TWO_FACTOR_ENABLED": "Verificación en dos pasos activada",
       "TWO_FACTOR_DISABLED": "Verificación en dos pasos desactivada",
@@ -4080,10 +4084,14 @@
       "MODERATION_RULES_VERSION_CREATED": "Nueva versión de las normas de la casa",
       "ACCOUNT_APPROVAL_CHANGED": "Aprobación de cuentas nuevas modificada",
       "MODERATION_FILTER_CHANGED": "Revisión de textos modificada",
-      "SOCIAL_SIGN_IN": "Sesión iniciada con Apple o Google",
-      "SOCIAL_LINKED": "Apple o Google vinculado",
-      "SOCIAL_UNLINKED": "Apple o Google desvinculado",
-      "SOCIAL_REFUSED": "Inicio de sesión con Apple o Google rechazado",
+      "SOCIAL_SIGN_IN": "Sesión iniciada con inicio de sesión social",
+      "SOCIAL_SIGN_IN_WITH": "Sesión iniciada con {{provider}}",
+      "SOCIAL_LINKED": "Inicio de sesión social vinculado",
+      "SOCIAL_LINKED_WITH": "{{provider}} vinculado",
+      "SOCIAL_UNLINKED": "Inicio de sesión social desvinculado",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} desvinculado",
+      "SOCIAL_REFUSED": "Inicio de sesión social rechazado",
+      "SOCIAL_REFUSED_WITH": "Inicio de sesión con {{provider}} rechazado",
       "SOCIAL_REVOKE_FAILED": "No se pudo revocar la autorización de Apple"
     },
     "meta": {
@@ -4163,7 +4171,7 @@
     "dragHere": "Arrastra incidencias hasta aquí para planificar este sprint, o añade una abajo.",
     "backlogEmpty": "Todavía no hay nada en el backlog.",
     "noMatches": "Nada coincide con «{{query}}».",
-    "moveTo": "Mover a…",
+    "moveTo": "Mover a",
     "noActive": "Ningún sprint activo",
     "noActiveSub": "Inicia un sprint desde la pestaña Planificación para usar el tablero.",
     "noInsights": "Inicia un sprint para ver su análisis.",
@@ -4207,7 +4215,12 @@
     "expand": "Desplegar",
     "selectIssue": "Seleccionar {{issue}}",
     "doneOfCommitted": "hechos de comprometidos",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "Mantén pulsada una incidencia y elige «Mover a», o añade una abajo.",
+    "info": {
+      "button": "{{name}}, día {{day}} de {{total}}",
+      "day": "Día {{day}} de {{total}}"
+    }
   },
   "teams": {
     "avatar": {
@@ -4753,7 +4766,10 @@
       "new": "Correo nuevo",
       "invalid": "Introduce una dirección de correo válida",
       "send": "Enviar la verificación",
-      "sentToast": "Enlace de verificación enviado a tu nueva dirección"
+      "sentToast": "Enlace de verificación enviado a tu nueva dirección",
+      "confirmPassword": "Confirma el cambio con tu contraseña.",
+      "confirmCode": "Confirma el cambio con un código de tu app de autenticación.",
+      "unchanged": "Esa ya es tu dirección."
     },
     "passwordModal": {
       "title": "Restablecer la contraseña",
@@ -4970,6 +4986,10 @@
       "remove": "Quitar",
       "removeLabel": "Dejar de confiar en {{domain}}",
       "removedToast": "Las imágenes de {{domain}} volverán a preguntar."
+    },
+    "origin": {
+      "local": "Cuenta local",
+      "createdWith": "Cuenta vía {{provider}}"
     }
   },
   "twofa": {
@@ -4980,8 +5000,8 @@
     "scanHint": "Escanéalo con una app de autenticación (Google Authenticator, 1Password, Authy…). ¿No puedes escanear? Introduce la clave manualmente.",
     "manualKey": "Clave para introducir manualmente",
     "verifyHint": "Introduce el código de 6 dígitos que tu app de autenticación muestra para hinata.",
-    "recoveryHint": "Guarda estos códigos de recuperación en un lugar seguro. Cada uno se puede usar una vez si pierdes el acceso a tu app de autenticación. No se volverán a mostrar.",
-    "newCodesHint": "Tus nuevos códigos de recuperación: guárdalos ahora, no se volverán a mostrar.",
+    "recoveryHint": "Guarda estos códigos de recuperación en un lugar seguro. Si pierdes el acceso a tu app de autenticación, introduce uno de ellos al iniciar sesión. Cada código solo sirve una vez. No se volverán a mostrar.",
+    "newCodesHint": "Tus nuevos códigos de recuperación. Para iniciar sesión solo necesitas uno, y cada uno sirve una vez. Guárdalos ahora; no se volverán a mostrar.",
     "copyAll": "Copiar todos",
     "saved": "Ya los he guardado",
     "continueStep": "Continuar",
@@ -4998,7 +5018,12 @@
     "disableTitle": "Desactivar la verificación en dos pasos",
     "disableSubtitle": "Introduce un código actual de 6 dígitos o uno de recuperación para desactivar la 2FA.",
     "disableButton": "Desactivar 2FA",
-    "digitLabel": "Dígito {{n}} de {{total}}"
+    "digitLabel": "Dígito {{n}} de {{total}}",
+    "useRecoveryCode": "Usar un código de recuperación",
+    "useAuthenticatorCode": "Usar el código de la app de autenticación",
+    "recoveryCodeLabel": "Código de recuperación",
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "Introduce uno de tus códigos de recuperación, una sola línea como ABCDE-FGHIJ. Cada código solo sirve una vez."
   },
   "invite": {
     "title": "Configura tu cuenta",
@@ -5021,7 +5046,8 @@
     "invalidTitle": "Enlace de restablecimiento no válido",
     "invalidBody": "Falta este enlace de restablecimiento de contraseña o no es válido. Solicita uno nuevo.",
     "goToLogin": "Ir al inicio de sesión",
-    "confirmLabel": "Confirmar la nueva contraseña"
+    "confirmLabel": "Confirmar la nueva contraseña",
+    "codePrompt": "Esta cuenta tiene verificación en dos pasos. Introduce un código de tu app de autenticación."
   },
   "git": {
     "connect": {

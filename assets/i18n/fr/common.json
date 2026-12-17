@@ -2448,6 +2448,7 @@
     "emptyArchived": "Les projets archivés apparaissent ici.",
     "summary": "{{active}} actifs · {{archived}} archivés",
     "settings": "Paramètres",
+    "options": "Options du projet",
     "newSubtitle": "Créez-le maintenant — le flux de travail et les étiquettes se règlent ensuite dans les paramètres.",
     "projectLead": "Responsable du projet",
     "color": "Couleur",
@@ -2617,7 +2618,8 @@
       "wipLabel": "Limite WIP"
     },
     "searchIssues": "Rechercher des tickets…",
-    "laneLimit": "{{count}} de plus. Recherchez ou filtrez pour les trouver."
+    "laneLimit": "{{count}} de plus. Recherchez ou filtrez pour les trouver.",
+    "moveTo": "Déplacer vers"
   },
   "gantt": {
     "subtitle": "Vue Gantt avec les dépendances, les jalons et le chemin critique",
@@ -3500,6 +3502,7 @@
       "tlInvitedBy": "Invité par {{name}}",
       "tlJoined": "A rejoint l'espace de travail",
       "tlCreatedVia": "Compte créé via {{origin}}",
+      "tlSocialLinked": "Associé à {{provider}}",
       "selectedCount": "{{n}} sélectionnés",
       "resend": "Renvoyer",
       "delete": "Supprimer",
@@ -3756,9 +3759,9 @@
       "confirm": "Ouvrir sans validation",
       "way": {
         "registration": "l'inscription",
-        "social": "Apple et Google"
+        "social": "Connexion sociale"
       },
-      "social": "La connexion avec Apple et Google crée des comptes actifs dès la première fois, sans que personne ne les approuve."
+      "social": "La connexion sociale crée des comptes actifs dès la première fois, sans que personne ne les approuve."
     },
     "ssoApproval": {
       "title": "Les nouveaux comptes doivent être validés",
@@ -3818,8 +3821,8 @@
     },
     "connectContactMissing": "Les conditions de Hinata Connect demandent un contact pour les signalements. Indique un e-mail pour les signalements sous Modération.",
     "social": {
-      "title": "Connexion avec Apple et Google",
-      "hint": "Les personnes créent un compte et se connectent avec Apple ou Google. Passe par hinata Connect.",
+      "title": "Connexion sociale",
+      "hint": "Les personnes créent un compte et se connectent avec un compte externe, par exemple leur compte Apple. Passe par hinata Connect.",
       "apple": "Se connecter avec Apple",
       "appleHint": "Affiche le bouton Apple sur la page de connexion et dans le compte.",
       "appleLocked": "Reste activé tant que Google l’est : proposer Google oblige à proposer Apple.",
@@ -3915,6 +3918,7 @@
       "PASSWORD_RESET_REQUESTED": "Réinitialisation de mot de passe demandée",
       "PASSWORD_RESET_COMPLETED": "Réinitialisation de mot de passe effectuée",
       "EMAIL_CHANGE_REQUESTED": "Changement d'adresse e-mail demandé",
+      "EMAIL_CHANGE_REFUSED": "Changement d'adresse e-mail refusé",
       "EMAIL_CHANGED": "Adresse e-mail modifiée",
       "TWO_FACTOR_ENABLED": "Double authentification activée",
       "TWO_FACTOR_DISABLED": "Double authentification désactivée",
@@ -4080,10 +4084,14 @@
       "MODERATION_RULES_VERSION_CREATED": "Nouvelle version des règles de la maison",
       "ACCOUNT_APPROVAL_CHANGED": "Validation des nouveaux comptes modifiée",
       "MODERATION_FILTER_CHANGED": "Vérification des textes modifiée",
-      "SOCIAL_SIGN_IN": "Connexion avec Apple ou Google",
-      "SOCIAL_LINKED": "Apple ou Google associé",
-      "SOCIAL_UNLINKED": "Apple ou Google dissocié",
-      "SOCIAL_REFUSED": "Connexion avec Apple ou Google refusée",
+      "SOCIAL_SIGN_IN": "Connecté via une connexion sociale",
+      "SOCIAL_SIGN_IN_WITH": "Connecté avec {{provider}}",
+      "SOCIAL_LINKED": "Connexion sociale associée",
+      "SOCIAL_LINKED_WITH": "{{provider}} associé",
+      "SOCIAL_UNLINKED": "Connexion sociale dissociée",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} dissocié",
+      "SOCIAL_REFUSED": "Connexion sociale refusée",
+      "SOCIAL_REFUSED_WITH": "Connexion avec {{provider}} refusée",
       "SOCIAL_REVOKE_FAILED": "L’autorisation Apple n’a pas pu être révoquée"
     },
     "meta": {
@@ -4163,7 +4171,7 @@
     "dragHere": "Faites glisser des tickets ici pour planifier ce sprint, ou ajoutez-en un ci-dessous.",
     "backlogEmpty": "Le backlog est encore vide.",
     "noMatches": "Aucun résultat pour « {{query}} ».",
-    "moveTo": "Déplacer vers…",
+    "moveTo": "Déplacer vers",
     "noActive": "Aucun sprint en cours",
     "noActiveSub": "Démarrez un sprint depuis l'onglet Planification pour faire vivre le tableau.",
     "noInsights": "Démarrez un sprint pour voir ses analyses.",
@@ -4207,7 +4215,12 @@
     "expand": "Déployer",
     "selectIssue": "Sélectionner {{issue}}",
     "doneOfCommitted": "faits sur engagés",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "Maintenez un ticket appuyé et choisissez « Déplacer vers », ou ajoutez-en un ci-dessous.",
+    "info": {
+      "button": "{{name}}, jour {{day}} sur {{total}}",
+      "day": "Jour {{day}} sur {{total}}"
+    }
   },
   "teams": {
     "avatar": {
@@ -4753,7 +4766,10 @@
       "new": "Nouvelle adresse",
       "invalid": "Saisissez une adresse e-mail valide",
       "send": "Envoyer la vérification",
-      "sentToast": "Lien de vérification envoyé à votre nouvelle adresse"
+      "sentToast": "Lien de vérification envoyé à votre nouvelle adresse",
+      "confirmPassword": "Confirmez le changement avec votre mot de passe.",
+      "confirmCode": "Confirmez le changement avec un code de votre application d’authentification.",
+      "unchanged": "C’est déjà votre adresse."
     },
     "passwordModal": {
       "title": "Réinitialiser le mot de passe",
@@ -4970,6 +4986,10 @@
       "remove": "Retirer",
       "removeLabel": "Ne plus faire confiance à {{domain}}",
       "removedToast": "Les images de {{domain}} demanderont à nouveau."
+    },
+    "origin": {
+      "local": "Compte local",
+      "createdWith": "Compte via {{provider}}"
     }
   },
   "twofa": {
@@ -4980,8 +5000,8 @@
     "scanHint": "Scannez ce code avec une application d'authentification (Google Authenticator, 1Password, Authy…). Impossible de scanner ? Saisissez la clé manuellement.",
     "manualKey": "Clé de saisie manuelle",
     "verifyHint": "Saisissez le code à 6 chiffres que votre application d'authentification affiche pour hinata.",
-    "recoveryHint": "Conservez ces codes de récupération en lieu sûr. Chacun peut servir une fois si vous perdez l'accès à votre application d'authentification. Ils ne seront plus affichés.",
-    "newCodesHint": "Vos nouveaux codes de récupération — enregistrez-les maintenant, ils ne seront plus affichés.",
+    "recoveryHint": "Conserve ces codes de récupération en lieu sûr. Si tu n’as plus accès à ton application d’authentification, saisis l’un d’eux à la connexion. Chaque code ne fonctionne qu’une fois. Ils ne seront plus affichés.",
+    "newCodesHint": "Tes nouveaux codes de récupération. Un seul suffit pour te connecter, et chacun ne fonctionne qu’une fois. Enregistre-les maintenant, ils ne seront plus affichés.",
     "copyAll": "Tout copier",
     "saved": "Je les ai enregistrés",
     "continueStep": "Continuer",
@@ -4998,7 +5018,12 @@
     "disableTitle": "Désactiver la double authentification",
     "disableSubtitle": "Saisissez un code à 6 chiffres valide ou un code de récupération pour désactiver la 2FA.",
     "disableButton": "Désactiver la 2FA",
-    "digitLabel": "Chiffre {{n}} sur {{total}}"
+    "digitLabel": "Chiffre {{n}} sur {{total}}",
+    "useRecoveryCode": "Utiliser un code de récupération",
+    "useAuthenticatorCode": "Utiliser le code de l'application d'authentification",
+    "recoveryCodeLabel": "Code de récupération",
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "Saisis un de tes codes de récupération, une seule ligne comme ABCDE-FGHIJ. Chaque code ne fonctionne qu’une fois."
   },
   "invite": {
     "title": "Configurez votre compte",
@@ -5021,7 +5046,8 @@
     "invalidTitle": "Lien de réinitialisation non valide",
     "invalidBody": "Ce lien de réinitialisation du mot de passe est absent ou non valide. Demandez-en un nouveau.",
     "goToLogin": "Aller à la connexion",
-    "confirmLabel": "Confirmer le nouveau mot de passe"
+    "confirmLabel": "Confirmer le nouveau mot de passe",
+    "codePrompt": "Ce compte utilise la double authentification. Saisissez un code de votre application d’authentification."
   },
   "git": {
     "connect": {

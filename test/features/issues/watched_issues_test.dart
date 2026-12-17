@@ -6,6 +6,7 @@
 /// failed first load with something to retry from.
 library;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +19,9 @@ import 'package:hinata/core/repositories/project_repository.dart';
 import 'package:hinata/core/repositories/user_repository.dart';
 import 'package:hinata/core/widgets/hive_empty_state.dart';
 import 'package:hinata/features/issues/issues_screen.dart' show IssueRow;
+import 'package:hinata/features/issues/watched_issues_cubit.dart';
 import 'package:hinata/features/issues/watched_issues_screen.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 
 void main() {
   group('IssueRepository.watchedIssues', () {
@@ -118,6 +121,46 @@ void main() {
     });
   });
 
+  group('stopping to watch from the list', () {
+    WatchedIssuesCubit cubitFor(_FakeApi api) => WatchedIssuesCubit(
+      issues: IssueRepository(api),
+      users: _FakeUserRepository(),
+      projects: _FakeProjectRepository(),
+    );
+
+    test('takes the issue off the list and tells the server', () async {
+      final api = _FakeApi(total: 3, pageSize: 25);
+      final cubit = cubitFor(api);
+      addTearDown(cubit.close);
+      await cubit.load();
+
+      final ok = await cubit.unwatch(cubit.state.items[1]);
+
+      expect(ok, isTrue);
+      expect(api.deleted, ['/api/v1/issues/i2/watch']);
+      expect(cubit.state.items.map((i) => i.readableId), ['HIN-1', 'HIN-3']);
+      expect(cubit.state.total, 2);
+    });
+
+    test('puts it back where it was when the server refuses', () async {
+      final api = _FakeApi(total: 3, pageSize: 25);
+      final cubit = cubitFor(api);
+      addTearDown(cubit.close);
+      await cubit.load();
+      api.deleteFailure = ApiFailure('Offline');
+
+      final ok = await cubit.unwatch(cubit.state.items[1]);
+
+      expect(ok, isFalse);
+      expect(cubit.state.items.map((i) => i.readableId), [
+        'HIN-1',
+        'HIN-2',
+        'HIN-3',
+      ]);
+      expect(cubit.state.total, 3);
+    });
+  });
+
   group('the watched screen', () {
     Widget host(_FakeApi api) => MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -149,6 +192,71 @@ void main() {
 
       expect(find.byType(IssueRow), findsNWidgets(2));
       expect(find.byType(HiveEmptyState), findsNothing);
+    });
+
+    testWidgets("a card's options stop watching it", (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final api = _FakeApi(total: 2, pageSize: 25);
+
+      await tester.pumpWidget(host(api));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('issues.moreActions').first);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 70));
+      }
+      expect(find.byType(lg.GlassMenu), findsOneWidget);
+      expect(find.text('issues.copyLink'), findsOneWidget);
+
+      await tester.tap(find.text('issues.watch.stop'));
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 70));
+      }
+
+      expect(api.deleted, ['/api/v1/issues/i1/watch']);
+      expect(find.text('Watched 0'), findsNothing);
+      expect(find.text('Watched 1'), findsOneWidget);
+      // Let the toast run out.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('with a mouse, a card shows its "…" on hover only', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(host(_FakeApi(total: 2, pageSize: 25)));
+      await tester.pump();
+      await tester.pump();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(2, 842));
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+
+      final options = find.byTooltip('issues.moreActions');
+      double opacity(int i) => tester
+          .widget<AnimatedOpacity>(
+            find.ancestor(
+              of: options.at(i),
+              matching: find.byType(AnimatedOpacity),
+            ),
+          )
+          .opacity;
+      expect(opacity(0), 0);
+      expect(opacity(1), 0);
+
+      await mouse.moveTo(tester.getCenter(find.byType(IssueRow).first));
+      await tester.pumpAndSettle();
+      expect(opacity(0), 1);
+      expect(opacity(1), 0);
     });
 
     testWidgets('offers the branded empty state when nothing is watched', (
@@ -201,6 +309,8 @@ class _FakeApi implements ApiClient {
   final int total;
   final int pageSize;
   Object? failure;
+  Object? deleteFailure;
+  final List<String> deleted = [];
   int calls = 0;
   String? lastPath;
   Map<String, dynamic>? lastQuery;
@@ -214,9 +324,14 @@ class _FakeApi implements ApiClient {
     final page = query?['page'] as int? ?? 0;
     final size = query?['size'] as int? ?? pageSize;
     final from = page * size;
+    // What is still watched: an unwatched issue leaves the server's list.
+    final kept = [
+      for (var i = 0; i < total; i++)
+        if (!deleted.contains('/api/v1/issues/i${i + 1}/watch')) i,
+    ];
     return {
       'content': [
-        for (var i = from; i < total && i < from + size; i++)
+        for (final i in kept.skip(from).take(size))
           {
             'id': 'i${i + 1}',
             'projectId': 'p1',
@@ -226,8 +341,15 @@ class _FakeApi implements ApiClient {
             'watcherIds': ['u1'],
           },
       ],
-      'totalElements': total,
+      'totalElements': kept.length,
     };
+  }
+
+  @override
+  Future<dynamic> delete(String path, {Object? body}) async {
+    if (deleteFailure != null) throw deleteFailure!;
+    deleted.add(path);
+    return null;
   }
 
   @override

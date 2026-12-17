@@ -63,35 +63,21 @@ void main() {
   double centerX(WidgetTester tester, Finder f) => tester.getCenter(f).dx;
 
   final idText = find.text('HIN-1');
-  final chevron = find.byWidgetPredicate(
-    (w) =>
-        w is Icon &&
-        (w.icon == LucideIcons.chevronRight ||
-            w.icon == LucideIcons.chevronLeft),
-  );
+  // Closes the line where a disclosure chevron did before HP-74.
+  final options = find.byTooltip('issues.moreActions');
 
   group('the wide row', () {
     testWidgets('reads left to right in a Latin locale', (tester) async {
       await pumpAt(tester, TextDirection.ltr);
 
-      // The id opens the row and the disclosure chevron closes it.
-      expect(centerX(tester, idText), lessThan(centerX(tester, chevron)));
+      // The id opens the row and the options button closes it.
+      expect(centerX(tester, idText), lessThan(centerX(tester, options)));
     });
 
     testWidgets('mirrors end to end in Arabic', (tester) async {
       await pumpAt(tester, TextDirection.rtl);
 
-      expect(centerX(tester, idText), greaterThan(centerX(tester, chevron)));
-    });
-
-    testWidgets('turns the disclosure chevron around with it', (tester) async {
-      await pumpAt(tester, TextDirection.ltr);
-      expect(tester.widget<Icon>(chevron).icon, LucideIcons.chevronRight);
-
-      await pumpAt(tester, TextDirection.rtl);
-      // Lucide has no mirroring glyph — left as chevronRight it would point
-      // back into the row it is supposed to lead out of.
-      expect(tester.widget<Icon>(chevron).icon, LucideIcons.chevronLeft);
+      expect(centerX(tester, idText), greaterThan(centerX(tester, options)));
     });
 
     // The due column was a fixed 60px, which fits `17d overdue` and nothing

@@ -13,6 +13,7 @@ import '../sprint/modals/glass_modal.dart'
 import 'account_widgets.dart';
 import '../../core/widgets/hive_widgets.dart' show forwardArrow;
 import 'account_cubit.dart';
+import 'second_factor_input.dart';
 import '../../core/theme/app_type.dart';
 
 /// Renders a QR matrix for an `otpauth://` URI using the pure-Dart [qr]
@@ -609,13 +610,14 @@ class _CodeGatedAction extends StatefulWidget {
 }
 
 class _CodeGatedActionState extends State<_CodeGatedAction> {
+  /// The complete code: six digits or a recovery code; empty while not.
   String _code = '';
   bool _busy = false;
   String? _error;
   List<String>? _result;
 
   Future<void> _confirm() async {
-    if (_code.length < 6) return;
+    if (_code.isEmpty || _busy) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -652,7 +654,10 @@ class _CodeGatedActionState extends State<_CodeGatedAction> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    OtpInput(onChanged: (v) => setState(() => _code = v)),
+                    SecondFactorInput(
+                      onChanged: (v) => setState(() => _code = v),
+                      onSubmitted: _confirm,
+                    ),
                     if (_error != null) ...[
                       const SizedBox(height: 14),
                       AccountNote(
@@ -671,9 +676,13 @@ class _CodeGatedActionState extends State<_CodeGatedAction> {
               top: BorderSide(color: AppColors.hairline.withValues(alpha: 0.6)),
             ),
           ),
-          child: Row(
+          // Wraps instead of overflowing when large text makes both buttons too wide.
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              const Spacer(),
               TextButton(
                 onPressed: _busy
                     ? null
@@ -682,10 +691,9 @@ class _CodeGatedActionState extends State<_CodeGatedAction> {
                   context.t(_result != null ? 'twofa.close' : 'common.cancel'),
                 ),
               ),
-              const SizedBox(width: 8),
               if (_result == null)
                 FilledButton.icon(
-                  onPressed: _busy || _code.length < 6 ? null : _confirm,
+                  onPressed: _busy || _code.isEmpty ? null : _confirm,
                   style: FilledButton.styleFrom(
                     backgroundColor: widget.danger ? AppColors.danger : null,
                     foregroundColor: widget.danger ? Colors.white : null,

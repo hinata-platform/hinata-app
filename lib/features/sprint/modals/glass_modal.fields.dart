@@ -384,20 +384,10 @@ class GlassModalHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  // Two lines, not one: on a phone the room beside the icon and
-                  // the close button is about 210 points, and "Welche Tage
-                  // brauchst du?" was cut after "brauchst".
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: AppTheme.fontBrand,
-                    fontSize: AppType.heading,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                  ),
-                ),
+                // Two lines, not one: on a phone the room beside the icon and
+                // the close button is about 210 points, and "Welche Tage
+                // brauchst du?" was cut after "brauchst".
+                _HeaderTitle(title),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
@@ -558,6 +548,61 @@ class GlassModalFooter extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// A modal's title, at the heading size, that never breaks inside a word.
+///
+/// Two lines take any sentence. One long word does not wrap, though: German
+/// gives "Wiederherstellungscodes", and at the heading size beside the icon
+/// and the close button it was split as "…code" and "s". When the longest
+/// word is wider than the room, the title steps down just far enough for it
+/// to fit, never below the body size.
+class _HeaderTitle extends StatelessWidget {
+  const _HeaderTitle(this.title);
+
+  final String title;
+
+  static const _style = TextStyle(
+    fontFamily: AppTheme.fontBrand,
+    fontSize: AppType.heading,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.2,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    return LayoutBuilder(
+      builder: (context, room) {
+        var style = _style;
+        final words = title.split(RegExp(r'\s+'));
+        final longest = words.fold<double>(0, (widest, word) {
+          final painter = TextPainter(
+            text: TextSpan(text: word, style: _style),
+            textDirection: direction,
+            textScaler: scaler,
+            maxLines: 1,
+          )..layout();
+          final width = painter.width;
+          painter.dispose();
+          return width > widest ? width : widest;
+        });
+        if (room.hasBoundedWidth && longest > room.maxWidth) {
+          final fitted = AppType.heading * room.maxWidth / longest * 0.98;
+          style = _style.copyWith(
+            fontSize: fitted < AppType.body ? AppType.body : fitted,
+          );
+        }
+        return Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
+      },
     );
   }
 }

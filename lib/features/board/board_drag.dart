@@ -7,7 +7,7 @@ import '../../core/i18n/i18n.dart';
 import '../../core/models/work_models.dart';
 import '../../core/responsive/responsive.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/widgets/frosted_card.dart';
 import '../../core/widgets/hive_widgets.dart' show hiveEase;
 import '../sprint/modals/glass_modal.dart' show showGlassErrorToast;
 
@@ -254,6 +254,21 @@ abstract final class BoardWall {
   /// meta line without wrapping. Columns are never made wider than this — a
   /// half-empty 500 px column is not more board, just a fatter one.
   static const columnWidth = 300.0;
+
+  /// A column's corner: concentric with its cards' around its 10 pt padding.
+  static const columnRadius = FrostedItem.radius + 10;
+
+  /// A column's ground. Light: the recessed paper. Dark: a calm, half-clear
+  /// pane over the app's background with a touch of light in it, where the
+  /// opaque near-black read as a hole; the cards' brighter frosted face still
+  /// stands clear of it, and their glow still reads.
+  static Color columnFill(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? Color.alphaBlend(
+          const Color(0xFFC9C6FF).withValues(alpha: .045),
+          AppColors.canvas2Dark.withValues(alpha: .6),
+        )
+      : AppColors.canvas2Light;
 
   /// Gap between columns.
   static const columnGap = 16.0;
@@ -603,7 +618,7 @@ class _CarriedCardState extends State<_CarriedCard>
             alignment: pivot,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                borderRadius: BorderRadius.circular(FrostedItem.radius),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.06 + 0.14 * lifted),
@@ -642,7 +657,7 @@ class _VacatedSocket extends StatelessWidget {
           builder: (context, t, _) => DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.inkFaint.withValues(alpha: 0.055 * t),
-              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+              borderRadius: BorderRadius.circular(FrostedItem.radius),
               border: Border.all(
                 color: AppColors.inkFaint.withValues(alpha: 0.2 * t),
               ),
@@ -673,7 +688,7 @@ class BoardDropSlot extends StatelessWidget {
     margin: EdgeInsets.only(top: open && hasCards ? 9 : 0),
     decoration: BoxDecoration(
       color: AppColors.accent.withValues(alpha: open ? 0.1 : 0),
-      borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+      borderRadius: BorderRadius.circular(FrostedItem.radius),
       border: Border.all(
         color: AppColors.accentLine.withValues(alpha: open ? 1 : 0),
         width: 1.5,
@@ -754,7 +769,7 @@ class _BoardLandingCardState extends State<BoardLandingCard>
         scale: 0.96 + 0.04 * t,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+            borderRadius: BorderRadius.circular(FrostedItem.radius),
             boxShadow: [
               BoxShadow(
                 color: widget.accent.withValues(alpha: 0.45 * (1 - t)),

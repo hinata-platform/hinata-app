@@ -476,12 +476,24 @@ class HiveAvatar extends StatelessWidget {
     if (looksLikeOpaqueId(name)) {
       return Icon(LucideIcons.user, size: size * 0.5, color: Colors.white);
     }
-    return Text(
-      _initials(name),
-      style: TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.w700,
-        fontSize: size * 0.4,
+    // The circle is a fixed graphic and does not grow with the text size, so
+    // neither do its initials: scaled, "RA" at 2x was cut to "R". FittedBox
+    // keeps two wide letters ("WM") inside the circle too.
+    return Padding(
+      padding: EdgeInsets.all(size * 0.14),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          _initials(name),
+          maxLines: 1,
+          softWrap: false,
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: size * 0.4,
+          ),
+        ),
       ),
     );
   }

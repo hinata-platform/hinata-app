@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/i18n/i18n.dart';
 import '../../core/models/work_models.dart';
@@ -9,16 +8,13 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/hue_colors.dart';
 import '../../core/theme/project_palette.dart';
-import '../../core/widgets/hive_widgets.dart';
-import '../../core/widgets/subtask_widgets.dart';
-import '../../core/widgets/user_pronouns.dart';
 import '../board/board_card_list.dart';
 import '../board/board_drag.dart';
+import '../board/board_issue_card.dart';
 import '../board/board_swimlanes.dart';
 import '../board/issue_quick_create.dart';
 import '../board/wall/board_wall_columns.dart';
 import '../board/wall/board_wall_cubit.dart';
-import 'widgets/glass_sprint_header.dart';
 import '../../core/theme/app_type.dart';
 
 /// Active-sprint surface: the Liquid-Glass sprint header above a sprint-scoped
@@ -111,6 +107,17 @@ class SprintActiveSurface extends StatelessWidget {
           ),
   );
 
+  /// The sprint board's columns as places a card's options can move it to,
+  /// tested and moved the way a drop is.
+  List<BoardMoveTarget> _moveTargets(List<BoardColumnView> boardColumns) => [
+    for (final column in boardColumns)
+      BoardMoveTarget(
+        name: column.name,
+        canAccept: (issue) => sprintColumnAccepts(issue, column, projectsById),
+        move: (issue) => onMove(issue, column),
+      ),
+  ];
+
   bool _isBacklogColumn(BoardColumnView c) =>
       c.name.trim().toLowerCase() == 'backlog' ||
       c.states.any((s) => s.toUpperCase() == 'BACKLOG');
@@ -167,6 +174,7 @@ class SprintActiveSurface extends StatelessWidget {
         onOpenIssue: onOpenIssue,
         quickCreate: _seedFor(column),
         onCreated: onCreated,
+        moveTargets: _moveTargets(boardColumns),
       ),
       footerBuilder: (column) => BoardLaneFooter(name: column.name),
       onNearEnd: ({required retry}) => readOnUnderLanes(
@@ -184,13 +192,13 @@ class SprintActiveSurface extends StatelessWidget {
         .where((c) => !_isBacklogColumn(c))
         .toList(growable: false);
 
+    // The sprint itself is the bar's ring button (see showSprintInfo): the
+    // columns start right under the bar and keep the height a header card
+    // took.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(gutter, topInset, gutter, 12),
-          child: GlassSprintHeader(sprint: sprint),
-        ),
+        SizedBox(height: topInset),
         Expanded(
           child: boardColumns.isEmpty
               ? Center(
@@ -227,6 +235,7 @@ class SprintActiveSurface extends StatelessWidget {
                       onOpenIssue: onOpenIssue,
                       quickCreate: _seedFor(column),
                       onCreated: onCreated,
+                      moveTargets: _moveTargets(boardColumns),
                     );
                   },
                 )
@@ -236,6 +245,19 @@ class SprintActiveSurface extends StatelessWidget {
     );
   }
 }
+
+/// Whether a sprint board's [column] takes [issue]: another column, with a
+/// state the card's own project has. A card from a project the column does
+/// not serve was once taken, then resolved to its own state and silently
+/// stayed: a gesture that looks like it worked and didn't is worse than a
+/// refusal.
+bool sprintColumnAccepts(
+  Issue issue,
+  BoardColumnView column,
+  Map<String, Project> projectsById,
+) =>
+    !column.states.contains(issue.state) &&
+    boardDropState(issue, column.states, projectsById) != null;
 
 class _SprintColumn extends StatelessWidget {
   const _SprintColumn({
@@ -254,10 +276,14 @@ class _SprintColumn extends StatelessWidget {
     this.onLoadMore,
     this.width = BoardWall.columnWidth,
     this.projectsById = const {},
+    this.moveTargets = const [],
   });
 
   final BoardColumnView column;
   final List<Issue> issues;
+
+  /// The sprint board's columns, for a card's "Move to".
+  final List<BoardMoveTarget> moveTargets;
 
   /// Every card the column holds, loaded or not; in a lane, the lane's.
   final int count;
@@ -329,9 +355,7 @@ class _SprintColumn extends StatelessWidget {
         // resolved to its own state and silently did nothing. A gesture that
         // looks like it worked and didn't is worse than a refusal.
         onWillAcceptWithDetails: (d) {
-          final accepted =
-              !column.states.contains(d.data.state) &&
-              boardDropState(d.data, column.states, projectsById) != null;
+          final accepted = sprintColumnAccepts(d.data, column, projectsById);
           boardDrag.blockedFor = _refusedProject(d.data, accepted);
           return accepted;
         },
@@ -348,8 +372,10 @@ class _SprintColumn extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: dropping ? AppColors.accentSoft : AppColors.canvas2,
-              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+              color: dropping
+                  ? AppColors.accentSoft
+                  : BoardWall.columnFill(context),
+              borderRadius: BorderRadius.circular(BoardWall.columnRadius),
               border: Border.all(
                 color: dropping
                     ? AppColors.accentLine
@@ -440,26 +466,30 @@ class _SprintColumn extends StatelessWidget {
                                   // Touch platforms: no drag — it fights the scroll
                                   // gesture; state changes happen in the sheet.
                                   enabled: !isTouch,
-                                  ghost: _SprintCard(
+                                  ghost: BoardIssueCard(
                                     issue: issue,
+                                    glow: dotColor,
+                                    showPoints: true,
                                     assigneeName: names[issue.assigneeId],
                                     assigneeAvatar: avatars[issue.assigneeId],
                                     assigneePronouns:
                                         pronouns[issue.assigneeId],
-                                    accent: dotColor,
+                                    dragging: true,
                                   ),
                                   child: BoardLandingCard(
                                     issueId: issue.id,
                                     accent: dotColor,
-                                    child: _SprintCard(
+                                    child: BoardIssueCard(
                                       issue: issue,
+                                      glow: dotColor,
+                                      showPoints: true,
                                       assigneeName: names[issue.assigneeId],
                                       assigneeAvatar: avatars[issue.assigneeId],
                                       assigneePronouns:
                                           pronouns[issue.assigneeId],
-                                      accent: dotColor,
                                       onOpen: () => onOpenIssue(issue),
                                       onOpenIssue: onOpenIssue,
+                                      moveTargets: moveTargets,
                                     ),
                                   ),
                                 );
@@ -494,180 +524,6 @@ class _SprintColumn extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _SprintCard extends StatelessWidget {
-  const _SprintCard({
-    required this.issue,
-    this.assigneeName,
-    this.assigneeAvatar,
-    this.assigneePronouns,
-    this.accent,
-    this.onOpen,
-    this.onOpenIssue,
-  });
-
-  final Issue issue;
-
-  /// The assignee's display name and avatar, resolved from the board's user
-  /// directory — the issue only carries the assignee id.
-  final String? assigneeName;
-  final String? assigneeAvatar;
-  final String? assigneePronouns;
-
-  /// Project-configured state color for this card's column; falls back to the
-  /// global palette when unknown.
-  final Color? accent;
-  final VoidCallback? onOpen;
-
-  /// Opens an arbitrary issue (used by the sub-task expander to navigate to a
-  /// child); mirrors the board's own card-open handler.
-  final void Function(Issue)? onOpenIssue;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent =
-        this.accent ?? AppColors.stateColor(issue.state.toUpperCase());
-    final due = dueLabel(context, issue.dueDate);
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-        border: Border.all(color: AppColors.hairline),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D191637),
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: Colors.transparent,
-        child: Semantics(
-          button: true,
-          child: InkWell(
-            onTap: onOpen,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(height: 2, color: accent),
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          TypeGlyph(type: issue.type, size: 18),
-                          const SizedBox(width: 8),
-                          IdMono(issue.readableId),
-                          const Spacer(),
-                          PriorityFlag(priority: issue.priority),
-                          const SizedBox(width: 8),
-                          _PointsPill(points: issue.storyPoints),
-                        ],
-                      ),
-                      const SizedBox(height: 9),
-                      Text(
-                        issue.title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: AppType.label,
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 11),
-                      Row(
-                        children: [
-                          if (due != null)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  LucideIcons.calendar,
-                                  size: 13,
-                                  color: due.late
-                                      ? AppColors.danger
-                                      : AppColors.inkFaint,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  due.text,
-                                  style: TextStyle(
-                                    fontFamily: AppTheme.fontMono,
-                                    fontSize: AppType.caption,
-                                    color: due.late
-                                        ? AppColors.dangerInk
-                                        : AppColors.inkFaint,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          const Spacer(),
-                          if (issue.assigneeId != null)
-                            Tooltip(
-                              message: personTooltip(
-                                name: assigneeName ?? issue.assigneeId!,
-                                pronouns: assigneePronouns,
-                              ),
-                              child: HiveAvatar(
-                                name: assigneeName ?? issue.assigneeId!,
-                                imageUrl: assigneeAvatar,
-                                size: 24,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                // On-demand sub-task list + progress below the body. Only on the
-                // interactive card (onOpenIssue set) — never the drag ghost.
-                if (onOpenIssue != null && issue.hasSubtasks)
-                  SubtaskExpander(issue: issue, onOpenChild: onOpenIssue!),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PointsPill extends StatelessWidget {
-  const _PointsPill({required this.points});
-
-  final int? points;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minWidth: 22),
-      height: 20,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.canvas2,
-        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Text(
-        points == null ? '—' : '$points',
-        style: TextStyle(
-          fontFamily: AppTheme.fontMono,
-          fontSize: AppType.caption,
-          fontWeight: FontWeight.w700,
-          color: points == null ? AppColors.inkFaint : AppColors.ink,
-        ),
       ),
     );
   }

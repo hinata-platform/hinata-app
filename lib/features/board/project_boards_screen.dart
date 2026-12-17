@@ -16,8 +16,6 @@ import '../../core/i18n/i18n.dart';
 import '../../core/models/work_models.dart';
 import '../../core/responsive/responsive.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/soft_card.dart';
-import '../../core/widgets/status_widgets.dart';
 import '../shell/page_chrome.dart';
 import '../sprint/modals/glass_modal.dart'
     show
@@ -27,13 +25,12 @@ import '../sprint/modals/glass_modal.dart'
         kGlassPopoverBreakpoint;
 import 'board_edit_cubit.dart';
 import 'board_links.dart';
-import 'board_manage_menu.dart';
+import 'board_card.dart';
 import 'load_when_shown.dart';
 import 'project_boards_cubit.dart';
 import '../../core/repositories/board_repository.dart';
 import '../../core/repositories/project_repository.dart';
 import '../../core/repositories/team_repository.dart';
-import '../../core/widgets/hive_widgets.dart' show forwardArrow;
 import '../../core/theme/app_type.dart';
 
 /// Lists all boards for a single project and allows creating new ones.
@@ -116,11 +113,6 @@ class _ProjectBoardsState extends State<_ProjectBoards>
     // Nothing to do with `created`: createBoard broadcasts on BoardEvents and
     // this screen reloads from that, whichever screen the board was made on.
   }
-
-  // No onChanged: every board mutation broadcasts on BoardEvents, which this
-  // screen already listens to. Passing both would fetch the list twice.
-  Future<void> _openBoardMenu(BuildContext anchor, AgileBoard board) =>
-      openBoardManageMenu(anchor, board: board);
 
   @override
   Widget build(BuildContext context) {
@@ -239,22 +231,30 @@ class _ProjectBoardsState extends State<_ProjectBoards>
                           ),
                           mainAxisSpacing: 16,
                           crossAxisSpacing: 16,
-                          mainAxisExtent: context.tileExtent(140),
+                          mainAxisExtent: context.tileExtent(150),
                         ),
                         delegate: SliverChildBuilderDelegate((context, index) {
                           final board = boardList[index];
                           final canManage =
                               canManageProject ||
                               (myId != null && board.ownerId == myId);
-                          return _BoardCard(
+                          return BoardCard(
                             board: board,
-                            index: index,
+                            // This project goes without saying; a board that
+                            // spans more says how many.
+                            detail: board.projectIds.length > 1
+                                ? context.t(
+                                    'board.projects',
+                                    variables: {
+                                      'count': '${board.projectIds.length}',
+                                    },
+                                  )
+                                : '',
                             canManage: canManage,
                             // Under this project's boards, so back returns here.
                             onOpen: () => context.go(
                               projectBoardLocation(widget.projectId, board.id),
                             ),
-                            onMenu: (anchor) => _openBoardMenu(anchor, board),
                           );
                         }, childCount: boardList.length),
                       ),
@@ -265,115 +265,6 @@ class _ProjectBoardsState extends State<_ProjectBoards>
           ),
         );
       },
-    );
-  }
-}
-
-class _BoardCard extends StatelessWidget {
-  const _BoardCard({
-    required this.board,
-    required this.index,
-    required this.canManage,
-    required this.onOpen,
-    required this.onMenu,
-  });
-
-  final AgileBoard board;
-  final int index;
-  final bool canManage;
-  final VoidCallback onOpen;
-  final void Function(BuildContext anchor) onMenu;
-
-  @override
-  Widget build(BuildContext context) {
-    return SoftCard(
-      color: AppColors.pastelFor(index),
-      onTap: onOpen,
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      LucideIcons.squareKanban,
-                      size: 13,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      context.t('board.boardLabel'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: AppType.caption,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              // Manage menu (rename / delete) — only for the board owner, project
-              // leads, team leads or platform admins.
-              if (canManage)
-                Builder(
-                  builder: (btnContext) => IconButton(
-                    tooltip: context.t('board.manageBoard'),
-                    padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints(
-                      minWidth: 28,
-                      minHeight: 28,
-                    ),
-                    onPressed: () => onMenu(btnContext),
-                    icon: Icon(
-                      LucideIcons.ellipsisVertical,
-                      size: 16,
-                      color: AppColors.inkSoft,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            board.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: AppType.title,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const Spacer(),
-          Row(
-            children: [
-              PillChip(
-                label: context.t(
-                  'board.projects',
-                  variables: {'count': '${board.projectIds.length}'},
-                ),
-                background: Colors.white.withValues(alpha: 0.5),
-                foreground: AppColors.textSecondary,
-              ),
-              const Spacer(),
-              Icon(forwardArrow(context), size: 14, color: AppColors.inkSoft),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

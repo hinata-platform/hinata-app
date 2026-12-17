@@ -2448,6 +2448,7 @@
     "emptyArchived": "Archived projects show up here.",
     "summary": "{{active}} active · {{archived}} archived",
     "settings": "Settings",
+    "options": "Project options",
     "newSubtitle": "Set it up now — tune workflow & labels in settings after.",
     "projectLead": "Project lead",
     "color": "Color",
@@ -2617,7 +2618,8 @@
       "wipLabel": "WIP limit"
     },
     "searchIssues": "Search issues…",
-    "laneLimit": "{{count}} more. Search or filter to find them."
+    "laneLimit": "{{count}} more. Search or filter to find them.",
+    "moveTo": "Move to"
   },
   "gantt": {
     "subtitle": "Gantt view with dependencies, milestones and the critical path",
@@ -3500,6 +3502,7 @@
       "tlInvitedBy": "Invited by {{name}}",
       "tlJoined": "Joined the workspace",
       "tlCreatedVia": "Account created via {{origin}}",
+      "tlSocialLinked": "Linked with {{provider}}",
       "selectedCount": "{{n}} selected",
       "resend": "Resend",
       "delete": "Delete",
@@ -3756,9 +3759,9 @@
       "confirm": "Open without approval",
       "way": {
         "registration": "the registration",
-        "social": "Apple and Google"
+        "social": "Social sign-in"
       },
-      "social": "Sign-in with Apple and Google creates active accounts the first time, without anyone approving them."
+      "social": "Social sign-in creates active accounts the first time, without anyone approving them."
     },
     "ssoApproval": {
       "title": "New accounts need approval",
@@ -3818,8 +3821,8 @@
     },
     "connectContactMissing": "The terms of Hinata Connect ask for a contact for reports. Enter an email for reports under Moderation.",
     "social": {
-      "title": "Sign in with Apple and Google",
-      "hint": "People create accounts and sign in with Apple or Google. Runs through hinata Connect.",
+      "title": "Social sign-in",
+      "hint": "People create accounts and sign in with an external account, such as their Apple account. Runs through hinata Connect.",
       "apple": "Sign in with Apple",
       "appleHint": "Shows the Apple button on the sign-in page and in the account.",
       "appleLocked": "Stays on while Google is on: offering Google means offering Apple too.",
@@ -3915,6 +3918,7 @@
       "PASSWORD_RESET_REQUESTED": "Password reset requested",
       "PASSWORD_RESET_COMPLETED": "Password reset completed",
       "EMAIL_CHANGE_REQUESTED": "Email change requested",
+      "EMAIL_CHANGE_REFUSED": "Email change refused",
       "EMAIL_CHANGED": "Email changed",
       "TWO_FACTOR_ENABLED": "Two-factor enabled",
       "TWO_FACTOR_DISABLED": "Two-factor disabled",
@@ -4080,10 +4084,14 @@
       "MODERATION_RULES_VERSION_CREATED": "New version of the house rules",
       "ACCOUNT_APPROVAL_CHANGED": "Approval of new accounts changed",
       "MODERATION_FILTER_CHANGED": "Text check changed",
-      "SOCIAL_SIGN_IN": "Signed in with Apple or Google",
-      "SOCIAL_LINKED": "Apple or Google linked",
-      "SOCIAL_UNLINKED": "Apple or Google unlinked",
-      "SOCIAL_REFUSED": "Apple or Google sign-in refused",
+      "SOCIAL_SIGN_IN": "Signed in with social sign-in",
+      "SOCIAL_SIGN_IN_WITH": "Signed in with {{provider}}",
+      "SOCIAL_LINKED": "Social sign-in linked",
+      "SOCIAL_LINKED_WITH": "{{provider}} linked",
+      "SOCIAL_UNLINKED": "Social sign-in unlinked",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} unlinked",
+      "SOCIAL_REFUSED": "Social sign-in refused",
+      "SOCIAL_REFUSED_WITH": "Sign-in with {{provider}} refused",
       "SOCIAL_REVOKE_FAILED": "Apple grant could not be revoked"
     },
     "meta": {
@@ -4163,7 +4171,7 @@
     "dragHere": "Drag issues here to plan this sprint, or add one below.",
     "backlogEmpty": "Nothing in the backlog yet.",
     "noMatches": "Nothing matches “{{query}}”.",
-    "moveTo": "Move to…",
+    "moveTo": "Move to",
     "noActive": "No active sprint",
     "noActiveSub": "Start a sprint from the Planning tab to run the board.",
     "noInsights": "Start a sprint to see its insights.",
@@ -4207,7 +4215,12 @@
     "expand": "Expand",
     "selectIssue": "Select {{issue}}",
     "doneOfCommitted": "done of committed",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "Touch and hold an issue and choose “Move to”, or add one below.",
+    "info": {
+      "button": "{{name}}, day {{day}} of {{total}}",
+      "day": "Day {{day}} of {{total}}"
+    }
   },
   "teams": {
     "avatar": {
@@ -4753,7 +4766,10 @@
       "new": "New email",
       "invalid": "Enter a valid email address",
       "send": "Send verification",
-      "sentToast": "Verification link sent to your new address"
+      "sentToast": "Verification link sent to your new address",
+      "confirmPassword": "Confirm the change with your password.",
+      "confirmCode": "Confirm the change with a code from your authenticator app.",
+      "unchanged": "That is already your address."
     },
     "passwordModal": {
       "title": "Reset password",
@@ -4970,6 +4986,10 @@
       "remove": "Remove",
       "removeLabel": "Stop trusting {{domain}}",
       "removedToast": "Images from {{domain}} will ask again."
+    },
+    "origin": {
+      "local": "Local account",
+      "createdWith": "Account via {{provider}}"
     }
   },
   "twofa": {
@@ -4980,8 +5000,8 @@
     "scanHint": "Scan this with an authenticator app (Google Authenticator, 1Password, Authy…). Can't scan? Enter the key manually.",
     "manualKey": "Manual entry key",
     "verifyHint": "Enter the 6-digit code your authenticator app shows for hinata.",
-    "recoveryHint": "Save these recovery codes somewhere safe. Each can be used once if you lose access to your authenticator. They won't be shown again.",
-    "newCodesHint": "Your new recovery codes — save them now, they won't be shown again.",
+    "recoveryHint": "Keep these recovery codes somewhere safe. If you lose access to your authenticator app, enter one of them when you sign in. Each code works only once. They will not be shown again.",
+    "newCodesHint": "Your new recovery codes. You need only one of them to sign in, and each works once. Save them now; they will not be shown again.",
     "copyAll": "Copy all",
     "saved": "I've saved them",
     "continueStep": "Continue",
@@ -4998,7 +5018,12 @@
     "disableTitle": "Disable two-factor",
     "disableSubtitle": "Enter a current 6-digit or recovery code to turn 2FA off.",
     "disableButton": "Disable 2FA",
-    "digitLabel": "Digit {{n}} of {{total}}"
+    "digitLabel": "Digit {{n}} of {{total}}",
+    "useRecoveryCode": "Use a recovery code",
+    "useAuthenticatorCode": "Use the authenticator code",
+    "recoveryCodeLabel": "Recovery code",
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "Enter one of your recovery codes, a single line such as ABCDE-FGHIJ. Each code works only once."
   },
   "invite": {
     "title": "Set up your account",
@@ -5021,7 +5046,8 @@
     "invalidTitle": "Reset link invalid",
     "invalidBody": "This password-reset link is missing or invalid. Please request a new one.",
     "goToLogin": "Go to sign in",
-    "confirmLabel": "Confirm new password"
+    "confirmLabel": "Confirm new password",
+    "codePrompt": "This account has two-factor authentication. Enter a code from your authenticator app."
   },
   "git": {
     "connect": {

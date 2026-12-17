@@ -22,10 +22,15 @@ class PageAction {
     this.onTap,
     this.primary = false,
     this.busy = false,
+    this.ring,
   });
 
   final IconData icon;
   final String label;
+
+  /// Draws a progress ring filled to this fraction (0 to 1) in place of
+  /// [icon]: a button that shows a state at a glance and opens its details.
+  final double? ring;
 
   /// Given the button's own rectangle, so an action that opens a menu can hang
   /// it off the button the way [PageChromeData.onTitleTap] hangs one off the
@@ -50,10 +55,11 @@ class PageAction {
       other.label == label &&
       other.onTap == onTap &&
       other.primary == primary &&
-      other.busy == busy;
+      other.busy == busy &&
+      other.ring == ring;
 
   @override
-  int get hashCode => Object.hash(icon, label, onTap, primary, busy);
+  int get hashCode => Object.hash(icon, label, onTap, primary, busy, ring);
 }
 
 /// Chrome a sub-page hands the app shell to render in its top app bar: the

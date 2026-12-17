@@ -314,7 +314,10 @@ GoRouter buildRouter({
     errorBuilder: (_, _) => const NotFoundScreen(),
     routes: [
       GoRoute(path: '/connect', builder: (_, _) => const ConnectScreen()),
-      GoRoute(path: '/connecting', builder: (_, _) => const ConnectingScreen()),
+      GoRoute(
+        path: '/connecting',
+        pageBuilder: (_, state) => gatePage(state, const ConnectingScreen()),
+      ),
       GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
       GoRoute(
         path: '/update',
@@ -905,15 +908,16 @@ GoRouter buildRouter({
                 _transition(state, const AbsenceYearRunScreen()),
           ),
           // Where requests used to live before absences moved into the time
-          // module. Notifications already sent link here, and the server still
-          // writes these paths, so both land on the list they always meant.
+          // module. Notifications already sent link here, so both land on the
+          // list they always meant, with whatever else the link named.
           GoRoute(
             path: '/absences/requests',
-            redirect: (_, _) => '/time/absences?scope=requests',
+            redirect: (_, state) =>
+                legacyAbsencesRedirect(state.uri, 'requests'),
           ),
           GoRoute(
             path: '/absences/inbox',
-            redirect: (_, _) => '/time/absences?scope=inbox',
+            redirect: (_, state) => legacyAbsencesRedirect(state.uri, 'inbox'),
           ),
         ],
       ),
@@ -925,6 +929,14 @@ GoRouter buildRouter({
 /// open, carrying the user whose drawer it should open. In-app links name that
 /// user as `user`; the Connect relay (native email deep link) delivers it as
 /// the relay `token`.
+/// An old absences path, moved into the time module with its [scope], keeping
+/// the rest of the query (`?request=` opens that request).
+@visibleForTesting
+String legacyAbsencesRedirect(Uri uri, String scope) => Uri(
+  path: '/time/absences',
+  queryParameters: {...uri.queryParameters, 'scope': scope},
+).toString();
+
 String adminUsersRedirect(Uri uri) {
   final user = uri.queryParameters['user'] ?? uri.queryParameters['token'];
   return Uri(
@@ -1052,6 +1064,19 @@ CustomTransitionPage<void> _knowledgePage(
         child: child,
       ),
 );
+
+/// A gate the boot passes through on the way back into the app, shown without
+/// an entrance.
+///
+/// A server switch sends a signed-in reader from a page in the shell to the
+/// connecting splash and, once the new server answers, straight back. With an
+/// entrance, the shell left behind stays under the splash until it has played,
+/// and a quick answer brings the next shell in before then: two shells holding
+/// one navigator key, "Duplicate GlobalKey", and the app went red. Without one,
+/// the old shell goes the moment the splash is up.
+@visibleForTesting
+Page<void> gatePage(GoRouterState state, Widget child) =>
+    NoTransitionPage<void>(key: state.pageKey, child: child);
 
 CustomTransitionPage<void> _transition(GoRouterState state, Widget child) =>
     CustomTransitionPage<void>(

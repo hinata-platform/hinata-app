@@ -31,8 +31,9 @@ class AuthFlowCubit extends Cubit<void> {
 
   Future<({String access, String refresh})> acceptPasswordReset(
     String token,
-    String password,
-  ) => _auth.acceptPasswordReset(token, password);
+    String password, {
+    String? code,
+  }) => _auth.acceptPasswordReset(token, password, code: code);
 
   Future<void> register({
     required String email,

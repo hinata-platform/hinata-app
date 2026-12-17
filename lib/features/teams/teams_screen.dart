@@ -15,7 +15,7 @@ import '../../core/widgets/hive_empty_state.dart';
 import '../shell/page_chrome.dart';
 import '../../core/widgets/hive_loader.dart';
 import '../../core/widgets/hive_widgets.dart';
-import '../../core/widgets/soft_card.dart';
+import '../../core/widgets/frosted_card.dart';
 import 'team_modals.dart';
 import 'team_widgets.dart';
 import 'teams_cubit.dart';
@@ -289,16 +289,16 @@ class _TeamCard extends StatelessWidget {
     final memberAvatars = team.members.map((m) => avatars[m.userId]).toList();
     final memberPronouns = team.members.map((m) => pronouns[m.userId]).toList();
 
-    return SoftCard(
+    return FrostedTile(
       onTap: () => context.go('/teams/${team.id}'),
-      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TeamGlyph(team: team),
-              const SizedBox(width: 13),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,9 +307,11 @@ class _TeamCard extends StatelessWidget {
                       team.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppType.body,
+                      style: TextStyle(
+                        fontSize: AppType.title,
                         fontWeight: FontWeight.w700,
+                        height: 1.25,
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -318,9 +320,8 @@ class _TeamCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: AppTheme.fontMono,
                         fontSize: AppType.caption,
-                        color: AppColors.inkFaint,
+                        color: AppColors.inkSoft,
                       ),
                     ),
                   ],
@@ -332,32 +333,44 @@ class _TeamCard extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 12),
-          if ((team.description ?? '').isNotEmpty)
+          if ((team.description ?? '').isNotEmpty) ...[
+            const SizedBox(height: 14),
             Text(
               team.description!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: AppType.label,
-                height: 1.5,
+                height: 1.45,
                 color: AppColors.inkSoft,
               ),
             ),
+          ],
           const Spacer(),
-          Divider(height: 1, color: AppColors.hairline2),
           const SizedBox(height: 12),
           Row(
             children: [
               if (memberNames.isNotEmpty)
-                HiveAvatarStack(
-                  names: memberNames,
-                  imageUrls: memberAvatars,
-                  pronouns: memberPronouns,
-                  size: 26,
+                Expanded(
+                  child: HiveAvatarStack(
+                    names: memberNames,
+                    imageUrls: memberAvatars,
+                    pronouns: memberPronouns,
+                    size: 26,
+                  ),
+                )
+              else
+                const Spacer(),
+              // The projects the team owns, as a figure with its glyph; the
+              // name goes to a screen reader with it.
+              Semantics(
+                label: context.t('nav.projects'),
+                child: Icon(
+                  LucideIcons.folder,
+                  size: 14,
+                  color: AppColors.inkSoft,
                 ),
-              const SizedBox(width: 14),
-              Icon(LucideIcons.folder, size: 14, color: AppColors.inkFaint),
+              ),
               const SizedBox(width: 5),
               Text(
                 '${team.projectIds.length}',
@@ -367,8 +380,6 @@ class _TeamCard extends StatelessWidget {
                   color: AppColors.inkSoft,
                 ),
               ),
-              const Spacer(),
-              Icon(forwardArrow(context), size: 16, color: AppColors.inkSoft),
             ],
           ),
         ],

@@ -29,4 +29,39 @@ void main() {
     final paragraph = tester.renderObject<RenderParagraph>(find.text(title));
     expect(paragraph.didExceedMaxLines, isFalse);
   });
+
+  testWidgets('one word too long for the room shrinks, never splits', (
+    tester,
+  ) async {
+    // "Wiederherstellungscodes" was broken as "…code" and "s" on a phone. The
+    // test font draws every letter a full em wide, so the room here is wider
+    // than a phone's to land in the same place: too wide at the heading size,
+    // wide enough above the body size.
+    const title = 'Wiederherstellungscodes';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 550,
+              child: GlassModalHeader(
+                icon: LucideIcons.keyRound,
+                title: title,
+                subtitle: 'Ten new codes',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(title));
+    final lines = paragraph
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: title.length),
+        )
+        .map((box) => box.top)
+        .toSet();
+    expect(lines, hasLength(1));
+  });
 }

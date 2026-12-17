@@ -97,7 +97,7 @@ String? notificationTarget(String? link, String? type) {
   if (link != null && link.startsWith('/') && link.length > 1) return link;
   final kind = (type ?? '').toUpperCase();
   if (kind.startsWith('SHIFT_')) return '/shifts';
-  if (kind == 'MODERATION_ADMIN_ALERT') return '/admin/users';
+  if (kind == 'MODERATION_ADMIN_ALERT') return '/admin?section=moderation';
   if (kind.startsWith('MODERATION_CASE_') ||
       kind == 'MODERATION_APPEAL_FILED' ||
       kind == 'MODERATION_CONFIRM_REQUESTED' ||

@@ -2448,6 +2448,7 @@
     "emptyArchived": "アーカイブしたプロジェクトはここに表示されます。",
     "summary": "進行中 {{active}} 件 · アーカイブ済み {{archived}} 件",
     "settings": "設定",
+    "options": "プロジェクトのオプション",
     "newSubtitle": "まずは作成しましょう。ワークフローとラベルは後から設定で調整できます。",
     "projectLead": "プロジェクトリード",
     "color": "カラー",
@@ -2617,7 +2618,8 @@
       "wipLabel": "WIP 上限"
     },
     "searchIssues": "課題を検索…",
-    "laneLimit": "ほかに {{count}} 件あります。検索や絞り込みで見つけてください。"
+    "laneLimit": "ほかに {{count}} 件あります。検索や絞り込みで見つけてください。",
+    "moveTo": "移動先"
   },
   "gantt": {
     "subtitle": "依存関係、マイルストーン、クリティカルパスを表示するガントビュー",
@@ -3500,6 +3502,7 @@
       "tlInvitedBy": "{{name}} さんが招待",
       "tlJoined": "ワークスペースに参加",
       "tlCreatedVia": "{{origin}} でアカウントを作成",
+      "tlSocialLinked": "{{provider}} と連携",
       "selectedCount": "{{n}} 件選択中",
       "resend": "再送信",
       "delete": "削除",
@@ -3756,9 +3759,9 @@
       "confirm": "承認なしで開く",
       "way": {
         "registration": "登録",
-        "social": "Apple と Google"
+        "social": "ソーシャルサインイン"
       },
-      "social": "Apple と Google でのサインインは、初回に誰の承認もなく有効なアカウントを作成します。"
+      "social": "ソーシャルサインインは、初回に誰の承認もなく有効なアカウントを作成します。"
     },
     "ssoApproval": {
       "title": "新しいアカウントには承認が必要",
@@ -3818,8 +3821,8 @@
     },
     "connectContactMissing": "Hinata Connect の規約では、報告の連絡先が必要です。「モデレーション」で報告用メールアドレスを入力してください。",
     "social": {
-      "title": "Apple と Google でサインイン",
-      "hint": "Apple または Google でアカウントを作成してサインインできます。hinata Connect を経由します。",
+      "title": "ソーシャルサインイン",
+      "hint": "Apple アカウントなどの外部アカウントでアカウントを作成してサインインできます。hinata Connect を経由します。",
       "apple": "Apple でサインイン",
       "appleHint": "サインインページとアカウントに Apple のボタンを表示します。",
       "appleLocked": "Google がオンの間はオンのままです。Google を提供する場合は Apple も提供する必要があります。",
@@ -3915,6 +3918,7 @@
       "PASSWORD_RESET_REQUESTED": "パスワード再設定をリクエスト",
       "PASSWORD_RESET_COMPLETED": "パスワード再設定が完了",
       "EMAIL_CHANGE_REQUESTED": "メールアドレス変更をリクエスト",
+      "EMAIL_CHANGE_REFUSED": "メールアドレス変更を拒否",
       "EMAIL_CHANGED": "メールアドレスを変更",
       "TWO_FACTOR_ENABLED": "二要素認証を有効化",
       "TWO_FACTOR_DISABLED": "二要素認証を無効化",
@@ -4080,10 +4084,14 @@
       "MODERATION_RULES_VERSION_CREATED": "ハウスルールの新しい版",
       "ACCOUNT_APPROVAL_CHANGED": "新規アカウントの承認を変更",
       "MODERATION_FILTER_CHANGED": "テキストチェックを変更",
-      "SOCIAL_SIGN_IN": "Apple または Google でサインイン",
-      "SOCIAL_LINKED": "Apple または Google を連携",
-      "SOCIAL_UNLINKED": "Apple または Google の連携を解除",
-      "SOCIAL_REFUSED": "Apple または Google でのサインインを拒否",
+      "SOCIAL_SIGN_IN": "ソーシャルサインインでサインイン",
+      "SOCIAL_SIGN_IN_WITH": "{{provider}} でサインイン",
+      "SOCIAL_LINKED": "ソーシャルサインインを連携",
+      "SOCIAL_LINKED_WITH": "{{provider}} を連携",
+      "SOCIAL_UNLINKED": "ソーシャルサインインの連携を解除",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} の連携を解除",
+      "SOCIAL_REFUSED": "ソーシャルサインインを拒否",
+      "SOCIAL_REFUSED_WITH": "{{provider}} でのサインインを拒否",
       "SOCIAL_REVOKE_FAILED": "Apple の許可を取り消せませんでした"
     },
     "meta": {
@@ -4163,7 +4171,7 @@
     "dragHere": "課題をここにドラッグしてスプリントを計画するか、下から追加してください。",
     "backlogEmpty": "バックログにはまだ何もありません。",
     "noMatches": "「{{query}}」に一致する項目はありません。",
-    "moveTo": "移動先…",
+    "moveTo": "移動先",
     "noActive": "進行中のスプリントはありません",
     "noActiveSub": "計画タブからスプリントを開始すると、ボードが動き出します。",
     "noInsights": "スプリントを開始すると分析が表示されます。",
@@ -4207,7 +4215,12 @@
     "expand": "展開",
     "selectIssue": "{{issue}} を選択",
     "doneOfCommitted": "完了 / コミット",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "課題を長押しして「移動先」を選ぶか、下で追加してください。",
+    "info": {
+      "button": "{{name}}、{{total}}日中{{day}}日目",
+      "day": "{{total}}日中{{day}}日目"
+    }
   },
   "projectSettings": {
     "avatar": {
@@ -4753,7 +4766,10 @@
       "new": "新しいメールアドレス",
       "invalid": "有効なメールアドレスを入力してください",
       "send": "確認メールを送信",
-      "sentToast": "新しいアドレスに確認リンクを送信しました"
+      "sentToast": "新しいアドレスに確認リンクを送信しました",
+      "confirmPassword": "パスワードで変更を確認してください。",
+      "confirmCode": "認証アプリのコードで変更を確認してください。",
+      "unchanged": "すでにこのアドレスを使っています。"
     },
     "passwordModal": {
       "title": "パスワードを再設定",
@@ -4970,6 +4986,10 @@
       "remove": "削除",
       "removeLabel": "{{domain}} の信頼をやめる",
       "removedToast": "{{domain}} の画像は再び確認されます。"
+    },
+    "origin": {
+      "local": "ローカルアカウント",
+      "createdWith": "{{provider}} で作成したアカウント"
     }
   },
   "twofa": {
@@ -4980,8 +5000,8 @@
     "scanHint": "認証アプリ（Google Authenticator、1Password、Authy など）でこれをスキャンしてください。スキャンできない場合は、キーを手入力できます。",
     "manualKey": "手入力用のキー",
     "verifyHint": "認証アプリに表示されている hinata 用の 6 桁のコードを入力してください。",
-    "recoveryHint": "このリカバリーコードは安全な場所に保管してください。認証アプリを使えなくなったとき、1 つにつき 1 回だけ使用できます。この画面を閉じると再表示されません。",
-    "newCodesHint": "新しいリカバリーコードです。いま保存してください。再表示されません。",
+    "recoveryHint": "これらのリカバリーコードは安全な場所に保管してください。認証アプリを使えなくなったときは、サインイン時にそのうち1つを入力します。各コードは1回だけ使えます。再表示はされません。",
+    "newCodesHint": "新しいリカバリーコードです。サインインに必要なのはそのうち1つだけで、各コードは1回だけ使えます。今すぐ保存してください。再表示はされません。",
     "copyAll": "すべてコピー",
     "saved": "保存しました",
     "continueStep": "続ける",
@@ -4998,7 +5018,12 @@
     "disableTitle": "二要素認証を無効にする",
     "disableSubtitle": "二要素認証をオフにするには、現在の 6 桁のコードかリカバリーコードを入力してください。",
     "disableButton": "二要素認証を無効にする",
-    "digitLabel": "{{total}}桁中{{n}}桁目"
+    "digitLabel": "{{total}}桁中{{n}}桁目",
+    "useRecoveryCode": "リカバリーコードを使う",
+    "useAuthenticatorCode": "認証アプリのコードを使う",
+    "recoveryCodeLabel": "リカバリーコード",
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "リカバリーコードを1つ入力してください（ABCDE-FGHIJ のような1行）。各コードは1回だけ使えます。"
   },
   "invite": {
     "title": "アカウントを設定",
@@ -5021,7 +5046,8 @@
     "invalidTitle": "再設定リンクが無効です",
     "invalidBody": "このパスワード再設定リンクが見つからないか、無効です。新しいリンクをリクエストしてください。",
     "goToLogin": "ログインへ",
-    "confirmLabel": "新しいパスワード（確認）"
+    "confirmLabel": "新しいパスワード（確認）",
+    "codePrompt": "このアカウントは2段階認証を使っています。認証アプリのコードを入力してください。"
   },
   "git": {
     "connect": {

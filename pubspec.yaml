@@ -297,6 +297,8 @@ dependencies:
   sign_in_with_apple: ^8.2.0
   google_sign_in: ^7.2.0
   google_sign_in_platform_interface: ^3.1.0
+  # The native app's own User-Agent names the device and system.
+  device_info_plus: ^13.3.0
 
 dependency_overrides:
   # super_native_extensions 0.9.1, the newest stable release behind

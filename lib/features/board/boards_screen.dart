@@ -22,15 +22,13 @@ import '../../core/widgets/glass_filter_bar.dart'
 import '../../core/widgets/hive_empty_state.dart';
 import '../../core/widgets/hive_loader.dart';
 import '../../core/widgets/hive_widgets.dart';
-import '../../core/widgets/soft_card.dart';
 import '../sprint/modals/glass_modal.dart' show GlassToastKind, showGlassToast;
 import '../shell/page_chrome.dart';
+import 'board_card.dart';
 import 'board_links.dart';
 import 'board_list_cubit.dart';
-import 'board_manage_menu.dart';
 import 'create_board_dialog.dart';
 import 'load_when_shown.dart';
-import '../../core/theme/app_type.dart';
 
 // ─────────────────────────── BoardScreen ──────────────────────────────────
 // Shown at /board — lists all boards across projects; can filter by project.
@@ -97,6 +95,13 @@ class _BoardListState extends State<_BoardList> with LoadWhenShown<_BoardList> {
     }
     return false;
   }
+
+  /// The names of the projects [board] draws from, in its own order. A
+  /// project the list did not return (an archived one) is left out.
+  String _projectNames(AgileBoard board) => [
+    for (final id in board.projectIds)
+      ?_projects.where((p) => p.id == id).firstOrNull?.name,
+  ].join(', ');
 
   @override
   void initState() {
@@ -297,163 +302,19 @@ class _BoardListState extends State<_BoardList> with LoadWhenShown<_BoardList> {
                   crossAxisSpacing: 16,
                   mainAxisExtent: context.tileExtent(150),
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) => _BoardListCard(
-                    board: _boards[index],
-                    index: index,
-                    projects: _projects,
-                    canManage: _canManageBoard(_boards[index]),
-                  ),
-                  childCount: _boards.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final board = _boards[index];
+                  return BoardCard(
+                    board: board,
+                    detail: _projectNames(board),
+                    canManage: _canManageBoard(board),
+                    onOpen: () => context.go(boardLocation(board.id)),
+                  );
+                }, childCount: _boards.length),
               ),
             ),
           ),
       ],
-    );
-  }
-}
-
-// ─────────────────────────── Board list card ──────────────────────────────
-
-class _BoardListCard extends StatelessWidget {
-  const _BoardListCard({
-    required this.board,
-    required this.index,
-    required this.projects,
-    required this.canManage,
-  });
-
-  final AgileBoard board;
-  final int index;
-  final List<Project> projects;
-  final bool canManage;
-
-  @override
-  Widget build(BuildContext context) {
-    final projectNames = board.projectIds
-        .map(
-          (id) => projects.firstWhere(
-            (p) => p.id == id,
-            orElse: () => Project(id: id, key: id, name: id),
-          ),
-        )
-        .map((p) => p.name)
-        .join(', ');
-
-    return SoftCard(
-      color: AppColors.pastelFor(index),
-      onTap: () => context.go(boardLocation(board.id)),
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // Gives way before the manage button does on a narrow card,
-              // and takes all the free room so the button keeps the end:
-              // a Flexible beside a Spacer would split the room in half.
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          board.isScrum
-                              ? LucideIcons.zap
-                              : LucideIcons.columns3,
-                          size: 13,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            context.t(
-                              board.isScrum
-                                  ? 'board.typeScrum'
-                                  : 'board.typeKanban',
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: AppType.caption,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (canManage)
-                Builder(
-                  builder: (btnContext) => IconButton(
-                    tooltip: context.t('board.manageBoard'),
-                    padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints(
-                      minWidth: 28,
-                      minHeight: 28,
-                    ),
-                    // No onChanged: renaming, re-scoping and deleting all
-                    // broadcast on BoardEvents, which the list this card sits
-                    // in listens to.
-                    onPressed: () =>
-                        openBoardManageMenu(btnContext, board: board),
-                    icon: Icon(
-                      LucideIcons.ellipsisVertical,
-                      size: 16,
-                      color: AppColors.inkSoft,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: Text(
-              board.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: AppType.title,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          if (projectNames.isNotEmpty)
-            Text(
-              projectNames,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: AppType.caption,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          const SizedBox(height: 4),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Icon(
-              forwardArrow(context),
-              size: 14,
-              color: AppColors.inkSoft,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

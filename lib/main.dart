@@ -14,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'core/api/api_client.dart';
+import 'core/api/app_user_agent.dart';
 import 'core/repositories/repositories.dart';
 import 'core/notifications/fcm_service.dart';
 import 'core/platform/desktop_camera_delegate.dart';
@@ -115,6 +116,8 @@ Future<void> main(List<String> args) async {
   // Android/iOS/web, where the platform handles the camera itself.
   installDesktopCameraDelegate(rootNavigatorKey);
 
+  // Before the first client is built: every native request names the device.
+  await AppUserAgent.resolve();
   final apiClient = ApiClient(storage);
   final repositories = HinataRepositories(apiClient);
 

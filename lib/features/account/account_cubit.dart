@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/models/account_models.dart';
 import '../../core/models/personal_access_token.dart';
+import '../../core/models/social_models.dart' show SocialConfirmation;
 import '../../core/repositories/account_repository.dart';
 
 /// The reader's own account (`/me`): the settings page, its profile, e-mail,
@@ -41,8 +42,10 @@ class AccountCubit extends Cubit<void> {
 
   Future<void> deleteAvatar() => _account.deleteAvatar();
 
-  Future<void> requestEmailChange(String newEmail) =>
-      _account.requestEmailChange(newEmail);
+  Future<void> requestEmailChange(
+    String newEmail, {
+    SocialConfirmation? confirmation,
+  }) => _account.requestEmailChange(newEmail, confirmation: confirmation);
 
   Future<void> sendPasswordReset() => _account.sendPasswordReset();
 

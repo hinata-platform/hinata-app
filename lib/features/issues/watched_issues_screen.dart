@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/blocs/paged_cubit.dart';
 import '../../core/events/issue_events.dart';
@@ -18,6 +19,8 @@ import '../../core/widgets/hive_empty_state.dart';
 import '../../core/widgets/hive_loader.dart';
 import '../../core/widgets/hive_widgets.dart';
 import '../../core/widgets/status_widgets.dart';
+import '../sprint/modals/glass_modal.dart' show showGlassToast, GlassToastKind;
+import 'issue_card_menu.dart';
 import 'issues_screen.dart' show IssueRow, issueTableFits;
 import 'watched_issues_cubit.dart';
 
@@ -78,6 +81,20 @@ class _WatchedIssuesScreenState extends State<WatchedIssuesScreen> {
     if (!_scroll.hasClients) return;
     final pos = _scroll.position;
     if (pos.pixels >= pos.maxScrollExtent - 480) _cubit.loadMore();
+  }
+
+  /// Leaves [issue] off the list right away. Every other holder of the set
+  /// hears of it on the watch bus; this page reloads on it too, and finds the
+  /// list the server now has, which is the one already shown.
+  Future<void> _unwatch(Issue issue) async {
+    final ok = await _cubit.unwatch(issue);
+    if (ok) IssueWatchEvents.instance.notifyChanged();
+    if (!mounted) return;
+    showGlassToast(
+      context,
+      context.t(ok ? 'issues.watch.toastOff' : 'errors.unexpected'),
+      kind: ok ? GlassToastKind.success : GlassToastKind.error,
+    );
   }
 
   Future<void> _loadRef() async {
@@ -205,6 +222,13 @@ class _WatchedIssuesScreenState extends State<WatchedIssuesScreen> {
               : _avatars[issue.assigneeId],
           palette: _palette,
           table: table,
+          actions: [
+            IssueCardAction(
+              label: context.t('issues.watch.stop'),
+              icon: LucideIcons.eyeOff,
+              onSelected: () => _unwatch(issue),
+            ),
+          ],
         ),
       );
     }

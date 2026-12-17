@@ -2448,6 +2448,7 @@
     "emptyArchived": "Archivierte Projekte erscheinen hier.",
     "summary": "{{active}} aktiv · {{archived}} archiviert",
     "settings": "Einstellungen",
+    "options": "Projektoptionen",
     "newSubtitle": "Jetzt einrichten — Workflow & Stichwörter später in den Einstellungen anpassen.",
     "projectLead": "Projektleitung",
     "color": "Farbe",
@@ -2617,7 +2618,8 @@
       "wipLabel": "WIP-Limit"
     },
     "searchIssues": "Vorgänge durchsuchen…",
-    "laneLimit": "{{count}} weitere. Suche oder filtere, um sie zu finden."
+    "laneLimit": "{{count}} weitere. Suche oder filtere, um sie zu finden.",
+    "moveTo": "Verschieben nach"
   },
   "gantt": {
     "subtitle": "Gantt-Ansicht mit Abhängigkeiten, Meilensteinen und kritischem Pfad",
@@ -3500,6 +3502,7 @@
       "tlInvitedBy": "Eingeladen von {{name}}",
       "tlJoined": "Dem Workspace beigetreten",
       "tlCreatedVia": "Konto erstellt über {{origin}}",
+      "tlSocialLinked": "Mit {{provider}} verknüpft",
       "selectedCount": "{{n}} ausgewählt",
       "resend": "Erneut senden",
       "delete": "Löschen",
@@ -3756,9 +3759,9 @@
       "confirm": "Ohne Freigabe öffnen",
       "way": {
         "registration": "die Registrierung",
-        "social": "Apple und Google"
+        "social": "Social Sign-In"
       },
-      "social": "Die Anmeldung mit Apple und Google legt beim ersten Mal aktive Konten an, ohne dass jemand zustimmt."
+      "social": "Social Sign-In legt beim ersten Mal aktive Konten an, ohne dass jemand zustimmt."
     },
     "ssoApproval": {
       "title": "Neue Konten brauchen eine Freigabe",
@@ -3818,8 +3821,8 @@
     },
     "connectContactMissing": "Die Bedingungen von Hinata Connect verlangen einen Kontakt für Meldungen. Trag unter Moderation eine E-Mail für Meldungen ein.",
     "social": {
-      "title": "Anmeldung mit Apple und Google",
-      "hint": "Konten mit Apple oder Google anlegen und sich damit anmelden. Läuft über hinata Connect.",
+      "title": "Anmeldung mit Social Sign-In",
+      "hint": "Konten mit einem externen Konto anlegen, etwa dem Apple-Account, und sich damit anmelden. Läuft über hinata Connect.",
       "apple": "Mit Apple anmelden",
       "appleHint": "Zeigt den Apple-Button auf der Anmeldeseite und im Konto.",
       "appleLocked": "Bleibt an, solange Google an ist: Wer Google anbietet, muss auch Apple anbieten.",
@@ -3915,6 +3918,7 @@
       "PASSWORD_RESET_REQUESTED": "Passwort-Zurücksetzung angefordert",
       "PASSWORD_RESET_COMPLETED": "Passwort zurückgesetzt",
       "EMAIL_CHANGE_REQUESTED": "E-Mail-Änderung angefordert",
+      "EMAIL_CHANGE_REFUSED": "E-Mail-Änderung abgelehnt",
       "EMAIL_CHANGED": "E-Mail geändert",
       "TWO_FACTOR_ENABLED": "Zwei-Faktor aktiviert",
       "TWO_FACTOR_DISABLED": "Zwei-Faktor deaktiviert",
@@ -4080,10 +4084,14 @@
       "MODERATION_RULES_VERSION_CREATED": "Neue Fassung der Hausregeln",
       "ACCOUNT_APPROVAL_CHANGED": "Freigabe neuer Konten geändert",
       "MODERATION_FILTER_CHANGED": "Textprüfung geändert",
-      "SOCIAL_SIGN_IN": "Mit Apple oder Google angemeldet",
-      "SOCIAL_LINKED": "Apple oder Google verknüpft",
-      "SOCIAL_UNLINKED": "Apple oder Google getrennt",
-      "SOCIAL_REFUSED": "Anmeldung mit Apple oder Google abgelehnt",
+      "SOCIAL_SIGN_IN": "Über Social Sign-in angemeldet",
+      "SOCIAL_SIGN_IN_WITH": "Mit {{provider}} angemeldet",
+      "SOCIAL_LINKED": "Social Sign-in verknüpft",
+      "SOCIAL_LINKED_WITH": "{{provider}} verknüpft",
+      "SOCIAL_UNLINKED": "Social Sign-in getrennt",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} getrennt",
+      "SOCIAL_REFUSED": "Anmeldung über Social Sign-in abgelehnt",
+      "SOCIAL_REFUSED_WITH": "Anmeldung mit {{provider}} abgelehnt",
       "SOCIAL_REVOKE_FAILED": "Apple-Freigabe ließ sich nicht widerrufen"
     },
     "meta": {
@@ -4163,7 +4171,7 @@
     "dragHere": "Vorgänge hierher ziehen, um den Sprint zu planen, oder unten hinzufügen.",
     "backlogEmpty": "Noch nichts im Backlog.",
     "noMatches": "Nichts passt zu „{{query}}“.",
-    "moveTo": "Verschieben nach…",
+    "moveTo": "Verschieben nach",
     "noActive": "Kein aktiver Sprint",
     "noActiveSub": "Starte einen Sprint im Tab „Planung“, um das Board zu nutzen.",
     "noInsights": "Starte einen Sprint, um die Auswertung zu sehen.",
@@ -4207,7 +4215,12 @@
     "expand": "Ausklappen",
     "selectIssue": "{{issue}} auswählen",
     "doneOfCommitted": "erledigt von committed",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "Halte einen Vorgang gedrückt und wähle „Verschieben nach“, oder füge unten einen hinzu.",
+    "info": {
+      "button": "{{name}}, Tag {{day}} von {{total}}",
+      "day": "Tag {{day}} von {{total}}"
+    }
   },
   "teams": {
     "avatar": {
@@ -4753,7 +4766,10 @@
       "new": "Neue E-Mail",
       "invalid": "Gib eine gültige E-Mail-Adresse ein",
       "send": "Bestätigung senden",
-      "sentToast": "Bestätigungslink an deine neue Adresse gesendet"
+      "sentToast": "Bestätigungslink an deine neue Adresse gesendet",
+      "confirmPassword": "Bestätige die Änderung mit deinem Passwort.",
+      "confirmCode": "Bestätige die Änderung mit einem Code aus deiner Authenticator-App.",
+      "unchanged": "Das ist bereits deine Adresse."
     },
     "passwordModal": {
       "title": "Passwort zurücksetzen",
@@ -4970,6 +4986,10 @@
       "remove": "Entfernen",
       "removeLabel": "{{domain}} nicht mehr vertrauen",
       "removedToast": "Bei Bildern von {{domain}} wird wieder gefragt."
+    },
+    "origin": {
+      "local": "Lokales Konto",
+      "createdWith": "Konto über {{provider}}"
     }
   },
   "twofa": {
@@ -4980,8 +5000,8 @@
     "scanHint": "Scanne dies mit einer Authenticator-App (Google Authenticator, 1Password, Authy …). Kannst du nicht scannen? Gib den Schlüssel manuell ein.",
     "manualKey": "Schlüssel zur manuellen Eingabe",
     "verifyHint": "Gib den 6-stelligen Code ein, den deine Authenticator-App für hinata anzeigt.",
-    "recoveryHint": "Bewahre diese Wiederherstellungscodes sicher auf. Jeder ist einmal verwendbar, falls du den Zugriff auf deine Authenticator-App verlierst. Sie werden nicht erneut angezeigt.",
-    "newCodesHint": "Deine neuen Wiederherstellungscodes – speichere sie jetzt, sie werden nicht erneut angezeigt.",
+    "recoveryHint": "Bewahre diese Wiederherstellungscodes sicher auf. Kommst du nicht mehr an deine Authenticator-App, gibst du bei der Anmeldung einen davon ein. Jeder Code gilt nur einmal. Sie werden nicht erneut angezeigt.",
+    "newCodesHint": "Deine neuen Wiederherstellungscodes. Für eine Anmeldung brauchst du nur einen davon, jeder gilt einmal. Speichere sie jetzt, sie werden nicht erneut angezeigt.",
     "copyAll": "Alle kopieren",
     "saved": "Ich habe sie gespeichert",
     "continueStep": "Weiter",
@@ -4998,7 +5018,12 @@
     "disableTitle": "Zwei-Faktor deaktivieren",
     "disableSubtitle": "Gib einen aktuellen 6-stelligen oder einen Wiederherstellungscode ein, um 2FA zu deaktivieren.",
     "disableButton": "2FA deaktivieren",
-    "digitLabel": "Ziffer {{n}} von {{total}}"
+    "digitLabel": "Ziffer {{n}} von {{total}}",
+    "useRecoveryCode": "Wiederherstellungscode verwenden",
+    "useAuthenticatorCode": "Code aus der Authenticator-App verwenden",
+    "recoveryCodeLabel": "Wiederherstellungscode",
+    "recoveryCodeHint": "XXXXX-XXXXX",
+    "recoveryCodeHelp": "Gib einen deiner Wiederherstellungscodes ein, also eine Zeile wie ABCDE-FGHIJ. Jeder Code gilt nur einmal."
   },
   "invite": {
     "title": "Konto einrichten",
@@ -5021,7 +5046,8 @@
     "invalidTitle": "Reset-Link ungültig",
     "invalidBody": "Dieser Link zum Zurücksetzen des Passworts fehlt oder ist ungültig. Bitte fordere einen neuen an.",
     "goToLogin": "Zur Anmeldung",
-    "confirmLabel": "Neues Passwort bestätigen"
+    "confirmLabel": "Neues Passwort bestätigen",
+    "codePrompt": "Dieses Konto hat Zwei-Faktor-Anmeldung. Gib einen Code aus deiner Authenticator-App ein."
   },
   "git": {
     "connect": {
