@@ -905,15 +905,16 @@ GoRouter buildRouter({
                 _transition(state, const AbsenceYearRunScreen()),
           ),
           // Where requests used to live before absences moved into the time
-          // module. Notifications already sent link here, and the server still
-          // writes these paths, so both land on the list they always meant.
+          // module. Notifications already sent link here, so both land on the
+          // list they always meant, with whatever else the link named.
           GoRoute(
             path: '/absences/requests',
-            redirect: (_, _) => '/time/absences?scope=requests',
+            redirect: (_, state) =>
+                legacyAbsencesRedirect(state.uri, 'requests'),
           ),
           GoRoute(
             path: '/absences/inbox',
-            redirect: (_, _) => '/time/absences?scope=inbox',
+            redirect: (_, state) => legacyAbsencesRedirect(state.uri, 'inbox'),
           ),
         ],
       ),
@@ -925,6 +926,14 @@ GoRouter buildRouter({
 /// open, carrying the user whose drawer it should open. In-app links name that
 /// user as `user`; the Connect relay (native email deep link) delivers it as
 /// the relay `token`.
+/// An old absences path, moved into the time module with its [scope], keeping
+/// the rest of the query (`?request=` opens that request).
+@visibleForTesting
+String legacyAbsencesRedirect(Uri uri, String scope) => Uri(
+  path: '/time/absences',
+  queryParameters: {...uri.queryParameters, 'scope': scope},
+).toString();
+
 String adminUsersRedirect(Uri uri) {
   final user = uri.queryParameters['user'] ?? uri.queryParameters['token'];
   return Uri(

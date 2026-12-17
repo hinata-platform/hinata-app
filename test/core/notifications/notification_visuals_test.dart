@@ -73,7 +73,10 @@ void main() {
       '/moderation/cases/k1',
     );
     expect(notificationTarget(null, 'MODERATION_CASE_OVERDUE'), '/moderation');
-    expect(notificationTarget(null, 'MODERATION_ADMIN_ALERT'), '/admin/users');
+    expect(
+      notificationTarget(null, 'MODERATION_ADMIN_ALERT'),
+      '/admin?section=moderation',
+    );
   });
 
   test('every shift type is one family, today\'s and later ones', () {
