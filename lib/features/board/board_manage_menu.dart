@@ -9,7 +9,7 @@ import '../../core/repositories/board_repository.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/models/work_models.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/widgets/glass_popup_menu.dart';
 import '../../core/widgets/project_picker.dart';
 import '../deletion/delete_flows.dart';
 import '../sprint/modals/glass_modal.dart';
@@ -17,11 +17,12 @@ import 'board_columns_editor.dart';
 import 'board_edit_cubit.dart';
 import '../../core/theme/app_type.dart';
 
-/// Opens the board management menu (Rename · Delete) as an anchored popover at
-/// the trigger and runs the chosen action. Shared by the board overview and the
-/// project-boards list so gating, design and flows stay identical. Pass the
-/// triggering widget's own [context] (e.g. via a Builder) so the popover anchors
-/// to it. Only call when the user may manage the board — the server re-checks.
+/// Opens the board's options (rename, projects, columns, delete) as the glass
+/// menu, grown out of the trigger, and runs the chosen action. Shared by the
+/// board overview and the project-boards list so gating, design and flows stay
+/// identical. Pass the trigger's own [context] (e.g. via a Builder) so the
+/// menu anchors to it. Only call when the user may manage the board — the
+/// server re-checks.
 ///
 /// A list showing the board does **not** need to be told: renaming, re-scoping
 /// and deleting all announce themselves on `BoardEvents`, which every list of
@@ -34,10 +35,42 @@ Future<void> openBoardManageMenu(
   Future<void> Function()? onChanged,
   Future<void> Function()? onDeleted,
 }) async {
-  final action = await _showAnchoredMenu<String>(
-    context,
+  final box = context.findRenderObject() as RenderBox?;
+  if (box == null || !box.hasSize) return;
+  final action = await showGlassMenu<String>(
+    context: context,
+    anchorRect: box.localToGlobal(Offset.zero) & box.size,
     width: 240,
-    builder: (_) => _BoardMenuBody(boardName: board.name),
+    items: [
+      GlassMenuItem(
+        value: 'rename',
+        label: context.t('board.renameBoard'),
+        leading: const Icon(LucideIcons.pencil, size: 16),
+      ),
+      GlassMenuItem(
+        value: 'projects',
+        label: context.t('board.editProjects'),
+        leading: const Icon(LucideIcons.folderKanban, size: 16),
+      ),
+      GlassMenuItem(
+        value: 'columns',
+        label: context.t('board.editColumns'),
+        leading: const Icon(LucideIcons.columns3, size: 16),
+      ),
+      // Set apart and in red: the one row that cannot be taken back without
+      // the confirmation that follows it.
+      GlassMenuItem(
+        value: 'delete',
+        label: context.t('board.deleteBoard'),
+        color: AppColors.dangerInkOnGlass,
+        dividerAbove: true,
+        leading: Icon(
+          LucideIcons.trash2,
+          size: 16,
+          color: AppColors.dangerInkOnGlass,
+        ),
+      ),
+    ],
   );
   if (!context.mounted || action == null) return;
   if (action == 'rename') {
@@ -58,213 +91,6 @@ Future<void> openBoardManageMenu(
       boardName: board.name,
     );
     if (deleted == true) await (onDeleted ?? onChanged)?.call();
-  }
-}
-
-/// Shows [builder] as a popover anchored to [anchorContext]'s widget — below it
-/// when there's room, otherwise above — right-aligned to the trigger and clamped
-/// to the screen. A transparent barrier dismisses it on outside tap.
-Future<T?> _showAnchoredMenu<T>(
-  BuildContext anchorContext, {
-  required double width,
-  required WidgetBuilder builder,
-}) {
-  final box = anchorContext.findRenderObject() as RenderBox?;
-  final overlay =
-      Overlay.of(anchorContext, rootOverlay: true).context.findRenderObject()
-          as RenderBox?;
-  if (box == null || overlay == null) return Future<T?>.value(null);
-
-  final anchor = box.localToGlobal(Offset.zero, ancestor: overlay);
-  final anchorSize = box.size;
-  final screen = overlay.size;
-  const margin = 8.0;
-  const estHeight = 168.0;
-
-  final left = (anchor.dx + anchorSize.width - width).clamp(
-    margin,
-    screen.width - width - margin,
-  );
-  final belowTop = anchor.dy + anchorSize.height + 6;
-  final fitsBelow = belowTop + estHeight <= screen.height - margin;
-  final top = fitsBelow
-      ? belowTop
-      : (anchor.dy - estHeight - 6).clamp(margin, screen.height - margin);
-
-  return showGeneralDialog<T>(
-    context: anchorContext,
-    barrierDismissible: true,
-    barrierLabel: MaterialLocalizations.of(
-      anchorContext,
-    ).modalBarrierDismissLabel,
-    barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 140),
-    pageBuilder: (ctx, _, _) => Stack(
-      children: [
-        Positioned(
-          left: left,
-          top: top,
-          width: width,
-          child: _MenuCard(
-            fromTop: fitsBelow,
-            child: Builder(builder: builder),
-          ),
-        ),
-      ],
-    ),
-    transitionBuilder: (ctx, anim, _, child) => child,
-  );
-}
-
-/// Anchored popover card with a soft shadow and a self-contained scale+fade
-/// entrance from the trigger corner (no scrim blur — it's a menu, not a modal).
-class _MenuCard extends StatefulWidget {
-  const _MenuCard({required this.child, required this.fromTop});
-
-  final Widget child;
-  final bool fromTop;
-
-  @override
-  State<_MenuCard> createState() => _MenuCardState();
-}
-
-class _MenuCardState extends State<_MenuCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 150),
-  )..forward();
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Reduced motion: the menu is simply there, without the pop-in.
-    if (MediaQuery.disableAnimationsOf(context)) _c.value = 1;
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final curve = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
-    final card = Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppTheme.radiusPopover),
-      clipBehavior: Clip.antiAlias,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppTheme.radiusPopover),
-          border: Border.all(color: AppColors.hairline),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.navy.withAlpha(0x22),
-              blurRadius: 28,
-              spreadRadius: -6,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: widget.child,
-      ),
-    );
-    return FadeTransition(
-      opacity: curve,
-      child: AnimatedBuilder(
-        animation: curve,
-        child: card,
-        builder: (_, child) => Transform.scale(
-          alignment: widget.fromTop
-              ? Alignment.topRight
-              : Alignment.bottomRight,
-          scale: 0.96 + 0.04 * curve.value,
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-/// Compact board action menu content: Rename · Delete.
-class _BoardMenuBody extends StatelessWidget {
-  const _BoardMenuBody({required this.boardName});
-
-  final String boardName;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _MenuRow(
-          icon: LucideIcons.pencil,
-          label: context.t('board.renameBoard'),
-          onTap: () => Navigator.of(context).pop('rename'),
-        ),
-        _MenuRow(
-          icon: LucideIcons.folderKanban,
-          label: context.t('board.editProjects'),
-          onTap: () => Navigator.of(context).pop('projects'),
-        ),
-        _MenuRow(
-          icon: LucideIcons.columns3,
-          label: context.t('board.editColumns'),
-          onTap: () => Navigator.of(context).pop('columns'),
-        ),
-        _MenuRow(
-          icon: LucideIcons.trash2,
-          label: context.t('board.deleteBoard'),
-          danger: true,
-          onTap: () => Navigator.of(context).pop('delete'),
-        ),
-      ],
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.danger = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = danger ? AppColors.danger : AppColors.ink;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-          child: Row(
-            children: [
-              Icon(icon, size: 17, color: color),
-              const SizedBox(width: 12),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: AppType.body,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 
