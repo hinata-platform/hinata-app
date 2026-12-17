@@ -27,7 +27,7 @@ SNAP = "hinata"
 DASHBOARD = "https://dashboard.snapcraft.io/dev/api"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "docs" / "screenshots" / "linux"
-ORDER = ["dashboard", "board", "issues", "gantt", "reports", "comments"]
+ORDER = ["dashboard", "board", "issue", "comments", "gantt", "reports", "weekly", "knowledge"]
 LIMIT = 5
 
 
