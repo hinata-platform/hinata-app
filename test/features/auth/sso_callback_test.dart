@@ -6,9 +6,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hinata/core/api/api_client.dart';
+import 'package:hinata/core/blocs/app_config_bloc.dart';
 import 'package:hinata/core/blocs/auth_bloc.dart';
 import 'package:hinata/core/models/core_models.dart';
 import 'package:hinata/core/repositories/auth_repository.dart';
+import 'package:hinata/core/router/app_router.dart';
 import 'package:hinata/core/storage/app_storage.dart';
 import 'package:hinata/features/auth/sso_callback_screen.dart';
 import 'package:hinata/features/auth/social/social_link_return.dart';
@@ -52,6 +54,7 @@ void main() {
     String? code,
     String? error,
     String? link,
+    bool gated = false,
   }) async {
     // Deliberately not closed here: awaiting Bloc.close() inside a
     // testWidgets body (or its teardown) runs against the fake clock and never
@@ -62,9 +65,23 @@ void main() {
       if (code != null) 'code=$code',
       if (error != null) 'error=$error',
     ].join('&');
+    // [gated] puts the app's own boot gate in front, as in the app: the
+    // callback stands only while a sign-in of this device waits.
+    final gate = BootGate();
     final router = GoRouter(
       initialLocation:
           link ?? (query.isEmpty ? '/auth-callback' : '/auth-callback?$query'),
+      redirect: gated
+          ? (_, state) => gate.redirect(
+              location: state.matchedLocation,
+              uri: state.uri.toString(),
+              config: AppConfigStatus.ready,
+              auth: auth.state.status,
+              hasServerUrl: true,
+              onboardingDone: true,
+              ssoPending: storage.pendingSsoVerifier() != null,
+            )
+          : null,
       routes: [
         GoRoute(
           path: '/auth-callback',
@@ -233,6 +250,29 @@ void main() {
       expect(errorOf(router), 'auth.social.wrongServer');
     });
 
+    testWidgets('a way back after a switch to another server is not taken', (
+      tester,
+    ) async {
+      // Started at server.test; the app talks to other.test by now. The code
+      // and its verifier would go to other.test: they must not.
+      await storage.setServerUrl('https://other.test');
+      var exchanged = 0;
+      final router = await pumpCallback(
+        tester,
+        _FakeAuthRepository(
+          onExchange: () {
+            exchanged++;
+            return (access: 'a', refresh: 'r');
+          },
+        ),
+        link: '/auth-callback?code=c1&iss=https%3A%2F%2Fserver.test',
+      );
+      await advance(tester);
+      expect(exchanged, 0);
+      expect(errorOf(router), 'auth.social.wrongServer');
+      expect(storage.pendingSsoVerifier(), isNull);
+    });
+
     testWidgets('a refusal from this server goes on as it came', (
       tester,
     ) async {
@@ -304,6 +344,41 @@ void main() {
 
         expect(find.text('auth.social.link.message'), findsOneWidget);
         expect(location(router), '/auth-callback');
+      });
+
+      testWidgets('the question outlasts the app settling its connection', (
+        tester,
+      ) async {
+        // A cold start (always on the web): the connection settles while the
+        // question is open, the router looks again and the session is checked.
+        final router = await pumpCallback(
+          tester,
+          _FakeAuthRepository(),
+          link: offered,
+          gated: true,
+        );
+        await advance(tester);
+        expect(find.text('auth.social.link.message'), findsOneWidget);
+        expect(storage.pendingSso(), isNotNull);
+
+        final auth = tester
+            .element(find.byType(SsoCallbackScreen))
+            .read<AuthBloc>();
+        router.refresh();
+        auth.add(const AuthChecked());
+        await advance(tester);
+        expect(location(router), '/auth-callback');
+        expect(find.text('auth.social.link.message'), findsOneWidget);
+
+        await tester.tap(find.text('auth.social.link.confirm'));
+        await advance(tester);
+        // The check that follows the yes keeps the link for the password.
+        auth.add(const AuthChecked());
+        await advance(tester);
+
+        expect(location(router), '/login');
+        expect(auth.state.pendingLink?.pledge, 'p-1');
+        expect(storage.pendingSso(), isNull);
       });
 
       testWidgets('a no goes back to the sign-in without a word', (

@@ -132,6 +132,10 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
   late final AuthFlowCubit _flow;
   Timer? _watchdog;
 
+  /// Whether the link question is open: a second delivery of the same way
+  /// back must not ask again.
+  bool _asking = false;
+
   @override
   void initState() {
     super.initState();
@@ -180,17 +184,25 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
   /// way back must name it: otherwise a second server (or a page posing as
   /// one) could hand this app a code it got for itself. An SSO way back is
   /// checked against the current server when it names one at all.
+  ///
+  /// The code and its verifier go to the server the app talks to now, so a
+  /// sign-in with Apple or Google also ends when the person switched servers
+  /// since it started: the new server must never receive them.
   bool _fromOurServer(PendingSso? pending) {
     final iss = widget.iss;
+    String? current() {
+      try {
+        return serverOrigin(_auth.storage.serverUrl ?? '');
+      } on FormatException {
+        return null;
+      }
+    }
+
     if (pending != null && pending.kind != PendingSsoKind.sso) {
-      return iss != null && iss == pending.origin;
+      return iss != null && iss == pending.origin && iss == current();
     }
     if (iss == null) return true;
-    try {
-      return iss == serverOrigin(_auth.storage.serverUrl ?? '');
-    } on FormatException {
-      return false;
-    }
+    return iss == current();
   }
 
   void _follow() {
@@ -275,9 +287,16 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
   Future<void> _offerLink(PendingSocialLink link) async {
     // The question waits for the person, not for a sign-in: no timeout ends it.
     _watchdog?.cancel();
-    await _auth.storage.clearPendingSsoVerifier();
+    if (!mounted || _asking) return;
+    _asking = true;
+    // Called from initState: the question opens once that has returned.
+    await Future<void>.value();
     if (!mounted) return;
+    // The sign-in stays pending until the answer: the router keeps this screen
+    // only while one waits, and the app settling its connection after a cold
+    // start (always on the web) would otherwise take the question away.
     final chosen = await offerSocialLink(context, link);
+    await _auth.storage.clearPendingSsoVerifier();
     if (!chosen && mounted) _bail('cancelled');
   }
 

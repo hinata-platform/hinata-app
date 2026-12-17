@@ -73,11 +73,14 @@ Future<bool> launchSocial(
     account: account,
   );
   if (kIsWeb) return launchUrl(uri, webOnlyWindowName: '_self');
+  // Without a browser that offers Custom Tabs, Android would fall back to a
+  // web view inside the app, which Google refuses: the browser it is, then.
+  final tab =
+      defaultTargetPlatform == TargetPlatform.android &&
+      await supportsLaunchMode(LaunchMode.inAppBrowserView);
   return launchUrl(
     uri,
-    mode: defaultTargetPlatform == TargetPlatform.android
-        ? LaunchMode.inAppBrowserView
-        : LaunchMode.externalApplication,
+    mode: tab ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication,
   );
 }
 
