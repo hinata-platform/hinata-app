@@ -596,7 +596,12 @@
       "play": "播放语音消息",
       "pause": "暂停语音消息",
       "position": "播放位置"
-    }
+    },
+    "addPlaceholder": "添加评论…",
+    "shortcutTip": "提示：按 {{key}} 发表评论。",
+    "editorPlaceholder": "写下评论。输入 @ 提及他人。",
+    "saveHint": "{{save}} 保存 · Esc 取消",
+    "compose": "评论"
   },
   "filePicker": {
     "images": "图片",

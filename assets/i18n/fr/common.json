@@ -596,7 +596,12 @@
       "play": "Écouter le message vocal",
       "pause": "Mettre le message vocal en pause",
       "position": "Position de lecture"
-    }
+    },
+    "addPlaceholder": "Ajouter un commentaire…",
+    "shortcutTip": "Astuce : appuyez sur {{key}} pour commenter.",
+    "editorPlaceholder": "Écrivez un commentaire. Tapez @ pour mentionner quelqu’un.",
+    "saveHint": "{{save}} enregistre · Échap annule",
+    "compose": "Commenter"
   },
   "filePicker": {
     "images": "Images",

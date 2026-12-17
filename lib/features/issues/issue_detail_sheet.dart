@@ -64,6 +64,8 @@ import 'comments/comment_copy.dart';
 import 'comments/comment_thread.dart';
 import 'comments/composer_keyboard_gate.dart';
 import 'comments/glass_comment_composer.dart';
+import 'comments/compose_jump_button.dart';
+import 'comments/inline_comment_composer.dart';
 import 'comments/voice/voice_recorder.dart' show VoiceRecording;
 import 'issue_move_wizard.dart';
 import 'participants/mention_access_hint.dart';

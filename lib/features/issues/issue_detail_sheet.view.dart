@@ -337,6 +337,8 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     _commentFocus.addListener(_onCommentFocusChanged);
     // Auto-load older comments as the user scrolls toward the top of the thread.
     widget.sheetScroll?.addListener(_onCommentScroll);
+    widget.sheetScroll?.addListener(_trackInlineComposer);
+    HardwareKeyboard.instance.addHandler(_onKey);
     _takeLinks();
     _load();
     _commentSse.start();
@@ -407,6 +409,9 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     _commentResyncDebounce?.cancel();
     _highlightTimer?.cancel();
     widget.sheetScroll?.removeListener(_onCommentScroll);
+    widget.sheetScroll?.removeListener(_trackInlineComposer);
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    _inlineInView.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _commentFocus.removeListener(_onCommentFocusChanged);
     _comment.dispose();
@@ -1000,14 +1005,14 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     );
   }
 
-  Future<void> _submitComment([String? doc]) async {
+  Future<bool> _submitComment([String? doc]) async {
     final text = _comment.text.trim();
     // A document can carry something worth posting and still read as empty
     // text — an image, a rule, a table of nothing but headers. The composer
     // enables its send button on the document, so gating the send on the
     // mirrored plain text alone silently threw those away: the sheet closed
     // and nothing was posted.
-    if ((text.isEmpty && doc == null) || _sendingComment) return;
+    if ((text.isEmpty && doc == null) || _sendingComment) return false;
     _showCommentRefusal(null);
     // Editing an existing comment inline → save instead of posting a new one.
     // Text only: format mode is not reachable while editing (the composer
@@ -1023,7 +1028,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
         });
         _bumpComposer();
       }
-      return;
+      return ok;
     }
     _sendingComment = true;
     try {
@@ -1035,7 +1040,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
         doc: doc,
       );
       _comment.clear();
-      if (!mounted) return;
+      if (!mounted) return true;
       setState(() => _replyingTo = null);
       _bumpComposer();
       if (created.isReply) {
@@ -1043,6 +1048,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
       } else {
         await _refreshTopLevelAfterPost();
       }
+      return true;
     } on ApiFailure catch (failure) {
       _refusedOrToast(failure);
     } catch (_) {
@@ -1050,6 +1056,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     } finally {
       _sendingComment = false;
     }
+    return false;
   }
 
   /// The text check's refusal above the composer, or the failure as a toast.
@@ -1138,6 +1145,16 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     });
     _bumpComposer();
     _commentFocus.requestFocus();
+    _revealInlineComposer();
+  }
+
+  /// On the wide view a reply or an edit opens the inline composer, which may
+  /// be far up the page: bring it into view once it has rebuilt.
+  void _revealInlineComposer() {
+    if (composerFloats(context)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) openInlineComposer();
+    });
   }
 
   /// Abandons an in-progress inline edit and clears the composer.
@@ -1344,6 +1361,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     });
     _bumpComposer();
     _commentFocus.requestFocus();
+    _revealInlineComposer();
   }
 
   void _cancelReply() {
@@ -2044,7 +2062,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
                   20,
                   16,
                   20,
-                  (composerFloats(context) ? 128 : 24) +
+                  (composerFloats(context) ? 128 : 88) +
                       MediaQuery.viewInsetsOf(context).bottom,
                 ),
                 child: LayoutBuilder(
@@ -3381,7 +3399,71 @@ class IssueDetailBodyState extends State<IssueDetailBody>
 
   /// True when the host floats the composer (sheet sticky bar / route overlay)
   /// rather than showing it inline in the activity card.
-  bool composerFloats(BuildContext context) => widget.floatingComposer;
+  ///
+  /// From tablet width up the composer sits inline at the top of the activity
+  /// instead (HP-79), so nothing floats over the comments but the "Comment"
+  /// capsule that brings it back.
+  bool composerFloats(BuildContext context) =>
+      widget.floatingComposer && context.isCompact;
+
+  /// The inline composer of the wide view, so the M key, a reply, an edit and
+  /// the "Comment" capsule can open it.
+  final GlobalKey<InlineCommentComposerState> _inlineKey =
+      GlobalKey<InlineCommentComposerState>();
+
+  /// Whether the inline composer is on screen; the capsule shows when not.
+  final ValueNotifier<bool> _inlineInView = ValueNotifier<bool>(true);
+
+  /// Measures where the inline composer is against the screen, on scroll.
+  void _trackInlineComposer() {
+    final box = _inlineKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final screen = MediaQuery.sizeOf(context).height;
+    _inlineInView.value = top + box.size.height > 0 && top < screen - 60;
+  }
+
+  /// Scrolls the inline composer into view and opens it.
+  void openInlineComposer() {
+    final ctx = _inlineKey.currentContext;
+    if (ctx == null) return;
+    _inlineKey.currentState?.open();
+    unawaited(
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.2,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 380),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  /// M opens the composer, as long as nothing else is being typed into.
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyM ||
+        !mounted ||
+        composerFloats(context) ||
+        _inlineKey.currentState == null ||
+        HardwareKeyboard.instance.isMetaPressed ||
+        HardwareKeyboard.instance.isControlPressed ||
+        HardwareKeyboard.instance.isAltPressed) {
+      return false;
+    }
+    final focus = FocusManager.instance.primaryFocus?.context;
+    if (focus != null &&
+        (focus.widget is EditableText ||
+            focus.findAncestorWidgetOfExactType<EditableText>() != null ||
+            focus.findAncestorWidgetOfExactType<HinataEditor>() != null)) {
+      return false;
+    }
+    // Only for the issue in front: a route underneath must not react.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    openInlineComposer();
+    return true;
+  }
 
   /// Whether the issue has finished loading (so the host can defer the floating
   /// composer until there is something to comment on).
@@ -3491,6 +3573,14 @@ class IssueDetailBodyState extends State<IssueDetailBody>
         child: _selectionBar(floating: true),
       );
     }
+    // Wide: the composer is inline at the top of the activity. Once it is
+    // out of sight, the "Comment" capsule brings it back (HP-79).
+    if (!composerFloats(context)) {
+      if (_activityFilter == _ActivityFilter.history) {
+        return const SizedBox.shrink();
+      }
+      return _jumpAligned(deviceSafeArea: deviceSafeArea);
+    }
     // While the keyboard is up for some *other* field in the sheet (sub-task,
     // linked issue, inline title edit), the dock takes itself out of the tree
     // rather than ride above a keyboard that is not its own — Wolt lifts the
@@ -3506,6 +3596,58 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           deviceSafeArea: deviceSafeArea,
           child: _commentComposer(),
         ),
+      ),
+    );
+  }
+
+  /// The "Comment" capsule at the bottom end of the comment column, shown
+  /// while the inline composer is out of sight.
+  Widget _jumpAligned({required bool deviceSafeArea}) {
+    final bottom = deviceSafeArea
+        ? MediaQuery.viewPaddingOf(context).bottom.clamp(16.0, 48.0)
+        : 16.0;
+    return ValueListenableBuilder<bool>(
+      valueListenable: _inlineInView,
+      builder: (context, inView, _) => LayoutBuilder(
+        builder: (context, c) {
+          final contentW = c.maxWidth - 40;
+          final columnW = contentW < 800
+              ? contentW
+              : (contentW - 18) * 1618 / 2618;
+          final reduce = MediaQuery.disableAnimationsOf(context);
+          return Padding(
+            padding: EdgeInsetsDirectional.only(start: 20, bottom: bottom),
+            child: Align(
+              alignment: AlignmentDirectional.bottomStart,
+              child: SizedBox(
+                width: columnW,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: IgnorePointer(
+                    ignoring: inView,
+                    child: AnimatedOpacity(
+                      opacity: inView ? 0 : 1,
+                      duration: reduce
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      child: AnimatedScale(
+                        scale: inView ? .9 : 1,
+                        duration: reduce
+                            ? Duration.zero
+                            : const Duration(milliseconds: 260),
+                        curve: Curves.easeOutBack,
+                        child: ExcludeSemantics(
+                          excluding: inView,
+                          child: ComposeJumpButton(onTap: openInlineComposer),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -3687,10 +3829,49 @@ class IssueDetailBodyState extends State<IssueDetailBody>
             ),
           ),
           const SizedBox(height: 14),
+          if (showComposer) ...[_inlineComposer(), const SizedBox(height: 20)],
           ..._activityItems(filter),
-          if (showComposer) ...[const SizedBox(height: 4), _commentComposer()],
         ],
       ),
+    );
+  }
+
+  /// The wide view's composer, at the top of the activity (HP-79).
+  Widget _inlineComposer() {
+    final me = context.read<AuthBloc>().state.user;
+    final replying = _replyingTo;
+    final refusal = _commentRefusal;
+    return InlineCommentComposer(
+      key: _inlineKey,
+      meName: me?.displayName ?? '',
+      meAvatar: me == null ? null : _avatars[me.id],
+      editingText: _editingComment?.text,
+      onCancelEdit: _cancelEditComment,
+      replyingToName: replying == null
+          ? null
+          : (_names[replying.authorId] ?? replying.authorId),
+      replyingToPreview: replying == null ? null : _replyPreview(replying),
+      onCancelReply: _cancelReply,
+      onAttachFile: () => unawaited(_onComposerAttach(ComposerAttach.file)),
+      notice: refusal == null
+          ? null
+          : ContentRefusedNotice(
+              refusal: refusal,
+              onReadRules: () => unawaited(showHouseRulesSheet(context)),
+            ),
+      onSubmit: ({required doc, required markdown, required plain}) async {
+        final editing = _editingComment;
+        if (editing != null) {
+          final ok = await _editComment(editing, markdown);
+          if (ok && mounted) {
+            setState(() => _editingComment = null);
+            _comment.clear();
+          }
+          return ok;
+        }
+        _comment.text = plain;
+        return _submitComment(doc);
+      },
     );
   }
 

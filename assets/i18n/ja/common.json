@@ -596,7 +596,12 @@
       "play": "ボイスメッセージを再生",
       "pause": "ボイスメッセージを一時停止",
       "position": "再生位置"
-    }
+    },
+    "addPlaceholder": "コメントを追加…",
+    "shortcutTip": "ヒント：{{key}} を押すとコメントできます。",
+    "editorPlaceholder": "コメントを入力。@ で誰かをメンションできます。",
+    "saveHint": "{{save}} で保存 · Esc でキャンセル",
+    "compose": "コメント"
   },
   "filePicker": {
     "images": "画像",
