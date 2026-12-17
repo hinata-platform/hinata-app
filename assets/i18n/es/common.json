@@ -5002,7 +5002,11 @@
     "disableTitle": "Desactivar la verificación en dos pasos",
     "disableSubtitle": "Introduce un código actual de 6 dígitos o uno de recuperación para desactivar la 2FA.",
     "disableButton": "Desactivar 2FA",
-    "digitLabel": "Dígito {{n}} de {{total}}"
+    "digitLabel": "Dígito {{n}} de {{total}}",
+    "useRecoveryCode": "Usar un código de recuperación",
+    "useAuthenticatorCode": "Usar el código de la app de autenticación",
+    "recoveryCodeLabel": "Código de recuperación",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "Configura tu cuenta",

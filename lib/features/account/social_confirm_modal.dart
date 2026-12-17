@@ -8,8 +8,8 @@ import '../sprint/modals/glass_modal.dart'
 import 'confirmation_field.dart';
 
 /// Asks for what confirms linking [provider] (HP-25, SPEC 6.6): the account's
-/// password, or for an account without one a code from the authenticator.
-/// Null when the person cancels.
+/// password, or for an account without one a code from the authenticator or
+/// a recovery code. Null when the person cancels.
 ///
 /// Asked before Apple's or Google's sheet opens: the server spends the
 /// provider's proof on the first attempt, so it has to travel together with
@@ -45,8 +45,7 @@ class _SocialConfirmBodyState extends State<SocialConfirmBody> {
 
   bool get _byPassword => widget.method == SocialConfirmMethod.password;
 
-  bool get _ready =>
-      _byPassword ? _password.text.isNotEmpty : _code.length == 6;
+  bool get _ready => _byPassword ? _password.text.isNotEmpty : _code.isNotEmpty;
 
   @override
   void dispose() {

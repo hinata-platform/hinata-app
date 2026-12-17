@@ -5002,7 +5002,11 @@
     "disableTitle": "تعطيل التحقق بخطوتين",
     "disableSubtitle": "أدخل رمزًا حاليًا من 6 أرقام أو رمز استرداد لإيقاف التحقق بخطوتين.",
     "disableButton": "تعطيل التحقق بخطوتين",
-    "digitLabel": "الرقم {{n}} من {{total}}"
+    "digitLabel": "الرقم {{n}} من {{total}}",
+    "useRecoveryCode": "استخدام رمز استرداد",
+    "useAuthenticatorCode": "استخدام رمز تطبيق المصادقة",
+    "recoveryCodeLabel": "رمز الاسترداد",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "إعداد حسابك",

@@ -5002,7 +5002,11 @@
     "disableTitle": "दो-कारक अक्षम करें",
     "disableSubtitle": "2FA बंद करने के लिए कोई मौजूदा 6-अंकीय कोड या रिकवरी कोड दर्ज करें।",
     "disableButton": "2FA अक्षम करें",
-    "digitLabel": "{{total}} में से अंक {{n}}"
+    "digitLabel": "{{total}} में से अंक {{n}}",
+    "useRecoveryCode": "रिकवरी कोड इस्तेमाल करें",
+    "useAuthenticatorCode": "ऑथेंटिकेटर ऐप का कोड इस्तेमाल करें",
+    "recoveryCodeLabel": "रिकवरी कोड",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "अपना खाता सेट अप करें",

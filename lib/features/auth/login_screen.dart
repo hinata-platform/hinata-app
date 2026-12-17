@@ -14,7 +14,7 @@ import '../../core/i18n/i18n.dart';
 import '../../core/models/core_models.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/theme/app_colors.dart';
-import '../account/twofa_modals.dart' show OtpInput;
+import '../account/second_factor_input.dart';
 import '../connect/server_switcher.dart';
 import '../legal/legal_links.dart';
 import '../sprint/modals/glass_modal.dart' show showGlassErrorToast;
@@ -85,7 +85,8 @@ class _LoginScreenState extends State<_LoginScreenBody>
   /// its buttons would start a flow the new server doesn't have.
   String? _providersServer;
 
-  /// The 2FA code typed during a login challenge.
+  /// The complete 2FA code typed during a login challenge: six digits or a
+  /// recovery code; empty while incomplete.
   String _otpCode = '';
 
   /// Id of the SSO provider currently launching, or null. Drives the per-button
@@ -253,6 +254,9 @@ class _LoginScreenState extends State<_LoginScreenBody>
             if (state.errorKey != null) {
               showGlassErrorToast(context, context.t(state.errorKey!));
             }
+            // The code entry starts empty on the next challenge; a code
+            // kept from this one must not enable its button.
+            if (state.mfaToken == null) _otpCode = '';
           },
           builder: (context, state) {
             if (state.status == AuthStatus.twoFactorRequired ||
@@ -561,10 +565,13 @@ class _LoginScreenState extends State<_LoginScreenBody>
             style: TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 24),
-          OtpInput(onChanged: (v) => _otpCode = v),
-          const SizedBox(height: 22),
+          SecondFactorInput(
+            onChanged: (v) => setState(() => _otpCode = v),
+            onSubmitted: _submitOtp,
+          ),
+          const SizedBox(height: 16),
           FilledButton(
-            onPressed: busy ? null : _submitOtp,
+            onPressed: busy || _otpCode.isEmpty ? null : _submitOtp,
             child: busy
                 ? SizedBox(
                     width: 22,
@@ -591,7 +598,10 @@ class _LoginScreenState extends State<_LoginScreenBody>
 
   void _submitOtp() {
     final code = _otpCode.trim();
-    if (code.length < 6) return;
+    if (code.isEmpty) return;
+    if (context.read<AuthBloc>().state.status == AuthStatus.authenticating) {
+      return;
+    }
     context.read<AuthBloc>().add(TwoFactorSubmitted(code));
   }
 

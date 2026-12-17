@@ -5002,7 +5002,11 @@
     "disableTitle": "停用双重验证",
     "disableSubtitle": "输入当前的 6 位验证码或一个恢复码以关闭双重验证。",
     "disableButton": "停用双重验证",
-    "digitLabel": "第 {{n}} 位，共 {{total}} 位"
+    "digitLabel": "第 {{n}} 位，共 {{total}} 位",
+    "useRecoveryCode": "使用恢复码",
+    "useAuthenticatorCode": "使用身份验证器中的验证码",
+    "recoveryCodeLabel": "恢复码",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "设置你的账户",

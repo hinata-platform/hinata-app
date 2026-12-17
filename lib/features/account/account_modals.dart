@@ -228,7 +228,8 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
   /// password, or for an account without one a code from the authenticator.
   SocialConfirmMethod? _method;
 
-  /// Bumped to give the code entry a fresh, empty state after a wrong code.
+  /// Bumped after a wrong answer, which is cleared: the field takes the
+  /// focus again.
   int _attempt = 0;
 
   @override
@@ -244,7 +245,7 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
           ? null
           : SocialConfirmation.password(_password.text),
     SocialConfirmMethod.totp =>
-      _code.length == 6 ? SocialConfirmation.totp(_code) : null,
+      _code.isEmpty ? null : SocialConfirmation.totp(_code),
     null => null,
   };
 
@@ -286,11 +287,17 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
       final method = refusal.methods.first;
       // The address field still holds the focus; let it go so the new
       // field can take it.
-      FocusManager.instance.primaryFocus?.unfocus();
+      if (!asked) FocusManager.instance.primaryFocus?.unfocus();
       setState(() {
         _method = method;
-        // Asked again although an answer went: say why.
+        // Asked again although an answer went: say why, and start the
+        // answer empty so the field takes the focus back.
         _error = asked ? context.t(f.message) : null;
+        if (asked) {
+          _password.clear();
+          _code = '';
+          _attempt++;
+        }
       });
       SemanticsService.sendAnnouncement(
         View.of(context),
@@ -330,7 +337,7 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
         ),
         const SizedBox(height: 10),
         ConfirmationField(
-          key: ValueKey(_attempt),
+          attempt: _attempt,
           method: method,
           password: _password,
           onChanged: () => setState(() {}),

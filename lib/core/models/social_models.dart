@@ -35,15 +35,16 @@ class NativeCredential extends Equatable {
 }
 
 /// How a link to Apple or Google is confirmed: the password, or for an account
-/// without one a code from the authenticator. The server also takes a
-/// recovery code there; the app does not ask for one: an account without its
-/// authenticator sets a password first.
+/// without one a second factor: a code from the authenticator or one of the
+/// recovery codes, both sent as [SocialConfirmation.totp].
 enum SocialConfirmMethod { password, totp }
 
 /// A fresh confirmation for linking, or for changing the sign-in address.
 class SocialConfirmation extends Equatable {
   const SocialConfirmation.password(String this.password) : totpCode = null;
 
+  /// Six digits from the authenticator, or a recovery code as typed: the
+  /// server takes either in `totpCode`.
   const SocialConfirmation.totp(String this.totpCode) : password = null;
 
   final String? password;

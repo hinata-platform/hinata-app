@@ -5002,7 +5002,11 @@
     "disableTitle": "Zwei-Faktor deaktivieren",
     "disableSubtitle": "Gib einen aktuellen 6-stelligen oder einen Wiederherstellungscode ein, um 2FA zu deaktivieren.",
     "disableButton": "2FA deaktivieren",
-    "digitLabel": "Ziffer {{n}} von {{total}}"
+    "digitLabel": "Ziffer {{n}} von {{total}}",
+    "useRecoveryCode": "Wiederherstellungscode verwenden",
+    "useAuthenticatorCode": "Code aus der Authenticator-App verwenden",
+    "recoveryCodeLabel": "Wiederherstellungscode",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "Konto einrichten",

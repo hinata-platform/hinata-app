@@ -13,7 +13,7 @@ import '../../core/i18n/i18n.dart';
 import '../../core/util/server_link.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/hive_loader.dart';
-import '../account/twofa_modals.dart' show OtpInput;
+import '../account/second_factor_input.dart';
 import 'auth_shell.dart';
 import 'auth_flow_cubit.dart';
 
@@ -56,9 +56,11 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
   /// Set once the server asked for the authenticator's code (HP-69): the
   /// link alone does not reset an account with a second factor.
   bool _askCode = false;
+
+  /// The complete code: six digits or a recovery code; empty while not.
   String _code = '';
 
-  /// Bumped to give the code entry a fresh, empty state after a wrong code.
+  /// Bumped after a wrong code: the entry starts empty and takes the focus.
   int _attempt = 0;
 
   @override
@@ -85,7 +87,7 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
   Future<void> _submit() async {
     if (_submitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (_askCode && _code.length < 6) return;
+    if (_askCode && _code.isEmpty) return;
     setState(() {
       _submitting = true;
       _error = null;
@@ -266,9 +268,10 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
                 style: TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 10),
-              OtpInput(
-                key: ValueKey(_attempt),
+              SecondFactorInput(
+                attempt: _attempt,
                 onChanged: (v) => setState(() => _code = v),
+                onSubmitted: _submit,
               ),
             ],
             if (_error != null) ...[
@@ -281,7 +284,7 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
             ],
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: _submitting || (_askCode && _code.length < 6)
+              onPressed: _submitting || (_askCode && _code.isEmpty)
                   ? null
                   : _submit,
               child: _submitting

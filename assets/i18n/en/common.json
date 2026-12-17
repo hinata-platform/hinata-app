@@ -5002,7 +5002,11 @@
     "disableTitle": "Disable two-factor",
     "disableSubtitle": "Enter a current 6-digit or recovery code to turn 2FA off.",
     "disableButton": "Disable 2FA",
-    "digitLabel": "Digit {{n}} of {{total}}"
+    "digitLabel": "Digit {{n}} of {{total}}",
+    "useRecoveryCode": "Use a recovery code",
+    "useAuthenticatorCode": "Use the authenticator code",
+    "recoveryCodeLabel": "Recovery code",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "Set up your account",

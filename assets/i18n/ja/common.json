@@ -5002,7 +5002,11 @@
     "disableTitle": "二要素認証を無効にする",
     "disableSubtitle": "二要素認証をオフにするには、現在の 6 桁のコードかリカバリーコードを入力してください。",
     "disableButton": "二要素認証を無効にする",
-    "digitLabel": "{{total}}桁中{{n}}桁目"
+    "digitLabel": "{{total}}桁中{{n}}桁目",
+    "useRecoveryCode": "リカバリーコードを使う",
+    "useAuthenticatorCode": "認証アプリのコードを使う",
+    "recoveryCodeLabel": "リカバリーコード",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "アカウントを設定",

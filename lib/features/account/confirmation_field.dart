@@ -5,14 +5,16 @@ import '../../core/i18n/i18n.dart';
 import '../../core/models/social_models.dart';
 import '../sprint/modals/glass_modal.dart'
     show GlassField, glassInputDecoration;
-import 'twofa_modals.dart' show OtpInput;
+import 'second_factor_input.dart';
 
 /// What confirms a step with what the account already has: its password, or
-/// for an account without one a code from the authenticator. Shared by
-/// linking Apple or Google (HP-25) and changing the address (HP-69).
+/// for an account without one a code from the authenticator or a recovery
+/// code. Shared by linking Apple or Google (HP-25) and changing the address
+/// (HP-69).
 ///
 /// Takes the focus when it appears, also when another field still holds it,
-/// so the keyboard goes where the next answer is typed.
+/// so the keyboard goes where the next answer is typed; again when the method
+/// changes and after a wrong answer ([attempt]).
 class ConfirmationField extends StatefulWidget {
   const ConfirmationField({
     super.key,
@@ -21,6 +23,7 @@ class ConfirmationField extends StatefulWidget {
     required this.onChanged,
     required this.onCode,
     required this.onSubmitted,
+    this.attempt = 0,
   });
 
   final SocialConfirmMethod method;
@@ -31,10 +34,15 @@ class ConfirmationField extends StatefulWidget {
   /// Called whenever the password changes, so the caller can enable its action.
   final VoidCallback onChanged;
 
-  /// The code typed so far (six digits once complete).
+  /// The code to send once complete, an empty string while it is not (see
+  /// [SecondFactorInput.onChanged]).
   final ValueChanged<String> onCode;
 
   final VoidCallback onSubmitted;
+
+  /// Bumped by the caller after a wrong answer, which it has cleared: the
+  /// field takes the focus again.
+  final int attempt;
 
   @override
   State<ConfirmationField> createState() => _ConfirmationFieldState();
@@ -47,11 +55,23 @@ class _ConfirmationFieldState extends State<ConfirmationField> {
   @override
   void initState() {
     super.initState();
-    if (widget.method == SocialConfirmMethod.password) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _focus.requestFocus();
-      });
+    _focusPasswordLater();
+  }
+
+  @override
+  void didUpdateWidget(ConfirmationField old) {
+    super.didUpdateWidget(old);
+    // A code entry that appears focuses itself, also after a wrong code.
+    if (old.method != widget.method || old.attempt != widget.attempt) {
+      _focusPasswordLater();
     }
+  }
+
+  void _focusPasswordLater() {
+    if (widget.method != SocialConfirmMethod.password) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
   }
 
   @override
@@ -63,7 +83,11 @@ class _ConfirmationFieldState extends State<ConfirmationField> {
   @override
   Widget build(BuildContext context) {
     if (widget.method == SocialConfirmMethod.totp) {
-      return OtpInput(onChanged: widget.onCode);
+      return SecondFactorInput(
+        attempt: widget.attempt,
+        onChanged: widget.onCode,
+        onSubmitted: widget.onSubmitted,
+      );
     }
     return GlassField(
       label: context.t('auth.password'),

@@ -5002,7 +5002,11 @@
     "disableTitle": "Отключение двухфакторной аутентификации",
     "disableSubtitle": "Введите текущий 6-значный код или код восстановления, чтобы отключить 2FA.",
     "disableButton": "Отключить 2FA",
-    "digitLabel": "Цифра {{n}} из {{total}}"
+    "digitLabel": "Цифра {{n}} из {{total}}",
+    "useRecoveryCode": "Ввести код восстановления",
+    "useAuthenticatorCode": "Ввести код из приложения-аутентификатора",
+    "recoveryCodeLabel": "Код восстановления",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "Настройка учётной записи",

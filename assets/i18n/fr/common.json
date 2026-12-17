@@ -5002,7 +5002,11 @@
     "disableTitle": "Désactiver la double authentification",
     "disableSubtitle": "Saisissez un code à 6 chiffres valide ou un code de récupération pour désactiver la 2FA.",
     "disableButton": "Désactiver la 2FA",
-    "digitLabel": "Chiffre {{n}} sur {{total}}"
+    "digitLabel": "Chiffre {{n}} sur {{total}}",
+    "useRecoveryCode": "Utiliser un code de récupération",
+    "useAuthenticatorCode": "Utiliser le code de l'application d'authentification",
+    "recoveryCodeLabel": "Code de récupération",
+    "recoveryCodeHint": "ABCDE-FGHIJ"
   },
   "invite": {
     "title": "Configurez votre compte",
