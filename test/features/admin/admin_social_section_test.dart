@@ -177,11 +177,17 @@ void main() {
 
     await tester.enterText(
       find.byType(TextFormField),
-      '@Example.org, uni.example  ',
+      '@Example.org, uni.example  max@mail.example',
     );
     await tester.pump();
 
-    expect(app(s)['socialAllowedDomains'], ['example.org', 'uni.example']);
+    // Only a leading @ goes; an address stays as typed, for the server to
+    // refuse, rather than turning silently into another domain.
+    expect(app(s)['socialAllowedDomains'], [
+      'example.org',
+      'uni.example',
+      'max@mail.example',
+    ]);
     expect(find.byType(OpenWayLine), findsNothing);
   });
 

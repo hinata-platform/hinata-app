@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hinata/core/api/api_client.dart';
 import 'package:hinata/core/blocs/auth_bloc.dart';
 import 'package:hinata/core/models/core_models.dart';
@@ -110,6 +111,54 @@ void main() {
     final event = auth.events.single as TwoFactorChallenged;
     expect(event.mfaToken, 'mfa-1');
   });
+
+  for (final twoFactor in [false, true]) {
+    testWidgets('from registration a sign-in goes on to '
+        '${twoFactor ? 'the second factor' : 'the app'}', (tester) async {
+      if (twoFactor) repo.result = LoginResult.twoFactor('mfa-2');
+      final cubit = SocialSignInCubit(
+        repository: repo,
+        client: _FakeClient(),
+        serverUrl: () => 'https://server.test',
+        routeOf: (_) => SocialRoute.native,
+        launchBrowser: (provider, {invite}) async => true,
+      );
+      addTearDown(cubit.close);
+      addTearDown(auth.close);
+      final router = GoRouter(
+        initialLocation: '/register',
+        routes: [
+          GoRoute(
+            path: '/register',
+            builder: (_, _) => Scaffold(
+              body: BlocProvider<AuthBloc>.value(
+                value: auth,
+                child: BlocProvider.value(
+                  value: cubit,
+                  child: const SocialSignInButtons(
+                    providers: ['apple'],
+                    title: SocialButtonTitle.signUp,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(path: '/dashboard', builder: (_, _) => const Text('home')),
+          GoRoute(path: '/login', builder: (_, _) => const Text('login')),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+      await tester.tap(find.byType(SocialSignInButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        twoFactor ? '/login' : '/dashboard',
+      );
+    });
+  }
 
   testWidgets('a refusal is a toast, not a sign-in', (tester) async {
     repo.failure = ApiFailure('sentence:refused', statusCode: 400);

@@ -325,12 +325,32 @@ void main() {
       ),
     ],
   );
+
+  blocTest<SocialLinksCubit, SocialLinksState>(
+    'an answer that does not parse frees the buttons again',
+    build: () {
+      repo.crash = const FormatException('not a status');
+      return build();
+    },
+    seed: () =>
+        SocialLinksState(status: SocialLinksStatus.ready, links: withApple),
+    act: (cubit) => cubit.unlink('apple'),
+    skip: 1,
+    expect: () => [
+      SocialLinksState(
+        status: SocialLinksStatus.ready,
+        links: withApple,
+        outcome: const SocialLinkFailed('auth.social.errors.socialFailed'),
+      ),
+    ],
+  );
 }
 
 class _FakeRepository implements SocialRepository {
   SocialLinks status = const SocialLinks();
   SocialLinks answer = const SocialLinks();
   ApiFailure? failure;
+  Object? crash;
   final linked = <(String, NativeCredential, SocialConfirmation?)>[];
   final completed = <(String, String, SocialConfirmation?)>[];
 
@@ -367,6 +387,7 @@ class _FakeRepository implements SocialRepository {
 
   @override
   Future<SocialLinks> unlink(String provider) async {
+    if (crash != null) throw crash!;
     if (failure != null) throw failure!;
     return answer;
   }

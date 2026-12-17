@@ -185,6 +185,8 @@ class SocialLinksCubit extends Cubit<SocialLinksState> {
       _refused(failure);
     } on FormatException {
       _failed(const SocialLinkFailed('auth.social.errors.socialUnavailable'));
+    } catch (_) {
+      _failed(const SocialLinkFailed('auth.social.errors.socialFailed'));
     }
   }
 
@@ -214,7 +216,17 @@ class SocialLinksCubit extends Cubit<SocialLinksState> {
   ) async {
     final code = back.code;
     final verifier = back.verifier;
-    if (code == null || verifier == null || state.busy != null) return;
+    if (code == null || verifier == null) return;
+    if (state.busy != null) {
+      // Confirmed while something else ran: say so rather than drop it.
+      emit(
+        state.copyWith(
+          outcome: () =>
+              const SocialLinkFailed('auth.social.errors.socialFailed'),
+        ),
+      );
+      return;
+    }
     emit(state.copyWith(busy: () => 'browser', outcome: () => null));
     try {
       final links = await _repository.completeLink(
@@ -228,6 +240,8 @@ class SocialLinksCubit extends Cubit<SocialLinksState> {
       _linked(added.isEmpty ? '' : added.first, links);
     } on ApiFailure catch (failure) {
       _refused(failure);
+    } catch (_) {
+      _failed(const SocialLinkFailed('auth.social.errors.socialFailed'));
     }
   }
 
@@ -246,6 +260,8 @@ class SocialLinksCubit extends Cubit<SocialLinksState> {
       );
     } on ApiFailure catch (failure) {
       _failed(SocialLinkFailed(failure.message));
+    } catch (_) {
+      _failed(const SocialLinkFailed('auth.social.errors.socialFailed'));
     }
   }
 

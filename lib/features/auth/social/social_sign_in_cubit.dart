@@ -163,6 +163,14 @@ class SocialSignInCubit extends Cubit<SocialSignInState> {
           outcome: SocialFailed('auth.social.errors.socialUnavailable'),
         ),
       );
+    } catch (_) {
+      // Anything else (a plugin, an answer that does not parse): the buttons
+      // must not stay locked.
+      emit(
+        const SocialSignInState(
+          outcome: SocialFailed('auth.social.errors.socialFailed'),
+        ),
+      );
     }
   }
 
