@@ -409,7 +409,7 @@
         },
         "blocked": {
           "linkNotAllowed": "Un compte existe déjà avec cette adresse. Il se connecte via l'authentification unique de votre organisation et ne peut pas être associé à {{provider}}.",
-          "confirmationUnavailable": "Un compte sans mot de passe existe déjà pour cette adresse. Connectez-vous comme d'habitude et définissez un mot de passe dans Réglages → Sécurité. Vous pourrez ensuite y associer {{provider}}."
+          "confirmationUnavailable": "Un compte sans mot de passe existe déjà pour cette adresse. Connectez-vous comme d'habitude et définissez un mot de passe dans Compte → E-mail et sécurité. Vous pourrez ensuite y associer {{provider}}."
         }
       }
     }
