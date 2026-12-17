@@ -676,9 +676,13 @@ class _CodeGatedActionState extends State<_CodeGatedAction> {
               top: BorderSide(color: AppColors.hairline.withValues(alpha: 0.6)),
             ),
           ),
-          child: Row(
+          // Wraps instead of overflowing when large text makes both buttons too wide.
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              const Spacer(),
               TextButton(
                 onPressed: _busy
                     ? null
@@ -687,7 +691,6 @@ class _CodeGatedActionState extends State<_CodeGatedAction> {
                   context.t(_result != null ? 'twofa.close' : 'common.cancel'),
                 ),
               ),
-              const SizedBox(width: 8),
               if (_result == null)
                 FilledButton.icon(
                   onPressed: _busy || _code.isEmpty ? null : _confirm,

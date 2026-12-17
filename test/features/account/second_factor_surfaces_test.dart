@@ -26,15 +26,6 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        // Raw keys in the square test font are far wider than any
-        // translation; half size keeps the management footer, whose buttons
-        // stay in a row, from overflowing for test reasons alone.
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(0.5)),
-          child: child!,
-        ),
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
