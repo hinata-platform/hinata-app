@@ -3423,27 +3423,49 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     _inlineInView.value = top + box.size.height > 0 && top < screen - 60;
   }
 
-  /// Scrolls the inline composer into view and opens it.
+  /// Opens the inline composer and scrolls it into view.
+  ///
+  /// The scroll runs after the open editor is laid out and has taken focus:
+  /// started earlier, the caret's own reveal cuts it short and the composer
+  /// stays at the bottom edge with only its toolbar showing.
   void openInlineComposer() {
-    final ctx = _inlineKey.currentContext;
-    if (ctx == null) return;
+    if (_inlineKey.currentContext == null) return;
     _inlineKey.currentState?.open();
-    unawaited(
-      Scrollable.ensureVisible(
-        ctx,
-        alignment: 0.2,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 380),
-        curve: Curves.easeOutCubic,
-      ),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _inlineKey.currentContext;
+        if (!mounted || ctx == null) return;
+        unawaited(
+          Scrollable.ensureVisible(
+            ctx,
+            alignment: 0.2,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 380),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      });
+      WidgetsBinding.instance.scheduleFrame();
+    });
   }
+
+  /// Set while the M key that will open the composer is held down. The
+  /// composer opens on key up, so the key press itself never reaches the
+  /// editor that has just taken focus.
+  bool _composeKeyDown = false;
 
   /// M opens the composer, as long as nothing else is being typed into.
   bool _onKey(KeyEvent event) {
+    if (event.logicalKey != LogicalKeyboardKey.keyM) return false;
+    if (_composeKeyDown) {
+      if (event is KeyUpEvent) {
+        _composeKeyDown = false;
+        if (mounted) openInlineComposer();
+      }
+      return true;
+    }
     if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.keyM ||
         !mounted ||
         composerFloats(context) ||
         _inlineKey.currentState == null ||
@@ -3461,7 +3483,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     }
     // Only for the issue in front: a route underneath must not react.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
-    openInlineComposer();
+    _composeKeyDown = true;
     return true;
   }
 
