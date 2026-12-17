@@ -512,6 +512,7 @@ class AppStorage {
         origin: pending['origin'] as String?,
         account: pending['account'] as String?,
         provider: pending['provider'] as String?,
+        email: pending['email'] as String?,
       );
     } catch (_) {
       return null;
@@ -525,6 +526,7 @@ class AppStorage {
     String? origin,
     String? account,
     String? provider,
+    String? email,
   }) => _prefs.setString(
     _kSsoPending,
     jsonEncode({
@@ -534,6 +536,7 @@ class AppStorage {
       'origin': ?origin,
       'account': ?account,
       'provider': ?provider,
+      'email': ?email,
     }),
   );
 
@@ -644,13 +647,15 @@ class AppStorage {
 ///
 /// [account] is the id of the account a link was started from: its way back
 /// belongs to that account only, not to whoever is signed in by then.
-/// [provider] is Apple or Google for a sign-in with them.
+/// [provider] is Apple or Google for a sign-in with them. [email] is the new
+/// address an address change waits to send once the sign-in confirms it.
 typedef PendingSso = ({
   String verifier,
   String kind,
   String? origin,
   String? account,
   String? provider,
+  String? email,
 });
 
 /// What a [PendingSso] went to.
@@ -663,4 +668,8 @@ abstract final class PendingSsoKind {
 
   /// Linking Apple or Google from inside an account.
   static const socialLink = 'socialLink';
+
+  /// Signing in again with Apple or Google to confirm an address change
+  /// (HP-77).
+  static const emailConfirm = 'emailConfirm';
 }

@@ -64,6 +64,7 @@ Future<bool> launchSocial(
   String? invite,
   bool link = false,
   String? account,
+  String? confirmEmail,
 }) async {
   final uri = await prepareSocial(
     storage,
@@ -71,6 +72,7 @@ Future<bool> launchSocial(
     invite: invite,
     link: link,
     account: account,
+    confirmEmail: confirmEmail,
   );
   if (kIsWeb) return launchUrl(uri, webOnlyWindowName: '_self');
   // Without a browser that offers Custom Tabs, Android would fall back to a
@@ -93,15 +95,25 @@ Future<Uri> prepareSocial(
   String? invite,
   bool link = false,
   String? account,
+  String? confirmEmail,
 }) async {
+  // Confirming an address change runs as a link does: the server hands back a
+  // code only this account redeems, with the verifier kept here (HP-77).
+  final confirming = confirmEmail != null;
+  link = link || confirming;
   final serverUrl = storage.serverUrl ?? '';
   final verifier = newSsoVerifier();
   await storage.setPendingSsoVerifier(
     verifier,
-    kind: link ? PendingSsoKind.socialLink : PendingSsoKind.social,
+    kind: confirming
+        ? PendingSsoKind.emailConfirm
+        : link
+        ? PendingSsoKind.socialLink
+        : PendingSsoKind.social,
     origin: serverOrigin(serverUrl),
     account: link ? account : null,
     provider: provider,
+    email: confirmEmail,
   );
   final start = Uri.parse(
     '${serverUrl.replaceAll(RegExp(r'/+$'), '')}'

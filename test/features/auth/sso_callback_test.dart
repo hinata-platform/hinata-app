@@ -188,6 +188,7 @@ void main() {
         origin: 'https://server.test',
       );
       socialLinkReturns.value = null;
+      emailConfirmReturns.value = null;
     });
 
     String? errorOf(GoRouter router) => router
@@ -474,6 +475,40 @@ void main() {
       expect(location(router), '/settings');
       expect(socialLinkReturns.value!.error, 'cancelled');
       expect(socialLinkReturns.value!.code, isNull);
+    });
+
+    testWidgets('a sign-in for an address change goes back with the address', (
+      tester,
+    ) async {
+      await storage.setPendingSsoVerifier(
+        _verifier,
+        kind: PendingSsoKind.emailConfirm,
+        origin: 'https://server.test',
+        account: 'acc-1',
+        email: 'new@example.org',
+      );
+      var exchanged = 0;
+      final router = await pumpCallback(
+        tester,
+        _FakeAuthRepository(
+          onExchange: () {
+            exchanged++;
+            return (access: 'a', refresh: 'r');
+          },
+        ),
+        link: '/auth-callback?code=ec1&link=1&iss=https%3A%2F%2Fserver.test',
+      );
+      await advance(tester);
+      expect(exchanged, 0);
+      expect(location(router), '/settings');
+      // Not a link: the security section's own way back stays empty.
+      expect(socialLinkReturns.value, isNull);
+      final back = emailConfirmReturns.value!;
+      expect(back.code, 'ec1');
+      expect(back.verifier, _verifier);
+      expect(back.account, 'acc-1');
+      expect(back.email, 'new@example.org');
+      expect(storage.pendingSsoVerifier(), isNull);
     });
   });
 

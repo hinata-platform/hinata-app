@@ -4788,6 +4788,8 @@
       "sentToast": "Bestätigungslink an deine neue Adresse gesendet",
       "confirmPassword": "Bestätige die Änderung mit deinem Passwort.",
       "confirmCode": "Bestätige die Änderung mit einem Code aus deiner Authenticator-App.",
+      "confirmSocial": "Bestätige die Änderung, indem du dich erneut anmeldest.",
+      "noSignInHere": "Die Anmeldung, mit der du die Änderung bestätigst, gibt es in dieser Version der App nicht. Ändere deine Adresse in hinata auf einem anderen Gerät.",
       "unchanged": "Das ist bereits deine Adresse."
     },
     "passwordModal": {

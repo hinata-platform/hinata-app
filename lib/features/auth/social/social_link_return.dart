@@ -5,7 +5,13 @@ import 'package:flutter/foundation.dart';
 /// not happen.
 @immutable
 class SocialLinkReturn {
-  const SocialLinkReturn({this.code, this.verifier, this.account, this.error});
+  const SocialLinkReturn({
+    this.code,
+    this.verifier,
+    this.account,
+    this.error,
+    this.email,
+  });
 
   final String? code;
   final String? verifier;
@@ -18,6 +24,10 @@ class SocialLinkReturn {
   /// The reason from the way back (`cancelled`, `socialFailed`, …), or an app
   /// reason such as `auth.social.wrongServer`.
   final String? error;
+
+  /// For a sign-in that confirms an address change (HP-77): the new address,
+  /// to send once it is back.
+  final String? email;
 }
 
 /// Hands a [SocialLinkReturn] from the callback screen to the account's
@@ -25,3 +35,8 @@ class SocialLinkReturn {
 /// then clears it. Held in memory only: a link that a restart interrupts is
 /// started again.
 final socialLinkReturns = ValueNotifier<SocialLinkReturn?>(null);
+
+/// Hands the way back from signing in again to confirm an address change
+/// (HP-77) to the account screen, which sends the change with it and then
+/// clears it. Held in memory only, like [socialLinkReturns].
+final emailConfirmReturns = ValueNotifier<SocialLinkReturn?>(null);

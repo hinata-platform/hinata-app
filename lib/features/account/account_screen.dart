@@ -17,6 +17,9 @@ import '../../core/blocs/tint_cubit.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/models/account_models.dart';
 import '../../core/models/core_models.dart' show PlatformFlags;
+import '../../core/platform/native_social_client.dart';
+import '../../core/repositories/social_repository.dart';
+import '../../core/storage/app_storage.dart';
 import '../../core/notifications/fcm_service.dart'
     show pushSupportedOnThisPlatform;
 import '../../core/responsive/responsive.dart';
@@ -34,6 +37,8 @@ import '../connect/server_switcher.dart';
 import '../legal/legal_links.dart';
 import '../sprint/modals/glass_modal.dart' show showGlassToast, GlassToastKind;
 import '../shell/page_chrome.dart';
+import '../auth/social/social_link_return.dart';
+import '../auth/social/social_models.dart' show socialRouter;
 import 'account_cubit.dart';
 import 'account_modals.dart';
 import 'account_widgets.dart';
@@ -51,6 +56,7 @@ import 'time_preferences_section.dart';
 import 'pat_section.dart';
 import 'shift_feed_section.dart';
 import 'social_links_section.dart';
+import 'social_reconfirm.dart';
 import 'twofa_modals.dart';
 import 'package:hinata/core/widgets/user_pronouns.dart';
 import '../../core/theme/app_type.dart';
@@ -213,6 +219,7 @@ class _AccountScreenState extends State<_AccountBody> {
   @override
   void initState() {
     super.initState();
+    emailConfirmReturns.addListener(_onEmailConfirmReturn);
     _load();
   }
 
@@ -228,6 +235,7 @@ class _AccountScreenState extends State<_AccountBody> {
 
   @override
   void dispose() {
+    emailConfirmReturns.removeListener(_onEmailConfirmReturn);
     _prefsDebounce?.cancel();
     super.dispose();
   }
@@ -261,6 +269,13 @@ class _AccountScreenState extends State<_AccountBody> {
         _prefs = (results[0] as Me).notificationPreferences;
         _loading = false;
       });
+      // A sign-in that confirms an address change may have come back before
+      // the account was there to send it for.
+      if (emailConfirmReturns.value != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _onEmailConfirmReturn(),
+        );
+      }
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
@@ -381,9 +396,28 @@ class _AccountScreenState extends State<_AccountBody> {
     }
   }
 
-  Future<void> _changeEmail() async {
+  /// Signs in again with Apple or Google for [me]'s address change (HP-77).
+  SocialReconfirm _reconfirm(Me me) => SocialReconfirm(
+    repository: context.read<SocialRepository>(),
+    client: context.read<NativeSocialClient>(),
+    storage: context.read<AppStorage>(),
+    routeOf: socialRouter(
+      officialBuild: context.read<AppConfigBloc>().state.officialBuild,
+    ),
+    accountId: me.id,
+  );
+
+  Future<void> _changeEmail({SocialLinkReturn? back}) async {
+    final me = _me;
+    if (me == null) return;
     final toast = context.t('account.emailModal.sentToast');
-    final outcome = await showChangeEmail(context, _account, _me!);
+    final outcome = await showChangeEmail(
+      context,
+      _account,
+      me,
+      reconfirm: _reconfirm(me),
+      back: back,
+    );
     if (!mounted) return;
     switch (outcome) {
       case EmailChangeOutcome.sent:
@@ -391,9 +425,21 @@ class _AccountScreenState extends State<_AccountBody> {
         _load();
       case EmailChangeOutcome.setPassword:
         await _resetPassword();
-      case null:
+      case EmailChangeOutcome.signingIn || null:
         break;
     }
+  }
+
+  /// A sign-in begun in the browser to confirm an address change is back:
+  /// the dialog opens again with the address and sends it (HP-77).
+  Future<void> _onEmailConfirmReturn() async {
+    final back = emailConfirmReturns.value;
+    // While the account still loads, [_load] takes it once it is there.
+    if (back == null || !mounted || _me == null) return;
+    emailConfirmReturns.value = null;
+    // Started by another account on this device: not this person's to send.
+    if (back.account != _me!.id) return;
+    await _changeEmail(back: back);
   }
 
   Future<void> _resetPassword() async {

@@ -4788,6 +4788,8 @@
       "sentToast": "Verification link sent to your new address",
       "confirmPassword": "Confirm the change with your password.",
       "confirmCode": "Confirm the change with a code from your authenticator app.",
+      "confirmSocial": "Confirm the change by signing in again.",
+      "noSignInHere": "The sign-in that confirms this change is not available in this version of the app. Change your address in hinata on another device.",
       "unchanged": "That is already your address."
     },
     "passwordModal": {

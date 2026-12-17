@@ -4788,6 +4788,8 @@
       "sentToast": "验证链接已发送到你的新地址",
       "confirmPassword": "请用你的密码确认此更改。",
       "confirmCode": "请用身份验证器应用中的验证码确认此更改。",
+      "confirmSocial": "请重新登录以确认此更改。",
+      "noSignInHere": "此版本的应用不提供用于确认此更改的登录方式。请在其他设备上的 hinata 中更改你的地址。",
       "unchanged": "这已经是你的地址。"
     },
     "passwordModal": {
