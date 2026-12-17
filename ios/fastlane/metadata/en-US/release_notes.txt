@@ -1,6 +1,7 @@
-• Better accessibility: stronger contrast, larger touch targets, screen reader labels
-• Text stays readable at twice the size, nothing gets cut off
-• Calmer type with one consistent scale across the app
-• Settings, organisation and admin pages share one layout and show one section at a time
-• Report sick days straight from the absences page
-• Smoother glass effects and several smaller fixes
+• Sign in with a social account, if your server offers it
+• Link a social sign-in to the account you already have, after your password and second factor
+• Changing your email address asks for your password or second factor first
+• A password reset asks for your second factor, if you use one
+• Notifications open exactly the item they are about
+• Cards in the new glass look
+• Smaller fixes and improvements

@@ -1,0 +1,7 @@
+• Anmeldung mit Social Sign-In, wenn dein Server es anbietet
+• Social Sign-In mit deinem bestehenden Konto verknüpfen, nach Passwort und zweitem Faktor
+• Neue E-Mail-Adresse erst nach Passwort oder zweitem Faktor
+• Passwort-Reset fragt nach dem zweiten Faktor, falls eingerichtet
+• Benachrichtigungen öffnen genau den Eintrag, um den es geht
+• Karten im neuen Glas-Look
+• Kleinere Korrekturen und Verbesserungen
