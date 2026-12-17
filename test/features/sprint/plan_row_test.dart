@@ -22,6 +22,7 @@ void main() {
   Future<({List<String> calls})> pump(
     WidgetTester tester, {
     double textScale = 1,
+    List<PlanMoveTarget> moveTargets = const [],
   }) async {
     final calls = <String>[];
     tester.view
@@ -47,6 +48,8 @@ void main() {
                 onToggleSelect: () => calls.add('select'),
                 onOpen: () => calls.add('open'),
                 onEstimate: () => calls.add('estimate'),
+                moveTargets: moveTargets,
+                onMoveTo: (to) => calls.add('move:${to ?? 'backlog'}'),
               ),
             ),
           ),
@@ -100,6 +103,29 @@ void main() {
     await tester.tap(find.text('sprint.estimate.title'));
     await settle(tester);
     expect(calls, ['estimate']);
+  });
+
+  testWidgets('its menu moves it into a sprint, never where it already is', (
+    tester,
+  ) async {
+    final (:calls) = await pump(
+      tester,
+      moveTargets: const [
+        (sprintId: 's1', name: 'Sprint 1'),
+        (sprintId: null, name: 'Backlog'),
+      ],
+    );
+
+    await tester.longPress(find.text(issue.title));
+    await settle(tester);
+    await tester.tap(find.text('sprint.moveTo'));
+    await settle(tester);
+
+    // The issue sits in the backlog, so only the sprint is offered.
+    expect(find.text('Backlog'), findsNothing);
+    await tester.tap(find.text('Sprint 1'));
+    await settle(tester);
+    expect(calls, ['move:s1']);
   });
 
   testWidgets('keeps one line at twice the text size', (tester) async {

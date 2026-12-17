@@ -4171,7 +4171,7 @@
     "dragHere": "Drag issues here to plan this sprint, or add one below.",
     "backlogEmpty": "Nothing in the backlog yet.",
     "noMatches": "Nothing matches “{{query}}”.",
-    "moveTo": "Move to…",
+    "moveTo": "Move to",
     "noActive": "No active sprint",
     "noActiveSub": "Start a sprint from the Planning tab to run the board.",
     "noInsights": "Start a sprint to see its insights.",
@@ -4215,7 +4215,8 @@
     "expand": "Expand",
     "selectIssue": "Select {{issue}}",
     "doneOfCommitted": "done of committed",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "Touch and hold an issue and choose “Move to”, or add one below."
   },
   "teams": {
     "avatar": {

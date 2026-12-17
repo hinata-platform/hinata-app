@@ -10,9 +10,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../time/budget/sprint_budget.dart';
 import '../../core/widgets/glass_bulk_bar.dart';
+import '../../core/widgets/glass_popup_menu.dart';
 import '../../core/widgets/hive_widgets.dart';
 import '../../core/widgets/read_on_trigger.dart' show ReadOnTrigger;
-import '../search/search_tokens.dart';
 import '../board/issue_quick_create.dart';
 import 'planning/sprint_planning_cubit.dart';
 import 'sprint_format.dart';
@@ -100,6 +100,10 @@ class SprintPlanningSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gutter = context.pageGutter;
+    final moveTargets = <PlanMoveTarget>[
+      for (final s in sprints) (sprintId: s.id, name: s.name),
+      (sprintId: null, name: context.t('sprint.backlog')),
+    ];
     return Stack(
       children: [
         CustomScrollView(
@@ -132,6 +136,8 @@ class SprintPlanningSurface extends StatelessWidget {
                       onOpenIssue: onOpenIssue,
                       onEstimate: onEstimate,
                       onAccept: (issue) => onMoveToSprint(issue, s.id),
+                      moveTargets: moveTargets,
+                      onMoveTo: onMoveToSprint,
                       // A read of the whole planning answers for every sprint
                       // anew, so none reads on meanwhile.
                       onLoadMore: planning.refreshing
@@ -179,6 +185,8 @@ class SprintPlanningSurface extends StatelessWidget {
                       onOpenIssue: onOpenIssue,
                       onEstimate: onEstimate,
                       onAccept: (issue) => onMoveToSprint(issue, null),
+                      moveTargets: moveTargets,
+                      onMoveTo: onMoveToSprint,
                       quickCreate: quickCreateSeed(null),
                       onCreated: onCreated,
                       onPage: onPage,
@@ -225,6 +233,8 @@ class _SprintGroup extends StatefulWidget {
     required this.onOpenIssue,
     required this.onEstimate,
     required this.onAccept,
+    required this.moveTargets,
+    required this.onMoveTo,
     this.onLoadMore,
     required this.quickCreate,
     required this.onCreated,
@@ -244,6 +254,10 @@ class _SprintGroup extends StatefulWidget {
   final void Function(Issue) onOpenIssue;
   final void Function(Issue) onEstimate;
   final void Function(Issue) onAccept;
+
+  /// Where a row's menu can move its issue, and the move itself.
+  final List<PlanMoveTarget> moveTargets;
+  final void Function(Issue, String?) onMoveTo;
 
   /// Reads the sprint's next page. Null while the whole planning is read
   /// again.
@@ -331,7 +345,14 @@ class _SprintGroupState extends State<_SprintGroup> {
                 child: _part(
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: _EmptyDropHint(text: context.t('sprint.dragHere')),
+                    child: _EmptyDropHint(
+                      // A touch screen does not drag a row; its menu moves it.
+                      text: context.t(
+                        _isTouch(context)
+                            ? 'sprint.dragHereTouch'
+                            : 'sprint.dragHere',
+                      ),
+                    ),
                   ),
                 ),
               )
@@ -366,6 +387,8 @@ class _SprintGroupState extends State<_SprintGroup> {
                         onToggleSelect: () => widget.onToggleSelect(issue.id),
                         onOpen: () => widget.onOpenIssue(issue),
                         onEstimate: () => widget.onEstimate(issue),
+                        moveTargets: widget.moveTargets,
+                        onMoveTo: (to) => widget.onMoveTo(issue, to),
                       ),
                     ),
                   );
@@ -603,6 +626,8 @@ class _BacklogGroup extends StatefulWidget {
     required this.onOpenIssue,
     required this.onEstimate,
     required this.onAccept,
+    required this.moveTargets,
+    required this.onMoveTo,
     required this.quickCreate,
     required this.onCreated,
     required this.onPage,
@@ -622,6 +647,10 @@ class _BacklogGroup extends StatefulWidget {
   final void Function(Issue) onOpenIssue;
   final void Function(Issue) onEstimate;
   final void Function(Issue) onAccept;
+
+  /// Where a row's menu can move its issue, and the move itself.
+  final List<PlanMoveTarget> moveTargets;
+  final void Function(Issue, String?) onMoveTo;
   final IssueQuickCreateSeed quickCreate;
   final ValueChanged<Issue> onCreated;
   final ValueChanged<int> onPage;
@@ -752,6 +781,8 @@ class _BacklogGroupState extends State<_BacklogGroup> {
                                   widget.onToggleSelect(issue.id),
                               onOpen: () => widget.onOpenIssue(issue),
                               onEstimate: () => widget.onEstimate(issue),
+                              moveTargets: widget.moveTargets,
+                              onMoveTo: (to) => widget.onMoveTo(issue, to),
                             ),
                           ),
                       if (widget.pages > 1)
@@ -773,6 +804,14 @@ class _BacklogGroupState extends State<_BacklogGroup> {
   }
 }
 
+/// Whether rows here are moved from their menu rather than dragged.
+bool _isTouch(BuildContext context) => switch (Theme.of(context).platform) {
+  TargetPlatform.iOS ||
+  TargetPlatform.android ||
+  TargetPlatform.fuchsia => true,
+  _ => false,
+};
+
 /// Wraps a [PlanRow] in a [Draggable] so it can be dragged between containers.
 class _DraggableRow extends StatelessWidget {
   const _DraggableRow({
@@ -784,6 +823,8 @@ class _DraggableRow extends StatelessWidget {
     required this.onToggleSelect,
     required this.onOpen,
     required this.onEstimate,
+    required this.moveTargets,
+    required this.onMoveTo,
   });
 
   final Issue issue;
@@ -794,6 +835,8 @@ class _DraggableRow extends StatelessWidget {
   final VoidCallback onToggleSelect;
   final VoidCallback onOpen;
   final VoidCallback onEstimate;
+  final List<PlanMoveTarget> moveTargets;
+  final ValueChanged<String?> onMoveTo;
 
   @override
   Widget build(BuildContext context) {
@@ -806,15 +849,13 @@ class _DraggableRow extends StatelessWidget {
       onToggleSelect: onToggleSelect,
       onOpen: onOpen,
       onEstimate: onEstimate,
+      moveTargets: moveTargets,
+      onMoveTo: onMoveTo,
     );
     // Touch platforms get no drag — it fights the scroll gesture. Sprint
-    // assignment happens via multi-select + bulk move or the detail sheet.
-    final platform = Theme.of(context).platform;
-    final isTouch =
-        platform == TargetPlatform.iOS ||
-        platform == TargetPlatform.android ||
-        platform == TargetPlatform.fuchsia;
-    if (isTouch) return row;
+    // assignment happens through the row's menu (long press), multi-select
+    // and the bulk bar, or the detail sheet.
+    if (_isTouch(context)) return row;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -999,10 +1040,34 @@ class _BulkBar extends StatelessWidget {
   final void Function(String?) onMove;
   final VoidCallback onClose;
 
+  /// The sprints and the backlog in the glass menu, out of the button that
+  /// opened it.
+  Future<void> _pickTarget(BuildContext context, Rect anchor) async {
+    const backlog = '__backlog';
+    final chosen = await showGlassMenu<String>(
+      context: context,
+      anchorRect: anchor,
+      items: [
+        for (final s in sprints)
+          GlassMenuItem(
+            value: s.id,
+            label: s.name,
+            leading: const Icon(LucideIcons.zap, size: 16),
+          ),
+        GlassMenuItem(
+          value: backlog,
+          label: context.t('sprint.backlog'),
+          leading: const Icon(LucideIcons.inbox, size: 16),
+          dividerAbove: sprints.isNotEmpty,
+        ),
+      ],
+    );
+    if (chosen == null) return;
+    onMove(chosen == backlog ? null : chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final tokens = SearchTokens.of(dark ? Brightness.dark : Brightness.light);
     return GlassBulkBar(
       countLabel: context.t(
         'sprint.selectedCount',
@@ -1010,40 +1075,11 @@ class _BulkBar extends StatelessWidget {
       ),
       onClear: onClose,
       actions: [
-        Container(
-          decoration: BoxDecoration(
-            color: tokens.field,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: tokens.hairline),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              hint: Text(
-                context.t('sprint.moveTo'),
-                style: TextStyle(
-                  color: tokens.inkSoft,
-                  fontSize: AppType.label,
-                ),
-              ),
-              dropdownColor: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppTheme.radiusPopover),
-              isDense: true,
-              iconEnabledColor: tokens.inkSoft,
-              style: TextStyle(color: tokens.ink, fontSize: AppType.label),
-              items: [
-                for (final s in sprints)
-                  DropdownMenuItem(value: s.id, child: Text(s.name)),
-                DropdownMenuItem(
-                  value: '__backlog',
-                  child: Text(context.t('sprint.backlog')),
-                ),
-              ],
-              onChanged: (v) {
-                if (v != null) onMove(v == '__backlog' ? null : v);
-              },
-            ),
-          ),
+        GlassBulkAction(
+          icon: LucideIcons.arrowRightLeft,
+          label: context.t('sprint.moveTo'),
+          menu: true,
+          onTapAt: (anchor) => _pickTarget(context, anchor),
         ),
       ],
     );

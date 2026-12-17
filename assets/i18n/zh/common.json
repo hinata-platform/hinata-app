@@ -4171,7 +4171,7 @@
     "dragHere": "将事项拖到这里来规划该迭代，或在下方添加。",
     "backlogEmpty": "待办列表还是空的。",
     "noMatches": "没有与“{{query}}”匹配的内容。",
-    "moveTo": "移动到…",
+    "moveTo": "移动到",
     "noActive": "没有进行中的迭代",
     "noActiveSub": "在“规划”标签页启动一个迭代即可使用该看板。",
     "noInsights": "启动一个迭代后即可查看分析。",
@@ -4215,7 +4215,8 @@
     "expand": "展开",
     "selectIssue": "选择 {{issue}}",
     "doneOfCommitted": "完成 / 承诺",
-    "shortName": "冲刺{{n}}"
+    "shortName": "冲刺{{n}}",
+    "dragHereTouch": "长按事项并选择“移动到”，或在下方添加。"
   },
   "teams": {
     "avatar": {

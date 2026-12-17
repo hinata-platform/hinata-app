@@ -13,10 +13,16 @@ import '../../../core/widgets/user_pronouns.dart';
 import '../../../core/theme/app_type.dart';
 import '../../issues/issue_card_menu.dart';
 
+/// A place an issue can be planned into: a sprint, or the backlog for a null
+/// [sprintId].
+typedef PlanMoveTarget = ({String? sprintId, String name});
+
 /// One draggable issue row in the planning surface, on the frosted face of the
 /// board's cards: select check · type glyph · id · title · first tag ·
 /// priority · points badge (tap → poker) · assignee. Drops the tag chip on
-/// phones to avoid overflow. A long press or a right click opens its options.
+/// phones to avoid overflow. A long press or a right click opens its options,
+/// the move into another sprint or the backlog first: on a touch screen the
+/// row does not drag, so the menu is where it moves from.
 class PlanRow extends StatelessWidget {
   const PlanRow({
     super.key,
@@ -25,6 +31,8 @@ class PlanRow extends StatelessWidget {
     required this.onToggleSelect,
     required this.onOpen,
     required this.onEstimate,
+    this.moveTargets = const [],
+    this.onMoveTo,
     this.assigneeName,
     this.assigneeAvatar,
     this.assigneePronouns,
@@ -43,7 +51,31 @@ class PlanRow extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onEstimate;
 
+  /// Every sprint and the backlog, in the order the surface shows them; the
+  /// one the issue is in is left out of the menu.
+  final List<PlanMoveTarget> moveTargets;
+
+  /// Moves the issue into the sprint with this id, or the backlog for null.
+  final ValueChanged<String?>? onMoveTo;
+
   List<IssueCardAction> _actions(BuildContext context) => [
+    if (onMoveTo case final move?)
+      if (moveTargets.where((t) => t.sprintId != issue.sprintId).toList()
+          case final targets when targets.isNotEmpty)
+        IssueCardAction(
+          label: context.t('sprint.moveTo'),
+          icon: LucideIcons.arrowRightLeft,
+          children: [
+            for (final target in targets)
+              IssueCardAction(
+                label: target.name,
+                icon: target.sprintId == null
+                    ? LucideIcons.inbox
+                    : LucideIcons.zap,
+                onSelected: () => move(target.sprintId),
+              ),
+          ],
+        ),
     IssueCardAction(
       label: context.t('sprint.estimate.title'),
       icon: LucideIcons.gauge,

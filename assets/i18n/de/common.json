@@ -4171,7 +4171,7 @@
     "dragHere": "Vorgänge hierher ziehen, um den Sprint zu planen, oder unten hinzufügen.",
     "backlogEmpty": "Noch nichts im Backlog.",
     "noMatches": "Nichts passt zu „{{query}}“.",
-    "moveTo": "Verschieben nach…",
+    "moveTo": "Verschieben nach",
     "noActive": "Kein aktiver Sprint",
     "noActiveSub": "Starte einen Sprint im Tab „Planung“, um das Board zu nutzen.",
     "noInsights": "Starte einen Sprint, um die Auswertung zu sehen.",
@@ -4215,7 +4215,8 @@
     "expand": "Ausklappen",
     "selectIssue": "{{issue}} auswählen",
     "doneOfCommitted": "erledigt von committed",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "Halte einen Vorgang gedrückt und wähle „Verschieben nach“, oder füge unten einen hinzu."
   },
   "teams": {
     "avatar": {

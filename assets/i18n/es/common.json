@@ -4171,7 +4171,7 @@
     "dragHere": "Arrastra incidencias hasta aquí para planificar este sprint, o añade una abajo.",
     "backlogEmpty": "Todavía no hay nada en el backlog.",
     "noMatches": "Nada coincide con «{{query}}».",
-    "moveTo": "Mover a…",
+    "moveTo": "Mover a",
     "noActive": "Ningún sprint activo",
     "noActiveSub": "Inicia un sprint desde la pestaña Planificación para usar el tablero.",
     "noInsights": "Inicia un sprint para ver su análisis.",
@@ -4215,7 +4215,8 @@
     "expand": "Desplegar",
     "selectIssue": "Seleccionar {{issue}}",
     "doneOfCommitted": "hechos de comprometidos",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "Mantén pulsada una incidencia y elige «Mover a», o añade una abajo."
   },
   "teams": {
     "avatar": {

@@ -4171,7 +4171,7 @@
     "dragHere": "課題をここにドラッグしてスプリントを計画するか、下から追加してください。",
     "backlogEmpty": "バックログにはまだ何もありません。",
     "noMatches": "「{{query}}」に一致する項目はありません。",
-    "moveTo": "移動先…",
+    "moveTo": "移動先",
     "noActive": "進行中のスプリントはありません",
     "noActiveSub": "計画タブからスプリントを開始すると、ボードが動き出します。",
     "noInsights": "スプリントを開始すると分析が表示されます。",
@@ -4215,7 +4215,8 @@
     "expand": "展開",
     "selectIssue": "{{issue}} を選択",
     "doneOfCommitted": "完了 / コミット",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "課題を長押しして「移動先」を選ぶか、下で追加してください。"
   },
   "projectSettings": {
     "avatar": {

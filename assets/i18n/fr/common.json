@@ -4171,7 +4171,7 @@
     "dragHere": "Faites glisser des tickets ici pour planifier ce sprint, ou ajoutez-en un ci-dessous.",
     "backlogEmpty": "Le backlog est encore vide.",
     "noMatches": "Aucun résultat pour « {{query}} ».",
-    "moveTo": "Déplacer vers…",
+    "moveTo": "Déplacer vers",
     "noActive": "Aucun sprint en cours",
     "noActiveSub": "Démarrez un sprint depuis l'onglet Planification pour faire vivre le tableau.",
     "noInsights": "Démarrez un sprint pour voir ses analyses.",
@@ -4215,7 +4215,8 @@
     "expand": "Déployer",
     "selectIssue": "Sélectionner {{issue}}",
     "doneOfCommitted": "faits sur engagés",
-    "shortName": "S{{n}}"
+    "shortName": "S{{n}}",
+    "dragHereTouch": "Maintenez un ticket appuyé et choisissez « Déplacer vers », ou ajoutez-en un ci-dessous."
   },
   "teams": {
     "avatar": {
