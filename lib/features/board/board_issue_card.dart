@@ -167,7 +167,7 @@ class BoardIssueCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: AppTheme.fontMono,
-                          fontSize: 11.5,
+                          fontSize: AppType.caption,
                           fontWeight: FontWeight.w500,
                           color: AppColors.inkSoft,
                         ),
