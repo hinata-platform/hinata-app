@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart' show TextInput;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import '../../core/i18n/i18n.dart';
 import '../../core/util/server_link.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/hive_loader.dart';
+import '../account/twofa_modals.dart' show OtpInput;
 import 'auth_shell.dart';
 import 'auth_flow_cubit.dart';
 
@@ -51,6 +53,14 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
   bool _obscure = true;
   String? _error;
 
+  /// Set once the server asked for the authenticator's code (HP-69): the
+  /// link alone does not reset an account with a second factor.
+  bool _askCode = false;
+  String _code = '';
+
+  /// Bumped to give the code entry a fresh, empty state after a wrong code.
+  int _attempt = 0;
+
   @override
   void initState() {
     super.initState();
@@ -73,37 +83,67 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
   }
 
   Future<void> _submit() async {
+    if (_submitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (_askCode && _code.length < 6) return;
     setState(() {
       _submitting = true;
       _error = null;
     });
     try {
-      final outcome = await context.read<AuthFlowCubit>().acceptPasswordReset(
+      final tokens = await context.read<AuthFlowCubit>().acceptPasswordReset(
         widget.token,
         _password.text,
+        code: _askCode ? _code : null,
       );
       if (!mounted) return;
       // New password accepted — let the password manager offer to update the
       // stored credential.
       TextInput.finishAutofillContext();
-      final mfaToken = outcome.mfaToken;
-      if (mfaToken != null) {
-        // The account has an authenticator: the sign-in screen asks for it.
-        context.read<AuthBloc>().add(TwoFactorChallenged(mfaToken));
-        context.go('/login');
-        return;
-      }
       context.read<AuthBloc>().add(
-        SsoTokensReceived(outcome.access!, outcome.refresh!),
+        SsoTokensReceived(tokens.access, tokens.refresh),
       );
       context.go('/dashboard');
     } on ApiFailure catch (failure) {
       if (!mounted) return;
+      _refused(failure);
+    } catch (_) {
+      // A reply the app cannot read: the screen must not keep spinning.
+      if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = failure.message;
+        _error = 'errors.unexpected';
       });
+    }
+  }
+
+  void _refused(ApiFailure failure) {
+    switch (failure.details['code']) {
+      case 'error.me.passwordResetCodeRequired':
+        final asked = _askCode;
+        FocusManager.instance.primaryFocus?.unfocus();
+        setState(() {
+          _submitting = false;
+          _askCode = true;
+          _error = asked ? failure.message : null;
+        });
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          context.t('reset.codePrompt'),
+          Directionality.of(context),
+        );
+      case 'error.me.passwordResetCodeInvalid':
+        setState(() {
+          _submitting = false;
+          _error = failure.message;
+          _code = '';
+          _attempt++;
+        });
+      default:
+        setState(() {
+          _submitting = false;
+          _error = failure.message;
+        });
     }
   }
 
@@ -219,6 +259,18 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
                   ? null
                   : context.t('errors.passwordsDoNotMatch'),
             ),
+            if (_askCode) ...[
+              const SizedBox(height: 18),
+              Text(
+                context.t('reset.codePrompt'),
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 10),
+              OtpInput(
+                key: ValueKey(_attempt),
+                onChanged: (v) => setState(() => _code = v),
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -229,7 +281,9 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
             ],
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: _submitting ? null : _submit,
+              onPressed: _submitting || (_askCode && _code.length < 6)
+                  ? null
+                  : _submit,
               child: _submitting
                   ? SizedBox(
                       width: 22,

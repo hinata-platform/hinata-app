@@ -12,16 +12,20 @@ import '../../support/tint_fakes.dart';
 
 /// HP-69: a new sign-in address is confirmed with what the account already
 /// has. The server names the method on the first try; the dialog then asks
-/// for it and sends it with the same address.
+/// for it and sends it with the address, which stays editable.
 ///
 /// Nothing here asserts on translated copy: widget tests render raw i18n keys.
 void main() {
-  Future<bool?> open(WidgetTester tester, AccountCubit cubit) async {
+  Future<List<EmailChangeOutcome?>> open(
+    WidgetTester tester,
+    AccountCubit cubit, {
+    String address = 'new@example.org',
+  }) async {
     tester.view
       ..physicalSize = const Size(390, 844)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    bool? sent;
+    final outcomes = <EmailChangeOutcome?>[];
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, app) => MediaQuery(
@@ -34,10 +38,12 @@ void main() {
           builder: (context) => Scaffold(
             body: Center(
               child: TextButton(
-                onPressed: () async => sent = await showChangeEmail(
-                  context,
-                  cubit,
-                  FakeTintAccountRepository.me(TintPreferences.standard),
+                onPressed: () async => outcomes.add(
+                  await showChangeEmail(
+                    context,
+                    cubit,
+                    FakeTintAccountRepository.me(TintPreferences.standard),
+                  ),
                 ),
                 child: const Text('open'),
               ),
@@ -48,72 +54,157 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'new@example.org');
+    await tester.enterText(find.byType(TextField).first, address);
     await tester.tap(find.text('account.emailModal.send'));
     await tester.pumpAndSettle();
-    return sent;
+    return outcomes;
   }
 
-  testWidgets('the password is asked for and sent with the address', (
+  Finder passwordField() => find.byType(TextField).at(1);
+
+  Future<void> send(WidgetTester tester) async {
+    await tester.tap(find.text('account.emailModal.send'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the password is asked for, focused and sent with the address', (
     tester,
   ) async {
     final account = _Account(methods: 'password');
     final cubit = AccountCubit(account);
     addTearDown(cubit.close);
-    await open(tester, cubit);
+    final outcomes = await open(tester, cubit);
 
-    expect(find.text('account.emailModal.confirmPassword'), findsOneWidget);
+    expect(find.text('account.emailModal.confirmPassword'), findsWidgets);
     expect(account.sent.single, (
       address: 'new@example.org',
       confirmation: null,
     ));
+    final field = tester.widget<TextField>(passwordField());
+    expect(field.focusNode?.hasFocus, isTrue);
 
-    expect(find.byType(TextField), findsNWidgets(2));
-    await tester.enterText(find.byType(TextField).last, 'secret');
+    await tester.enterText(passwordField(), 'secret');
     await tester.pump();
-    expect(find.text('secret'), findsOneWidget);
-    await tester.tap(find.text('account.emailModal.send'));
-    await tester.pumpAndSettle();
+    await send(tester);
 
     expect(account.sent.last, (
       address: 'new@example.org',
       confirmation: const SocialConfirmation.password('secret'),
     ));
-    expect(find.text('account.emailModal.confirmPassword'), findsNothing);
+    expect(outcomes, [EmailChangeOutcome.sent]);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('an account without a password is asked for a code', (
+  testWidgets('a wrong password is said and the field starts empty', (
     tester,
   ) async {
-    final account = _Account(methods: 'totp');
+    final account = _Account(methods: 'password', wrong: true);
     final cubit = AccountCubit(account);
     addTearDown(cubit.close);
     await open(tester, cubit);
 
-    expect(find.text('account.emailModal.confirmCode'), findsOneWidget);
-    expect(find.byType(OtpInput), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    await tester.enterText(passwordField(), 'wrong');
+    await tester.pump();
+    await send(tester);
+
+    expect(find.text('error.me.confirmationFailed'), findsOneWidget);
+    expect(tester.widget<TextField>(passwordField()).controller?.text, '');
+    // Nothing to send until a new answer is typed.
+    await send(tester);
+    expect(account.sent, hasLength(2));
   });
 
-  testWidgets('without a way to confirm, the reason stays in the dialog', (
+  testWidgets('a taken address can be corrected without starting over', (
+    tester,
+  ) async {
+    final account = _Account(methods: 'password', taken: {'taken@example.org'});
+    final cubit = AccountCubit(account);
+    addTearDown(cubit.close);
+    final outcomes = await open(tester, cubit, address: 'taken@example.org');
+
+    await tester.enterText(passwordField(), 'secret');
+    await tester.pump();
+    await send(tester);
+    expect(find.text('error.user.emailInUse'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'free@example.org');
+    await tester.enterText(passwordField(), 'secret');
+    await tester.pump();
+    await send(tester);
+
+    expect(account.sent.last.address, 'free@example.org');
+    expect(outcomes, [EmailChangeOutcome.sent]);
+  });
+
+  testWidgets('the current address is refused without asking the server', (
+    tester,
+  ) async {
+    final account = _Account(methods: 'password');
+    final cubit = AccountCubit(account);
+    addTearDown(cubit.close);
+    final me = FakeTintAccountRepository.me(TintPreferences.standard);
+    await open(tester, cubit, address: me.email.toUpperCase());
+
+    expect(find.text('account.emailModal.unchanged'), findsOneWidget);
+    expect(account.sent, isEmpty);
+  });
+
+  testWidgets('an account without a password sends a code', (tester) async {
+    final account = _Account(methods: 'totp');
+    final cubit = AccountCubit(account);
+    addTearDown(cubit.close);
+    final outcomes = await open(tester, cubit);
+
+    expect(find.text('account.emailModal.confirmCode'), findsWidgets);
+    final digits = find.descendant(
+      of: find.byType(OtpInput),
+      matching: find.byType(TextField),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.enterText(digits.at(i), '${i + 1}');
+    }
+    await tester.pump();
+    await send(tester);
+
+    expect(
+      account.sent.last.confirmation,
+      const SocialConfirmation.totp('123456'),
+    );
+    expect(outcomes, [EmailChangeOutcome.sent]);
+  });
+
+  testWidgets('without a way to confirm, setting a password is offered', (
     tester,
   ) async {
     final account = _Account(unavailable: true);
     final cubit = AccountCubit(account);
     addTearDown(cubit.close);
-    await open(tester, cubit);
+    final outcomes = await open(tester, cubit);
 
     expect(find.text('error.me.confirmationUnavailable'), findsOneWidget);
-    expect(find.text('account.emailModal.confirmPassword'), findsNothing);
+    await tester.ensureVisible(
+      find.text('account.security.social.setPassword'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('account.security.social.setPassword'));
+    await tester.pumpAndSettle();
+
+    expect(outcomes, [EmailChangeOutcome.setPassword]);
   });
 }
 
 class _Account implements AccountRepository {
-  _Account({this.methods, this.unavailable = false});
+  _Account({
+    this.methods,
+    this.unavailable = false,
+    this.wrong = false,
+    this.taken = const {},
+  });
 
   final String? methods;
   final bool unavailable;
+  final bool wrong;
+  final Set<String> taken;
   final sent = <({String address, SocialConfirmation? confirmation})>[];
 
   @override
@@ -135,6 +226,16 @@ class _Account implements AccountRepository {
         statusCode: 400,
         details: {'code': 'error.me.confirmationRequired', 'methods': methods!},
       );
+    }
+    if (wrong) {
+      throw ApiFailure(
+        'error.me.confirmationFailed',
+        statusCode: 403,
+        details: const {'code': 'error.me.confirmationFailed'},
+      );
+    }
+    if (taken.contains(newEmail)) {
+      throw ApiFailure('error.user.emailInUse', statusCode: 409);
     }
   }
 

@@ -4,13 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/models/social_models.dart';
 import '../sprint/modals/glass_modal.dart'
-    show
-        GlassField,
-        GlassModalFooter,
-        GlassModalHeader,
-        glassInputDecoration,
-        showGlassModal;
-import 'twofa_modals.dart' show OtpInput;
+    show GlassModalFooter, GlassModalHeader, showGlassModal;
+import 'confirmation_field.dart';
 
 /// Asks for what confirms linking [provider] (HP-25, SPEC 6.6): the account's
 /// password, or for an account without one a code from the authenticator.
@@ -47,7 +42,6 @@ class SocialConfirmBody extends StatefulWidget {
 class _SocialConfirmBodyState extends State<SocialConfirmBody> {
   final _password = TextEditingController();
   String _code = '';
-  bool _obscure = true;
 
   bool get _byPassword => widget.method == SocialConfirmMethod.password;
 
@@ -91,34 +85,13 @@ class _SocialConfirmBodyState extends State<SocialConfirmBody> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 4, 22, 8),
-          child: _byPassword
-              ? GlassField(
-                  label: context.t('auth.password'),
-                  child: TextField(
-                    controller: _password,
-                    autofocus: true,
-                    obscureText: _obscure,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    autofillHints: const [AutofillHints.password],
-                    textInputAction: TextInputAction.done,
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _confirm(),
-                    decoration: glassInputDecoration().copyWith(
-                      suffixIcon: IconButton(
-                        tooltip: context.t(
-                          _obscure ? 'auth.showPassword' : 'auth.hidePassword',
-                        ),
-                        icon: Icon(
-                          _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
-                          size: 18,
-                        ),
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                      ),
-                    ),
-                  ),
-                )
-              : OtpInput(onChanged: (v) => setState(() => _code = v)),
+          child: ConfirmationField(
+            method: widget.method,
+            password: _password,
+            onChanged: () => setState(() {}),
+            onCode: (v) => setState(() => _code = v),
+            onSubmitted: _confirm,
+          ),
         ),
         GlassModalFooter(
           confirmLabel: context.t('account.security.social.continue'),

@@ -4756,7 +4756,8 @@
       "send": "Send verification",
       "sentToast": "Verification link sent to your new address",
       "confirmPassword": "Confirm the change with your password.",
-      "confirmCode": "Confirm the change with a code from your authenticator app."
+      "confirmCode": "Confirm the change with a code from your authenticator app.",
+      "unchanged": "That is already your address."
     },
     "passwordModal": {
       "title": "Reset password",
@@ -5024,7 +5025,8 @@
     "invalidTitle": "Reset link invalid",
     "invalidBody": "This password-reset link is missing or invalid. Please request a new one.",
     "goToLogin": "Go to sign in",
-    "confirmLabel": "Confirm new password"
+    "confirmLabel": "Confirm new password",
+    "codePrompt": "This account has two-factor authentication. Enter a code from your authenticator app or a recovery code."
   },
   "git": {
     "connect": {

@@ -3915,7 +3915,7 @@
       "PASSWORD_RESET_REQUESTED": "Réinitialisation de mot de passe demandée",
       "PASSWORD_RESET_COMPLETED": "Réinitialisation de mot de passe effectuée",
       "EMAIL_CHANGE_REQUESTED": "Changement d'adresse e-mail demandé",
-      "EMAIL_CHANGE_REFUSED": "Changement d'e-mail refusé",
+      "EMAIL_CHANGE_REFUSED": "Changement d'adresse e-mail refusé",
       "EMAIL_CHANGED": "Adresse e-mail modifiée",
       "TWO_FACTOR_ENABLED": "Double authentification activée",
       "TWO_FACTOR_DISABLED": "Double authentification désactivée",
@@ -4755,8 +4755,9 @@
       "invalid": "Saisissez une adresse e-mail valide",
       "send": "Envoyer la vérification",
       "sentToast": "Lien de vérification envoyé à votre nouvelle adresse",
-      "confirmPassword": "Confirme le changement avec ton mot de passe.",
-      "confirmCode": "Confirme le changement avec un code de ton application d'authentification."
+      "confirmPassword": "Confirmez le changement avec votre mot de passe.",
+      "confirmCode": "Confirmez le changement avec un code de votre application d’authentification.",
+      "unchanged": "C’est déjà votre adresse."
     },
     "passwordModal": {
       "title": "Réinitialiser le mot de passe",
@@ -5024,7 +5025,8 @@
     "invalidTitle": "Lien de réinitialisation non valide",
     "invalidBody": "Ce lien de réinitialisation du mot de passe est absent ou non valide. Demandez-en un nouveau.",
     "goToLogin": "Aller à la connexion",
-    "confirmLabel": "Confirmer le nouveau mot de passe"
+    "confirmLabel": "Confirmer le nouveau mot de passe",
+    "codePrompt": "Ce compte utilise la double authentification. Saisissez un code de votre application d’authentification ou un code de récupération."
   },
   "git": {
     "connect": {

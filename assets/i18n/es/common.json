@@ -4756,7 +4756,8 @@
       "send": "Enviar la verificación",
       "sentToast": "Enlace de verificación enviado a tu nueva dirección",
       "confirmPassword": "Confirma el cambio con tu contraseña.",
-      "confirmCode": "Confirma el cambio con un código de tu app de autenticación."
+      "confirmCode": "Confirma el cambio con un código de tu app de autenticación.",
+      "unchanged": "Esa ya es tu dirección."
     },
     "passwordModal": {
       "title": "Restablecer la contraseña",
@@ -5024,7 +5025,8 @@
     "invalidTitle": "Enlace de restablecimiento no válido",
     "invalidBody": "Falta este enlace de restablecimiento de contraseña o no es válido. Solicita uno nuevo.",
     "goToLogin": "Ir al inicio de sesión",
-    "confirmLabel": "Confirmar la nueva contraseña"
+    "confirmLabel": "Confirmar la nueva contraseña",
+    "codePrompt": "Esta cuenta tiene verificación en dos pasos. Introduce un código de tu app de autenticación o un código de recuperación."
   },
   "git": {
     "connect": {

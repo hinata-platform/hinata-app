@@ -2,10 +2,6 @@ import '../api/api_client.dart';
 import '../models/core_models.dart';
 import '../models/oauth_consent.dart';
 
-/// What a password reset ends in: a token pair, or for an account with an
-/// authenticator only the [mfaToken] of a 2FA challenge.
-typedef ResetOutcome = ({String? access, String? refresh, String? mfaToken});
-
 /// Sign-in, registration, invitation/reset token flows, the 2FA login
 /// challenge, and OAuth consent (MCP authorization).
 class AuthRepository {
@@ -106,31 +102,28 @@ class AuthRepository {
     );
   }
 
-  /// Sets a new password from a reset link. The server signs the user in with
-  /// a token pair, or, for an account with an authenticator, answers with a
-  /// 2FA challenge ([ResetOutcome.mfaToken]) the sign-in screen completes: the
-  /// link in the mailbox alone does not open such an account.
-  Future<ResetOutcome> acceptPasswordReset(
+  /// Sets a new password from a reset link; the server signs the user in and
+  /// returns a token pair. An account with an authenticator sends its [code]
+  /// too (HP-69): without it the server refuses with
+  /// `error.me.passwordResetCodeRequired` and changes nothing.
+  Future<({String access, String refresh})> acceptPasswordReset(
     String token,
-    String password,
-  ) async {
+    String password, {
+    String? code,
+  }) async {
     final data =
         await _api.post(
               '/api/v1/auth/reset/accept',
-              body: {'token': token, 'password': password},
+              body: {
+                'token': token,
+                'password': password,
+                'code': ?code,
+              },
             )
             as Map<String, dynamic>;
-    if (data['mfaRequired'] == true) {
-      return (
-        access: null,
-        refresh: null,
-        mfaToken: data['mfaToken'] as String,
-      );
-    }
     return (
       access: data['accessToken'] as String,
       refresh: data['refreshToken'] as String,
-      mfaToken: null,
     );
   }
 

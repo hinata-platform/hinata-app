@@ -5,8 +5,8 @@ import 'package:hinata/core/repositories/account_repository.dart';
 import 'package:hinata/core/repositories/auth_repository.dart';
 
 /// HP-69: a new sign-in address is confirmed with what the account already
-/// has, and a password reset of an account with an authenticator ends in its
-/// 2FA challenge rather than in a session.
+/// has, and a password reset of an account with an authenticator carries its
+/// code.
 void main() {
   late _RecordingApiClient api;
 
@@ -41,26 +41,24 @@ void main() {
     expect(api.calls.single.$3, {'newEmail': 'ada.new@example.org'});
   });
 
-  test('a reset signs in with the token pair', () async {
-    api.response = {
-      'mfaRequired': false,
-      'accessToken': 'a',
-      'refreshToken': 'r',
-    };
-    final outcome = await AuthRepository(
+  test('a reset sends the code when there is one', () async {
+    api.response = {'accessToken': 'a', 'refreshToken': 'r'};
+    final tokens = await AuthRepository(
       api,
-    ).acceptPasswordReset('t-1', 'new password');
-    expect(outcome, (access: 'a', refresh: 'r', mfaToken: null));
+    ).acceptPasswordReset('t-1', 'new password', code: '123456');
+    expect(tokens, (access: 'a', refresh: 'r'));
     expect(api.calls.single.$2, '/api/v1/auth/reset/accept');
-    expect(api.calls.single.$3, {'token': 't-1', 'password': 'new password'});
+    expect(api.calls.single.$3, {
+      'token': 't-1',
+      'password': 'new password',
+      'code': '123456',
+    });
   });
 
-  test('a reset of an account with an authenticator asks for it', () async {
-    api.response = {'mfaRequired': true, 'mfaToken': 'mfa-1'};
-    final outcome = await AuthRepository(
-      api,
-    ).acceptPasswordReset('t-1', 'new password');
-    expect(outcome, (access: null, refresh: null, mfaToken: 'mfa-1'));
+  test('a reset without a code sends none', () async {
+    api.response = {'accessToken': 'a', 'refreshToken': 'r'};
+    await AuthRepository(api).acceptPasswordReset('t-1', 'new password');
+    expect(api.calls.single.$3, {'token': 't-1', 'password': 'new password'});
   });
 }
 

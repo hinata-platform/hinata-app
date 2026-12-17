@@ -4756,7 +4756,8 @@
       "send": "Bestätigung senden",
       "sentToast": "Bestätigungslink an deine neue Adresse gesendet",
       "confirmPassword": "Bestätige die Änderung mit deinem Passwort.",
-      "confirmCode": "Bestätige die Änderung mit einem Code aus deiner Authenticator-App."
+      "confirmCode": "Bestätige die Änderung mit einem Code aus deiner Authenticator-App.",
+      "unchanged": "Das ist bereits deine Adresse."
     },
     "passwordModal": {
       "title": "Passwort zurücksetzen",
@@ -5024,7 +5025,8 @@
     "invalidTitle": "Reset-Link ungültig",
     "invalidBody": "Dieser Link zum Zurücksetzen des Passworts fehlt oder ist ungültig. Bitte fordere einen neuen an.",
     "goToLogin": "Zur Anmeldung",
-    "confirmLabel": "Neues Passwort bestätigen"
+    "confirmLabel": "Neues Passwort bestätigen",
+    "codePrompt": "Dieses Konto hat Zwei-Faktor-Anmeldung. Gib einen Code aus deiner Authenticator-App oder einen Wiederherstellungscode ein."
   },
   "git": {
     "connect": {

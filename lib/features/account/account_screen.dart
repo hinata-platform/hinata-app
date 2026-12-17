@@ -383,10 +383,16 @@ class _AccountScreenState extends State<_AccountBody> {
 
   Future<void> _changeEmail() async {
     final toast = context.t('account.emailModal.sentToast');
-    final sent = await showChangeEmail(context, _account, _me!);
-    if (sent == true && mounted) {
-      _toast(toast);
-      _load();
+    final outcome = await showChangeEmail(context, _account, _me!);
+    if (!mounted) return;
+    switch (outcome) {
+      case EmailChangeOutcome.sent:
+        _toast(toast);
+        _load();
+      case EmailChangeOutcome.setPassword:
+        await _resetPassword();
+      case null:
+        break;
     }
   }
 

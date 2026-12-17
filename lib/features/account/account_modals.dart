@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -16,7 +17,7 @@ import '../sprint/modals/glass_modal.dart'
     show showGlassModal, GlassModalHeader, GlassField, glassInputDecoration;
 import 'account_cubit.dart';
 import 'account_widgets.dart';
-import 'twofa_modals.dart' show OtpInput;
+import 'confirmation_field.dart';
 import '../../core/theme/app_type.dart';
 
 /// Edit display name / job title / locale → PATCH /me. Returns the saved [Me].
@@ -183,13 +184,23 @@ class _EditProfileModalState extends State<_EditProfileModal> {
   }
 }
 
-/// Change email → POST /me/email-change (double opt-in). Returns true if sent.
-Future<bool?> showChangeEmail(
+/// What the address change dialog ended in.
+enum EmailChangeOutcome {
+  /// The confirmation link went to the new address.
+  sent,
+
+  /// The account cannot confirm yet and asked to set a password first.
+  setPassword,
+}
+
+/// Change email → POST /me/email-change (double opt-in), confirmed with the
+/// account's password or a code (HP-69). Null when the person cancels.
+Future<EmailChangeOutcome?> showChangeEmail(
   BuildContext context,
   AccountCubit account,
   Me me,
 ) {
-  return showGlassModal<bool>(
+  return showGlassModal<EmailChangeOutcome>(
     context,
     width: 460,
     builder: (_) => _ChangeEmailModal(account: account, me: me),
@@ -209,13 +220,16 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   String _code = '';
-  bool _obscure = true;
   bool _busy = false;
   String? _error;
+  bool _offerPassword = false;
 
   /// Set once the server asked how the change is confirmed (HP-69): the
   /// password, or for an account without one a code from the authenticator.
   SocialConfirmMethod? _method;
+
+  /// Bumped to give the code entry a fresh, empty state after a wrong code.
+  int _attempt = 0;
 
   @override
   void dispose() {
@@ -235,9 +249,15 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
   };
 
   Future<void> _send() async {
+    if (_busy) return;
     final value = _email.text.trim();
     if (!value.contains('@') || value.length < 5) {
       setState(() => _error = context.t('account.emailModal.invalid'));
+      return;
+    }
+    // The current address is refused before any password is asked for.
+    if (value.toLowerCase() == widget.me.email.toLowerCase()) {
+      setState(() => _error = context.t('account.emailModal.unchanged'));
       return;
     }
     final confirmation = _confirmation;
@@ -245,70 +265,78 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
     setState(() {
       _busy = true;
       _error = null;
+      _offerPassword = false;
     });
     try {
       await widget.account.requestEmailChange(
         value,
         confirmation: confirmation,
       );
-      if (mounted) Navigator.of(context).maybePop(true);
+      if (mounted) Navigator.of(context).maybePop(EmailChangeOutcome.sent);
     } on ApiFailure catch (f) {
-      if (!mounted) return;
-      final refusal = SocialRefusal.of(f);
-      if (refusal.needsConfirmation && refusal.methods.isNotEmpty) {
-        setState(() => _method = refusal.methods.first);
-      } else {
-        setState(() => _error = context.t(f.message));
-      }
+      if (mounted) _refused(f, asked: confirmation != null);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  void _refused(ApiFailure f, {required bool asked}) {
+    final refusal = SocialRefusal.of(f);
+    if (refusal.needsConfirmation && refusal.methods.isNotEmpty) {
+      final method = refusal.methods.first;
+      // The address field still holds the focus; let it go so the new
+      // field can take it.
+      FocusManager.instance.primaryFocus?.unfocus();
+      setState(() {
+        _method = method;
+        // Asked again although an answer went: say why.
+        _error = asked ? context.t(f.message) : null;
+      });
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        context.t(
+          method == SocialConfirmMethod.password
+              ? 'account.emailModal.confirmPassword'
+              : 'account.emailModal.confirmCode',
+        ),
+        Directionality.of(context),
+      );
+      return;
+    }
+    setState(() {
+      _error = context.t(f.message);
+      _offerPassword = refusal.confirmationUnavailable;
+      if (f.details['code'] == 'error.me.confirmationFailed') {
+        // A wrong answer is not sent twice by accident: start empty again.
+        _password.clear();
+        _code = '';
+        _attempt++;
+      }
+    });
+  }
+
   Widget _confirmField(BuildContext context, SocialConfirmMethod method) {
-    final byPassword = method == SocialConfirmMethod.password;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 14),
         Text(
           context.t(
-            byPassword
+            method == SocialConfirmMethod.password
                 ? 'account.emailModal.confirmPassword'
                 : 'account.emailModal.confirmCode',
           ),
           style: TextStyle(fontSize: AppType.label, color: AppColors.inkSoft),
         ),
         const SizedBox(height: 10),
-        if (byPassword)
-          GlassField(
-            label: context.t('auth.password'),
-            child: TextField(
-              controller: _password,
-              autofocus: true,
-              obscureText: _obscure,
-              autocorrect: false,
-              enableSuggestions: false,
-              autofillHints: const [AutofillHints.password],
-              textInputAction: TextInputAction.done,
-              onChanged: (_) => setState(() {}),
-              onSubmitted: (_) => _send(),
-              decoration: glassInputDecoration().copyWith(
-                suffixIcon: IconButton(
-                  tooltip: context.t(
-                    _obscure ? 'auth.showPassword' : 'auth.hidePassword',
-                  ),
-                  icon: Icon(
-                    _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
-                    size: 18,
-                  ),
-                  onPressed: () => setState(() => _obscure = !_obscure),
-                ),
-              ),
-            ),
-          )
-        else
-          OtpInput(onChanged: (v) => setState(() => _code = v)),
+        ConfirmationField(
+          key: ValueKey(_attempt),
+          method: method,
+          password: _password,
+          onChanged: () => setState(() {}),
+          onCode: (v) => setState(() => _code = v),
+          onSubmitted: _send,
+        ),
       ],
     );
   }
@@ -358,7 +386,6 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
                     autofillHints: const [AutofillHints.email],
                     autocorrect: false,
                     autofocus: true,
-                    readOnly: _method != null,
                     decoration: glassInputDecoration(hint: 'new@example.com'),
                   ),
                 ),
@@ -371,6 +398,21 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
                     tone: AccountNoteTone.danger,
                   ),
                 ],
+                if (_offerPassword)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                      ),
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).maybePop(EmailChangeOutcome.setPassword),
+                      child: Text(
+                        context.t('account.security.social.setPassword'),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
