@@ -1,6 +1,7 @@
 /// HP-69: a reset link proves the mailbox, not the second factor. When the
-/// server asks for the authenticator's code, the screen asks for it and sends
-/// it with the same new password; a wrong one starts the code entry empty.
+/// server asks for the authenticator's code, the screen asks for it (or a
+/// recovery code) and sends it with the same new password; a wrong one starts
+/// the code entry empty and focused.
 ///
 /// Nothing here asserts on translated copy: widget tests render raw i18n keys.
 library;
@@ -144,6 +145,86 @@ void main() {
         .every((f) => (f.controller?.text ?? '').isEmpty);
     expect(empty, isTrue);
     expect(resets.codes, [null, '000000']);
+  });
+
+  final recoveryField = find.byKey(const ValueKey('recovery-code-field'));
+
+  bool focused(WidgetTester tester, Finder field) =>
+      tester.widget<TextField>(field).focusNode?.hasFocus ?? false;
+
+  Finder firstDigit() => find
+      .descendant(of: find.byType(OtpInput), matching: find.byType(TextField))
+      .first;
+
+  bool updateEnabled(WidgetTester tester) =>
+      tester
+          .widget<FilledButton>(
+            find.ancestor(
+              of: find.text('reset.updatePassword'),
+              matching: find.byType(FilledButton),
+            ),
+          )
+          .onPressed !=
+      null;
+
+  testWidgets('the code entry takes the focus, also after a wrong code', (
+    tester,
+  ) async {
+    await pumpReset(tester, _Resets(wrongFirst: true));
+    await typePassword(tester);
+    await submit(tester);
+    await tester.pump();
+    expect(focused(tester, firstDigit()), isTrue);
+
+    await typeCode(tester, '000000');
+    await submit(tester);
+    await tester.pump();
+    expect(focused(tester, firstDigit()), isTrue);
+  });
+
+  testWidgets('a recovery code is sent as typed, trimmed, once complete', (
+    tester,
+  ) async {
+    final resets = await pumpReset(tester, _Resets(wrongFirst: false));
+    await typePassword(tester);
+    await submit(tester);
+    expect(updateEnabled(tester), isFalse);
+
+    await tester.tap(find.text('twofa.useRecoveryCode'));
+    await tester.pump();
+    await tester.pump();
+    expect(focused(tester, recoveryField), isTrue);
+
+    await tester.enterText(recoveryField, 'abcde-fghi');
+    await tester.pump();
+    expect(updateEnabled(tester), isFalse);
+
+    await tester.enterText(recoveryField, ' abcde-fghij ');
+    await tester.pump();
+    expect(updateEnabled(tester), isTrue);
+    await submit(tester);
+
+    expect(resets.codes, [null, 'abcde-fghij']);
+  });
+
+  testWidgets('after a wrong recovery code it stays empty and focused', (
+    tester,
+  ) async {
+    final resets = await pumpReset(tester, _Resets(wrongFirst: true));
+    await typePassword(tester);
+    await submit(tester);
+    await tester.tap(find.text('twofa.useRecoveryCode'));
+    await tester.pump();
+    await tester.enterText(recoveryField, 'ABCDE-FGHIJ');
+    await tester.pump();
+    await submit(tester);
+    await tester.pump();
+
+    expect(resets.codes, [null, 'ABCDE-FGHIJ']);
+    expect(find.text('error.me.passwordResetCodeInvalid'), findsOneWidget);
+    expect(tester.widget<TextField>(recoveryField).controller?.text, '');
+    expect(focused(tester, recoveryField), isTrue);
+    expect(updateEnabled(tester), isFalse);
   });
 
   testWidgets('a reply the app cannot read does not keep it spinning', (
