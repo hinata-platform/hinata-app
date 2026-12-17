@@ -4127,6 +4127,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           : context.t('issues.systemActor'),
       names: _names,
       sprintNames: _sprintNames,
+      avatars: _avatars,
       issueIds: issueIds,
     );
 

@@ -658,6 +658,7 @@ class _ActivityTile extends StatelessWidget {
     required this.actorName,
     required this.names,
     required this.sprintNames,
+    this.avatars = const {},
     this.issueIds = const {},
   });
 
@@ -665,6 +666,9 @@ class _ActivityTile extends StatelessWidget {
   final String actorName;
   final Map<String, String> names;
   final Map<String, String> sprintNames;
+
+  /// Person id → avatar URL, for the assignee before and after.
+  final Map<String, String> avatars;
 
   /// Issue id → readable id, so a PARENT change reads as `HIV-12`, not a raw id.
   final Map<String, String> issueIds;
@@ -693,17 +697,23 @@ class _ActivityTile extends StatelessWidget {
         ? ''
         : '${MaterialLocalizations.of(context).formatMediumDate(dt)} '
               '${context.t('comments.at')} ${hhmm(dt)}';
-    // Laid out like a comment row (CommentBubbleRow): avatar on the left, then
-    // name, change and time on one line and the values beneath, all flush
-    // left. No bubble: a change reads like a comment, only in quieter ink.
+    // Laid out like Jira's history: who did what on the first line, with the
+    // field in bold; the time beneath it; then the old value → the new one as
+    // plain text. Flush left beside the avatar, the way a comment sits.
+    final ink = TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink);
+    final field = _fieldLabel(context, activity.field);
+    final at = field.isEmpty ? -1 : action.indexOf(field);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           HiveAvatar(
             name: actorName,
             size: 32,
+            imageUrl: activity.actorId == null
+                ? null
+                : avatars[activity.actorId!],
             glyph: activity.actorId == null ? const HexMark(size: 18) : null,
             background: activity.actorId == null ? AppColors.accentSoft : null,
           ),
@@ -713,43 +723,38 @@ class _ActivityTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 7,
-                  children: [
-                    // The sentence follows the name ("Alex changed the
-                    // state"), so the two stay one line of text.
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: actorName,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.ink,
-                            ),
-                          ),
-                          TextSpan(text: ' $action'),
-                        ],
-                      ),
-                      style: TextStyle(
-                        fontSize: AppType.label,
-                        height: 1.35,
-                        color: AppColors.inkSoft,
-                      ),
-                    ),
-                    if (when.isNotEmpty)
-                      Text(
-                        when,
-                        style: TextStyle(
-                          fontSize: AppType.caption,
-                          color: AppColors.inkFaint,
-                        ),
-                      ),
-                  ],
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: actorName, style: ink),
+                      const TextSpan(text: ' '),
+                      if (at < 0)
+                        TextSpan(text: action)
+                      else ...[
+                        TextSpan(text: action.substring(0, at)),
+                        TextSpan(text: field, style: ink),
+                        TextSpan(text: action.substring(at + field.length)),
+                      ],
+                    ],
+                  ),
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.35,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
+                if (when.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    when,
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      color: AppColors.inkFaint,
+                    ),
+                  ),
+                ],
                 if (showChips) ...[
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 9),
                   _changeRow(context),
                 ],
               ],
@@ -764,14 +769,38 @@ class _ActivityTile extends StatelessWidget {
     final from = _displayValue(context, activity.fromValue);
     final to = _displayValue(context, activity.toValue);
     return Wrap(
-      spacing: 8,
+      spacing: 10,
       runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (from != null) _ChangeChip(from),
+        if (from != null) _value(from, activity.fromValue, before: true),
         if (from != null)
-          Icon(forwardArrow(context), size: 14, color: AppColors.inkFaint),
-        if (to != null) _ChangeChip(to),
+          Icon(forwardArrow(context), size: 15, color: AppColors.inkSoft),
+        if (to != null) _value(to, activity.toValue, before: false),
+      ],
+    );
+  }
+
+  /// One side of a change: the earlier value quieter than the new one, and a
+  /// person with their avatar.
+  Widget _value(String text, String? raw, {required bool before}) {
+    final label = Text(
+      text,
+      style: TextStyle(
+        fontSize: 14,
+        height: 1.35,
+        color: before ? AppColors.inkFaint : AppColors.ink,
+      ),
+    );
+    final person =
+        activity.field == 'ASSIGNEE' && raw != null && raw.isNotEmpty;
+    if (!person) return label;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HiveAvatar(name: text, size: 22, imageUrl: avatars[raw]),
+        const SizedBox(width: 7),
+        Flexible(child: label),
       ],
     );
   }
@@ -826,31 +855,6 @@ String _fieldLabel(BuildContext context, String field) => switch (field) {
 };
 
 /// Small bordered pill used for before/after values in the history.
-class _ChangeChip extends StatelessWidget {
-  const _ChangeChip(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: AppType.caption,
-          fontWeight: FontWeight.w600,
-          color: AppColors.ink,
-        ),
-      ),
-    );
-  }
-}
-
 // ─────────────────── "Documented in" cross-reference ───────────────────────
 
 /// Knowledge-base backlinks: the KB articles whose body references this issue
