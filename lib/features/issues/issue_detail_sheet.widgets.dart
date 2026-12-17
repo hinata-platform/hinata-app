@@ -688,81 +688,73 @@ class _ActivityTile extends StatelessWidget {
     final action = issueActivitySentence(context, activity, names);
     final showChips = _chipFields.contains(activity.field);
 
-    final dark = AppColors.brightness == Brightness.dark;
-    // System-note bubble: same rounded hairline shell as the "other" comment
-    // bubble (so all three activity tabs read as one feed), just a flatter,
-    // more muted fill to distinguish change events from real messages.
-    final bubble = Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * 0.72,
-      ),
-      decoration: BoxDecoration(
-        color: dark ? const Color(0xFF1E1D29) : AppColors.surfaceMuted,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-          bottomLeft: Radius.circular(5),
-          bottomRight: Radius.circular(16),
-        ),
-        border: Border.all(color: AppColors.hairline),
-      ),
-      padding: const EdgeInsets.fromLTRB(13, 9, 13, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: actorName,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
-                  ),
-                ),
-                TextSpan(text: ' $action'),
-              ],
-            ),
-            style: TextStyle(
-              fontSize: AppType.label,
-              height: 1.4,
-              color: AppColors.inkSoft,
-            ),
-          ),
-          if (showChips) ...[const SizedBox(height: 7), _changeRow(context)],
-          if (activity.createdAt != null) ...[
-            const SizedBox(height: 3),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: Text(
-                MaterialLocalizations.of(
-                  context,
-                ).formatShortDate(activity.createdAt!.toLocal()),
-                style: TextStyle(
-                  fontSize: AppType.caption,
-                  color: AppColors.inkFaint,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-
+    final dt = activity.createdAt?.toLocal();
+    final when = dt == null
+        ? ''
+        : '${MaterialLocalizations.of(context).formatMediumDate(dt)} '
+              '${context.t('comments.at')} ${hhmm(dt)}';
+    // Laid out like a comment row (CommentBubbleRow): avatar on the left, then
+    // name, change and time on one line and the values beneath, all flush
+    // left. No bubble: a change reads like a comment, only in quieter ink.
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           HiveAvatar(
             name: actorName,
-            size: 30,
+            size: 32,
             glyph: activity.actorId == null ? const HexMark(size: 18) : null,
             background: activity.actorId == null ? AppColors.accentSoft : null,
           ),
-          const SizedBox(width: 9),
-          Flexible(child: bubble),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 7,
+                  children: [
+                    // The sentence follows the name ("Alex changed the
+                    // state"), so the two stay one line of text.
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: actorName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          TextSpan(text: ' $action'),
+                        ],
+                      ),
+                      style: TextStyle(
+                        fontSize: AppType.label,
+                        height: 1.35,
+                        color: AppColors.inkSoft,
+                      ),
+                    ),
+                    if (when.isNotEmpty)
+                      Text(
+                        when,
+                        style: TextStyle(
+                          fontSize: AppType.caption,
+                          color: AppColors.inkFaint,
+                        ),
+                      ),
+                  ],
+                ),
+                if (showChips) ...[
+                  const SizedBox(height: 7),
+                  _changeRow(context),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
