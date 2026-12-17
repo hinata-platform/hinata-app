@@ -92,13 +92,9 @@ dependencies:
   # GlassPopover and bar item overflow; 1.30 GlassTip, the palette picker,
   # lazy shader loading and the compact geometry shader.
   # Pinned exactly: a glass release changes how every screen looks.
-  # Fork tag: upstream main after 1.30.0 with the even hairline outline
-  # (#659, #664: no dashed outline on macOS, no dotted one on 1x and 2x
-  # displays) until it is released; then back to the pub.dev version.
-  liquid_glass_widgets:
-    git:
-      url: https://github.com/hinata-platform/liquid_glass_widgets.git
-      ref: v1.30.0-hinata.1
+  # 1.31 the even hairline outline (#659, #664: no dashed outline on macOS,
+  # no dotted one on 1x and 2x displays), so the fork tag is gone again.
+  liquid_glass_widgets: 1.31.0
 
   # Rich text. Documents are stored as Lexical JSON, so this is both the editor
   # and the renderer; there is no second markdown path any more. The bundle
