@@ -6,6 +6,7 @@
 /// failed first load with something to retry from.
 library;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -222,6 +223,40 @@ void main() {
       // Let the toast run out.
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('with a mouse, a card shows its "…" on hover only', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(host(_FakeApi(total: 2, pageSize: 25)));
+      await tester.pump();
+      await tester.pump();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(2, 842));
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+
+      final options = find.byTooltip('issues.moreActions');
+      double opacity(int i) => tester
+          .widget<AnimatedOpacity>(
+            find.ancestor(
+              of: options.at(i),
+              matching: find.byType(AnimatedOpacity),
+            ),
+          )
+          .opacity;
+      expect(opacity(0), 0);
+      expect(opacity(1), 0);
+
+      await mouse.moveTo(tester.getCenter(find.byType(IssueRow).first));
+      await tester.pumpAndSettle();
+      expect(opacity(0), 1);
+      expect(opacity(1), 0);
     });
 
     testWidgets('offers the branded empty state when nothing is watched', (

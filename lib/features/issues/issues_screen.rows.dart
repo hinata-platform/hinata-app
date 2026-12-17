@@ -274,8 +274,13 @@ class IssueRow extends StatelessWidget {
     ...actions,
   ];
 
+  // With a mouse the "…" waits for a hover or focus; while selecting there is
+  // no "…" at all (a tap ticks the row), so there is nothing to reveal.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      HoverReveal(enabled: !selectionMode, builder: _build);
+
+  Widget _build(BuildContext context, HoverRevealController reveal) {
     final due = dueLabel(context, issue.dueDate);
     final compact = table == null ? context.isCompact : !table!;
     final name = assignee ?? '';
@@ -291,12 +296,22 @@ class IssueRow extends StatelessWidget {
     // While selecting, a tap ticks the row: no menu competes with it.
     final options = selectionMode
         ? null
-        : IssueCardOptionsButton(issue: issue, actions: _actions(context));
-    void secondary(TapUpDetails details) => showIssueCardMenuAt(
-      context,
-      details,
-      issue: issue,
-      actions: _actions(context),
+        : RevealOnHover(
+            shown: reveal.shown,
+            afterRoom: compact,
+            child: IssueCardOptionsButton(
+              issue: issue,
+              actions: _actions(context),
+              onMenuOpen: reveal.setMenuOpen,
+            ),
+          );
+    void secondary(TapUpDetails details) => reveal.whileMenuOpen(
+      () => showIssueCardMenuAt(
+        context,
+        details,
+        issue: issue,
+        actions: _actions(context),
+      ),
     );
 
     if (compact) {
@@ -325,14 +340,18 @@ class IssueRow extends StatelessWidget {
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerEnd,
-                      child: PriorityFlag(
-                        priority: issue.priority,
-                        withLabel: true,
+                      child: MakeRoomOnHover(
+                        shown: options == null ? null : reveal.shown,
+                        child: PriorityFlag(
+                          priority: issue.priority,
+                          withLabel: true,
+                        ),
                       ),
                     ),
                   ),
                   // Room for the options button in the card's corner.
-                  if (options != null) const SizedBox(width: 30),
+                  if (options != null)
+                    const SizedBox(width: HoverReveal.cornerReserve),
                 ],
               ),
               const SizedBox(height: 8),

@@ -40,6 +40,7 @@ import '../../core/widgets/glass_popup_menu.dart';
 import '../../core/widgets/hive_empty_state.dart';
 import '../../core/widgets/hive_loader.dart';
 import '../../core/widgets/hive_widgets.dart';
+import '../../core/widgets/hover_reveal.dart';
 import '../../core/widgets/person_picker.dart' show showPersonPicker;
 import '../../core/widgets/subtask_widgets.dart';
 import '../../core/widgets/sortable_column_head.dart';

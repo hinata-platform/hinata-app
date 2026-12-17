@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +9,7 @@ import '../../core/theme/app_type.dart';
 import '../../core/theme/project_palette.dart';
 import '../../core/widgets/frosted_card.dart';
 import '../../core/widgets/hive_widgets.dart';
+import '../../core/widgets/hover_reveal.dart';
 import '../../core/widgets/subtask_widgets.dart';
 import '../../core/widgets/user_pronouns.dart';
 import '../issues/issue_card_menu.dart';
@@ -44,7 +43,7 @@ class BoardMoveTarget {
 /// With a mouse the "…" waits until the card is hovered, focused or its menu
 /// is open: at rest the priority sits in its place at the trailing edge, and
 /// slides aside as the "…" fades in. Touch keeps both in sight at all times.
-class BoardIssueCard extends StatefulWidget {
+class BoardIssueCard extends StatelessWidget {
   const BoardIssueCard({
     super.key,
     required this.issue,
@@ -89,70 +88,9 @@ class BoardIssueCard extends StatefulWidget {
 
   /// How far the priority moves aside for the "…": the room the first row
   /// keeps for the button in the card's corner.
-  static const double cornerReserve = 30;
-
-  @override
-  State<BoardIssueCard> createState() => _BoardIssueCardState();
-}
-
-class _BoardIssueCardState extends State<BoardIssueCard> {
-  final _mouse = RendererBinding.instance.mouseTracker;
-  late bool _mouseConnected = _mouse.mouseIsConnected;
-  bool _hovered = false;
-  bool _focused = false;
-  bool _menuOpen = false;
-
-  /// Whether the "…" is in sight. Only the button and the priority listen,
-  /// so hovering a card never rebuilds the rest of it.
-  late final _shown = ValueNotifier<bool>(_resolve());
-
-  @override
-  void initState() {
-    super.initState();
-    _mouse.addListener(_mouseChanged);
-  }
-
-  @override
-  void dispose() {
-    _mouse.removeListener(_mouseChanged);
-    _shown.dispose();
-    super.dispose();
-  }
-
-  void _mouseChanged() {
-    if (_mouse.mouseIsConnected == _mouseConnected) return;
-    _mouseConnected = _mouse.mouseIsConnected;
-    _update();
-  }
-
-  bool _resolve() => !_mouseConnected || _hovered || _focused || _menuOpen;
-
-  void _update() {
-    if (mounted) _shown.value = _resolve();
-  }
-
-  void _menu(bool open) {
-    _menuOpen = open;
-    _update();
-  }
-
-  Future<void> _secondary(TapUpDetails details) async {
-    _menu(true);
-    try {
-      await showIssueCardMenuAt(
-        context,
-        details,
-        issue: widget.issue,
-        actions: _actions(context),
-      );
-    } finally {
-      _menu(false);
-    }
-  }
+  static const double cornerReserve = HoverReveal.cornerReserve;
 
   List<IssueCardAction> _actions(BuildContext context) {
-    final issue = widget.issue;
-    final moveTargets = widget.moveTargets;
     final targets = [
       for (final target in moveTargets)
         if (target.canAccept(issue)) target,
@@ -175,27 +113,35 @@ class _BoardIssueCardState extends State<BoardIssueCard> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final issue = widget.issue;
-    final palette = widget.palette;
-    final assigneeName = widget.assigneeName;
-    final onOpenIssue = widget.onOpenIssue;
-    final dragging = widget.dragging;
+  Widget build(BuildContext context) =>
+      HoverReveal(enabled: !dragging, builder: _build);
+
+  Widget _build(BuildContext context, HoverRevealController reveal) {
     final due = dueLabel(context, issue.dueDate);
     final interactive = !dragging;
     final spent = issue.estimateMinutes != null && issue.estimateMinutes! > 0;
-    final card = FrostedItem(
-      onTap: interactive ? widget.onOpen : null,
-      onSecondaryTapUp: interactive ? _secondary : null,
-      glow: widget.glow,
+    return FrostedItem(
+      onTap: interactive ? onOpen : null,
+      onSecondaryTapUp: interactive
+          ? (details) => reveal.whileMenuOpen(
+              () => showIssueCardMenuAt(
+                context,
+                details,
+                issue: issue,
+                actions: _actions(context),
+              ),
+            )
+          : null,
+      glow: glow,
       padding: EdgeInsets.zero,
       corner: interactive
-          ? _Reveal(
-              shown: _shown,
+          ? RevealOnHover(
+              shown: reveal.shown,
+              afterRoom: true,
               child: IssueCardOptionsButton(
                 issue: issue,
                 actions: _actions(context),
-                onMenuOpen: _menu,
+                onMenuOpen: reveal.setMenuOpen,
               ),
             )
           : null,
@@ -227,8 +173,8 @@ class _BoardIssueCardState extends State<BoardIssueCard> {
                         ),
                       ),
                     ),
-                    _MakeRoom(
-                      shown: interactive ? _shown : null,
+                    MakeRoomOnHover(
+                      shown: interactive ? reveal.shown : null,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -238,7 +184,7 @@ class _BoardIssueCardState extends State<BoardIssueCard> {
                             ),
                             child: PriorityFlag(priority: issue.priority),
                           ),
-                          if (widget.showPoints) ...[
+                          if (showPoints) ...[
                             const SizedBox(width: 8),
                             _PointsPill(points: issue.storyPoints),
                           ],
@@ -308,11 +254,11 @@ class _BoardIssueCardState extends State<BoardIssueCard> {
                         Tooltip(
                           message: personTooltip(
                             name: assigneeName ?? issue.assigneeId!,
-                            pronouns: widget.assigneePronouns,
+                            pronouns: assigneePronouns,
                           ),
                           child: HiveAvatar(
                             name: assigneeName ?? issue.assigneeId!,
-                            imageUrl: widget.assigneeAvatar,
+                            imageUrl: assigneeAvatar,
                             size: 24,
                           ),
                         ),
@@ -325,100 +271,8 @@ class _BoardIssueCardState extends State<BoardIssueCard> {
           ),
           // The sub-tasks on demand, the card's full width under its body.
           if (interactive && onOpenIssue != null && issue.hasSubtasks)
-            SubtaskExpander(issue: issue, onOpenChild: onOpenIssue),
+            SubtaskExpander(issue: issue, onOpenChild: onOpenIssue!),
         ],
-      ),
-    );
-    if (!interactive) return card;
-    return MouseRegion(
-      onEnter: (_) {
-        _hovered = true;
-        _update();
-      },
-      onExit: (_) {
-        _hovered = false;
-        _update();
-      },
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        onFocusChange: (focused) {
-          _focused = focused;
-          _update();
-        },
-        child: card,
-      ),
-    );
-  }
-}
-
-/// The reveal's timing: in at 200 ms, out a little quicker, nothing at all
-/// under Reduce Motion.
-Duration _revealDuration(BuildContext context, bool shown) {
-  final reduce =
-      MediaQuery.disableAnimationsOf(context) ||
-      WidgetsBinding
-          .instance
-          .platformDispatcher
-          .accessibilityFeatures
-          .reduceMotion;
-  if (reduce) return Duration.zero;
-  return Duration(milliseconds: shown ? 200 : 160);
-}
-
-/// The "…" fading in and out. Invisible, it stays in the semantics tree and
-/// in the focus order, and a Tab onto it brings it back into sight.
-class _Reveal extends StatelessWidget {
-  const _Reveal({required this.shown, required this.child});
-
-  final ValueListenable<bool> shown;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: shown,
-    child: child,
-    builder: (context, shown, child) => AnimatedOpacity(
-      opacity: shown ? 1 : 0,
-      duration: _revealDuration(context, shown),
-      // In once the priority has mostly made room; out before it returns,
-      // so the two never sit on top of each other.
-      curve: shown
-          ? const Interval(.35, 1, curve: Curves.easeOutCubic)
-          : const Interval(0, .6, curve: Curves.easeOutCubic),
-      alwaysIncludeSemantics: true,
-      child: child,
-    ),
-  );
-}
-
-/// The priority (and points) stepping aside for the "…": at rest they sit at
-/// the trailing edge, in the button's room. Moved by a transform, so the row
-/// never lays out again; null [shown] keeps them in place.
-class _MakeRoom extends StatelessWidget {
-  const _MakeRoom({required this.shown, required this.child});
-
-  final ValueListenable<bool>? shown;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = this.shown;
-    if (shown == null) return child;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return ValueListenableBuilder<bool>(
-      valueListenable: shown,
-      child: child,
-      builder: (context, shown, child) => TweenAnimationBuilder<double>(
-        tween: Tween(end: shown ? 0 : BoardIssueCard.cornerReserve),
-        duration: _revealDuration(context, shown),
-        curve: Curves.easeOutCubic,
-        child: child,
-        builder: (context, shift, child) => Transform.translate(
-          offset: Offset(rtl ? -shift : shift, 0),
-          child: child,
-        ),
       ),
     );
   }

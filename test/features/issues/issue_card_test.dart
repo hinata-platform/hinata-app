@@ -2,10 +2,12 @@
 /// phone, the frosted line of the wide table, and the glass menu both open.
 library;
 
-import 'package:flutter/gestures.dart' show kSecondaryButton;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/models/work_models.dart';
 import 'package:hinata/core/widgets/frosted_card.dart';
+import 'package:hinata/core/widgets/hive_widgets.dart' show PriorityFlag;
+import 'package:hinata/core/widgets/hover_reveal.dart';
 import 'package:hinata/features/issues/issue_card_menu.dart';
 import 'package:hinata/features/issues/issues_screen.dart' show IssueRow;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
@@ -35,6 +37,8 @@ void main() {
     List<IssueCardAction> actions = const [],
     double textScale = 1,
     double width = 390,
+    bool reduceMotion = false,
+    TextDirection direction = TextDirection.ltr,
   }) async {
     tester.view
       ..physicalSize = Size(width, 844)
@@ -43,10 +47,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: reduceMotion,
+          ),
+          child: Directionality(textDirection: direction, child: child!),
         ),
         home: Scaffold(
           body: Align(
@@ -181,5 +186,135 @@ void main() {
       greaterThan(tester.getCenter(find.text('HIN-241')).dx),
     );
     expect(tester.getSize(options).height, greaterThanOrEqualTo(44));
+  });
+
+  group('with a mouse', () {
+    final priority = find.byType(PriorityFlag);
+    double opacity(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(of: options, matching: find.byType(AnimatedOpacity)),
+        )
+        .opacity;
+
+    Future<TestGesture> mouse(WidgetTester tester) async {
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: const Offset(5, 830));
+      addTearDown(gesture.removePointer);
+      await tester.pumpAndSettle();
+      return gesture;
+    }
+
+    testWidgets('a card keeps the "…" out of sight until hovered', (
+      tester,
+    ) async {
+      await pump(tester);
+      final touchX = tester.getTopLeft(priority).dx;
+      final gesture = await mouse(tester);
+
+      expect(opacity(tester), 0);
+      expect(
+        tester.getTopLeft(priority).dx - touchX,
+        HoverReveal.cornerReserve,
+      );
+      expect(tester.getSize(options).width, greaterThanOrEqualTo(44));
+
+      await gesture.moveTo(tester.getCenter(find.text(issue.title)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final midX = tester.getTopLeft(priority).dx;
+      expect(midX, greaterThan(touchX));
+      expect(midX, lessThan(touchX + HoverReveal.cornerReserve));
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 1);
+      expect(tester.getTopLeft(priority).dx, touchX);
+
+      await gesture.moveTo(const Offset(5, 830));
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 0);
+    });
+
+    testWidgets('a table line fades the "…" in on hover, nothing moves', (
+      tester,
+    ) async {
+      await pump(tester, table: true, width: 1200);
+      final touchX = tester.getTopLeft(priority).dx;
+      final gesture = await mouse(tester);
+
+      expect(opacity(tester), 0);
+      expect(tester.getTopLeft(priority).dx, touchX);
+      expect(tester.getSize(options).width, greaterThanOrEqualTo(44));
+
+      await gesture.moveTo(tester.getCenter(find.text(issue.title)));
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 1);
+      expect(tester.getTopLeft(priority).dx, touchX);
+    });
+
+    testWidgets('shows the "…" while it has keyboard focus', (tester) async {
+      await pump(tester, table: true, width: 1200);
+      await mouse(tester);
+      expect(opacity(tester), 0);
+
+      Focus.of(
+        tester.element(find.byIcon(LucideIcons.ellipsis)),
+      ).requestFocus();
+      await tester.pumpAndSettle();
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('keeps the "…" in sight while its menu is open', (
+      tester,
+    ) async {
+      await pump(tester);
+      final gesture = await mouse(tester);
+      await gesture.moveTo(tester.getCenter(find.text(issue.title)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(options);
+      await settle(tester);
+      expect(find.byType(lg.GlassMenu), findsOneWidget);
+      await gesture.moveTo(const Offset(5, 830));
+      await settle(tester);
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('moves without a slide under Reduce Motion', (tester) async {
+      await pump(tester, reduceMotion: true);
+      final touchX = tester.getTopLeft(priority).dx;
+      final gesture = await mouse(tester);
+
+      await gesture.moveTo(tester.getCenter(find.text(issue.title)));
+      await tester.pump();
+      expect(tester.getTopLeft(priority).dx, touchX);
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('mirrors right to left', (tester) async {
+      await pump(tester, direction: TextDirection.rtl);
+      final touchX = tester.getTopLeft(priority).dx;
+      await mouse(tester);
+
+      expect(
+        touchX - tester.getTopLeft(priority).dx,
+        HoverReveal.cornerReserve,
+      );
+    });
+  });
+
+  testWidgets('without a mouse the "…" is always in sight', (tester) async {
+    for (final table in const [false, true]) {
+      await pump(tester, table: table, width: table ? 1200 : 390);
+      expect(
+        tester
+            .widget<AnimatedOpacity>(
+              find.ancestor(
+                of: options,
+                matching: find.byType(AnimatedOpacity),
+              ),
+            )
+            .opacity,
+        1,
+      );
+    }
   });
 }
