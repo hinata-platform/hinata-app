@@ -314,7 +314,10 @@ GoRouter buildRouter({
     errorBuilder: (_, _) => const NotFoundScreen(),
     routes: [
       GoRoute(path: '/connect', builder: (_, _) => const ConnectScreen()),
-      GoRoute(path: '/connecting', builder: (_, _) => const ConnectingScreen()),
+      GoRoute(
+        path: '/connecting',
+        pageBuilder: (_, state) => gatePage(state, const ConnectingScreen()),
+      ),
       GoRoute(path: '/setup', builder: (_, _) => const SetupScreen()),
       GoRoute(
         path: '/update',
@@ -1061,6 +1064,19 @@ CustomTransitionPage<void> _knowledgePage(
         child: child,
       ),
 );
+
+/// A gate the boot passes through on the way back into the app, shown without
+/// an entrance.
+///
+/// A server switch sends a signed-in reader from a page in the shell to the
+/// connecting splash and, once the new server answers, straight back. With an
+/// entrance, the shell left behind stays under the splash until it has played,
+/// and a quick answer brings the next shell in before then: two shells holding
+/// one navigator key, "Duplicate GlobalKey", and the app went red. Without one,
+/// the old shell goes the moment the splash is up.
+@visibleForTesting
+Page<void> gatePage(GoRouterState state, Widget child) =>
+    NoTransitionPage<void>(key: state.pageKey, child: child);
 
 CustomTransitionPage<void> _transition(GoRouterState state, Widget child) =>
     CustomTransitionPage<void>(
