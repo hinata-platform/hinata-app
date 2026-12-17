@@ -229,11 +229,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onChecked(AuthChecked event, Emitter<AuthState> emit) async {
     if (storage.accessToken == null) {
       // A link the person agreed to waits for their password; a check of the
-      // session (the app settling its connection) does not drop it.
+      // session (the app settling its connection) does not drop it, unless
+      // the app now talks to another server than the one it came from.
       emit(
         AuthState(
           status: AuthStatus.unauthenticated,
-          pendingLink: state.pendingLink,
+          pendingLink: _pendingLinkHere,
         ),
       );
       return;

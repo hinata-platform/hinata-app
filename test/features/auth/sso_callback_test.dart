@@ -734,6 +734,36 @@ void main() {
   });
 
   group('AuthBloc always settles', () {
+    test('AuthChecked keeps an agreed link only for its own server', () async {
+      final auth = AuthBloc(
+        repository: _FakeAuthRepository(),
+        storage: storage,
+      );
+      final link = PendingSocialLink(
+        provider: 'google',
+        pledge: 'p-1',
+        verifier: _verifier,
+        origin: 'https://server.test',
+      );
+      auth.add(SocialLinkPledged(link));
+      auth.add(const AuthChecked());
+      await expectLater(
+        auth.stream,
+        emitsThrough(
+          isA<AuthState>().having((s) => s.pendingLink, 'pendingLink', link),
+        ),
+      );
+      await storage.setServerUrl('https://other.test');
+      auth.add(const AuthChecked());
+      await expectLater(
+        auth.stream,
+        emitsThrough(
+          isA<AuthState>().having((s) => s.pendingLink, 'pendingLink', isNull),
+        ),
+      );
+      await auth.close();
+    });
+
     test('AuthChecked emits even when /me fails unexpectedly', () async {
       await storage.setTokens(access: 'a', refresh: 'r');
       final bloc = AuthBloc(

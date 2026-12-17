@@ -176,5 +176,10 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Sign-in with Apple or Google opens a Custom Tab; Android 11+ only
+             reports one when the app may see the browsers that offer it. -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService"/>
+        </intent>
     </queries>
 </manifest>
