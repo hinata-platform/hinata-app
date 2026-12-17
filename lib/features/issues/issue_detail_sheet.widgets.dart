@@ -738,7 +738,7 @@ class _ActivityTile extends StatelessWidget {
                     ],
                   ),
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.label,
                     height: 1.35,
                     color: AppColors.inkSoft,
                   ),
@@ -787,7 +787,7 @@ class _ActivityTile extends StatelessWidget {
     final label = Text(
       text,
       style: TextStyle(
-        fontSize: 14,
+        fontSize: AppType.label,
         height: 1.35,
         color: before ? AppColors.inkFaint : AppColors.ink,
       ),
