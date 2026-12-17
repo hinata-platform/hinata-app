@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/models/core_models.dart' show SsoProvider;
+import 'package:hinata/core/repositories/auth_repository.dart'
+    show ResetOutcome;
 import 'package:hinata/features/auth/auth_flow_cubit.dart';
 
 import '../../support/recording_fake.dart';
@@ -20,13 +22,15 @@ void main() {
   tearDown(() => cubit.close());
 
   test('the token flows answer the pair the server issued', () async {
-    for (final member in [#exchangeSso, #acceptInvite, #acceptPasswordReset]) {
+    for (final member in [#exchangeSso, #acceptInvite]) {
       auth.answer<_Tokens>(member, tokens);
     }
+    const reset = (access: 'a', refresh: 'r', mfaToken: null);
+    auth.answer<ResetOutcome>(#acceptPasswordReset, reset);
 
     expect(await cubit.exchangeSso('c1', 'v1'), tokens);
     expect(await cubit.acceptInvite('t1', 'pw1'), tokens);
-    expect(await cubit.acceptPasswordReset('t2', 'pw2'), tokens);
+    expect(await cubit.acceptPasswordReset('t2', 'pw2'), reset);
     expect(auth.calls.map((c) => c.positionalArguments), [
       ['c1', 'v1'],
       ['t1', 'pw1'],

@@ -3915,6 +3915,7 @@
       "PASSWORD_RESET_REQUESTED": "已申请重置密码",
       "PASSWORD_RESET_COMPLETED": "密码重置已完成",
       "EMAIL_CHANGE_REQUESTED": "已申请更改邮箱",
+      "EMAIL_CHANGE_REFUSED": "邮箱更改被拒绝",
       "EMAIL_CHANGED": "邮箱已更改",
       "TWO_FACTOR_ENABLED": "双重验证已启用",
       "TWO_FACTOR_DISABLED": "双重验证已停用",
@@ -4753,7 +4754,9 @@
       "new": "新邮箱",
       "invalid": "请输入有效的电子邮件地址",
       "send": "发送验证邮件",
-      "sentToast": "验证链接已发送到你的新地址"
+      "sentToast": "验证链接已发送到你的新地址",
+      "confirmPassword": "请用你的密码确认此更改。",
+      "confirmCode": "请用身份验证器应用中的验证码确认此更改。"
     },
     "passwordModal": {
       "title": "重置密码",

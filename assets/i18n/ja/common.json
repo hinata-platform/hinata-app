@@ -3915,6 +3915,7 @@
       "PASSWORD_RESET_REQUESTED": "パスワード再設定をリクエスト",
       "PASSWORD_RESET_COMPLETED": "パスワード再設定が完了",
       "EMAIL_CHANGE_REQUESTED": "メールアドレス変更をリクエスト",
+      "EMAIL_CHANGE_REFUSED": "メール変更を拒否",
       "EMAIL_CHANGED": "メールアドレスを変更",
       "TWO_FACTOR_ENABLED": "二要素認証を有効化",
       "TWO_FACTOR_DISABLED": "二要素認証を無効化",
@@ -4753,7 +4754,9 @@
       "new": "新しいメールアドレス",
       "invalid": "有効なメールアドレスを入力してください",
       "send": "確認メールを送信",
-      "sentToast": "新しいアドレスに確認リンクを送信しました"
+      "sentToast": "新しいアドレスに確認リンクを送信しました",
+      "confirmPassword": "パスワードで変更を確認してください。",
+      "confirmCode": "認証アプリのコードで変更を確認してください。"
     },
     "passwordModal": {
       "title": "パスワードを再設定",

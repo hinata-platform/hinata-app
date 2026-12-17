@@ -79,7 +79,7 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
       _error = null;
     });
     try {
-      final tokens = await context.read<AuthFlowCubit>().acceptPasswordReset(
+      final outcome = await context.read<AuthFlowCubit>().acceptPasswordReset(
         widget.token,
         _password.text,
       );
@@ -87,8 +87,15 @@ class _ResetPasswordScreenState extends State<_ResetPasswordScreenBody> {
       // New password accepted — let the password manager offer to update the
       // stored credential.
       TextInput.finishAutofillContext();
+      final mfaToken = outcome.mfaToken;
+      if (mfaToken != null) {
+        // The account has an authenticator: the sign-in screen asks for it.
+        context.read<AuthBloc>().add(TwoFactorChallenged(mfaToken));
+        context.go('/login');
+        return;
+      }
       context.read<AuthBloc>().add(
-        SsoTokensReceived(tokens.access, tokens.refresh),
+        SsoTokensReceived(outcome.access!, outcome.refresh!),
       );
       context.go('/dashboard');
     } on ApiFailure catch (failure) {

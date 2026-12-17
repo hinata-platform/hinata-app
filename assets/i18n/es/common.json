@@ -3915,6 +3915,7 @@
       "PASSWORD_RESET_REQUESTED": "Restablecimiento de contraseña solicitado",
       "PASSWORD_RESET_COMPLETED": "Contraseña restablecida",
       "EMAIL_CHANGE_REQUESTED": "Cambio de correo solicitado",
+      "EMAIL_CHANGE_REFUSED": "Cambio de correo rechazado",
       "EMAIL_CHANGED": "Correo cambiado",
       "TWO_FACTOR_ENABLED": "Verificación en dos pasos activada",
       "TWO_FACTOR_DISABLED": "Verificación en dos pasos desactivada",
@@ -4753,7 +4754,9 @@
       "new": "Correo nuevo",
       "invalid": "Introduce una dirección de correo válida",
       "send": "Enviar la verificación",
-      "sentToast": "Enlace de verificación enviado a tu nueva dirección"
+      "sentToast": "Enlace de verificación enviado a tu nueva dirección",
+      "confirmPassword": "Confirma el cambio con tu contraseña.",
+      "confirmCode": "Confirma el cambio con un código de tu app de autenticación."
     },
     "passwordModal": {
       "title": "Restablecer la contraseña",

@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/api/api_client.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/models/account_models.dart';
+import '../../core/models/social_models.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/content_refused_notice.dart';
@@ -15,6 +16,7 @@ import '../sprint/modals/glass_modal.dart'
     show showGlassModal, GlassModalHeader, GlassField, glassInputDecoration;
 import 'account_cubit.dart';
 import 'account_widgets.dart';
+import 'twofa_modals.dart' show OtpInput;
 import '../../core/theme/app_type.dart';
 
 /// Edit display name / job title / locale → PATCH /me. Returns the saved [Me].
@@ -205,14 +207,32 @@ class _ChangeEmailModal extends StatefulWidget {
 
 class _ChangeEmailModalState extends State<_ChangeEmailModal> {
   final _email = TextEditingController();
+  final _password = TextEditingController();
+  String _code = '';
+  bool _obscure = true;
   bool _busy = false;
   String? _error;
+
+  /// Set once the server asked how the change is confirmed (HP-69): the
+  /// password, or for an account without one a code from the authenticator.
+  SocialConfirmMethod? _method;
 
   @override
   void dispose() {
     _email.dispose();
+    _password.dispose();
     super.dispose();
   }
+
+  SocialConfirmation? get _confirmation => switch (_method) {
+    SocialConfirmMethod.password =>
+      _password.text.isEmpty
+          ? null
+          : SocialConfirmation.password(_password.text),
+    SocialConfirmMethod.totp =>
+      _code.length == 6 ? SocialConfirmation.totp(_code) : null,
+    null => null,
+  };
 
   Future<void> _send() async {
     final value = _email.text.trim();
@@ -220,18 +240,77 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
       setState(() => _error = context.t('account.emailModal.invalid'));
       return;
     }
+    final confirmation = _confirmation;
+    if (_method != null && confirmation == null) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await widget.account.requestEmailChange(value);
+      await widget.account.requestEmailChange(
+        value,
+        confirmation: confirmation,
+      );
       if (mounted) Navigator.of(context).maybePop(true);
     } on ApiFailure catch (f) {
-      if (mounted) setState(() => _error = context.t(f.message));
+      if (!mounted) return;
+      final refusal = SocialRefusal.of(f);
+      if (refusal.needsConfirmation && refusal.methods.isNotEmpty) {
+        setState(() => _method = refusal.methods.first);
+      } else {
+        setState(() => _error = context.t(f.message));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Widget _confirmField(BuildContext context, SocialConfirmMethod method) {
+    final byPassword = method == SocialConfirmMethod.password;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 14),
+        Text(
+          context.t(
+            byPassword
+                ? 'account.emailModal.confirmPassword'
+                : 'account.emailModal.confirmCode',
+          ),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.inkSoft),
+        ),
+        const SizedBox(height: 10),
+        if (byPassword)
+          GlassField(
+            label: context.t('auth.password'),
+            child: TextField(
+              controller: _password,
+              autofocus: true,
+              obscureText: _obscure,
+              autocorrect: false,
+              enableSuggestions: false,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _send(),
+              decoration: glassInputDecoration().copyWith(
+                suffixIcon: IconButton(
+                  tooltip: context.t(
+                    _obscure ? 'auth.showPassword' : 'auth.hidePassword',
+                  ),
+                  icon: Icon(
+                    _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
+                    size: 18,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ),
+            ),
+          )
+        else
+          OtpInput(onChanged: (v) => setState(() => _code = v)),
+      ],
+    );
   }
 
   @override
@@ -244,57 +323,63 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
           title: context.t('account.emailModal.title'),
           subtitle: context.t('account.emailModal.subtitle'),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              GlassField(
-                label: context.t('account.emailModal.current'),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 13,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-                    border: Border.all(color: AppColors.hairline2),
-                  ),
-                  child: Text(
-                    widget.me.email,
-                    style: TextStyle(color: AppColors.inkSoft),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 4, 22, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GlassField(
+                  label: context.t('account.emailModal.current'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(
+                        AppTheme.radiusControl,
+                      ),
+                      border: Border.all(color: AppColors.hairline2),
+                    ),
+                    child: Text(
+                      widget.me.email,
+                      style: TextStyle(color: AppColors.inkSoft),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              GlassField(
-                label: context.t('account.emailModal.new'),
-                child: TextField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  autocorrect: false,
-                  autofocus: true,
-                  decoration: glassInputDecoration(hint: 'new@example.com'),
-                ),
-              ),
-              if (_error != null) ...[
                 const SizedBox(height: 14),
-                AccountNote(
-                  text: _error!,
-                  icon: LucideIcons.triangleAlert,
-                  tone: AccountNoteTone.danger,
+                GlassField(
+                  label: context.t('account.emailModal.new'),
+                  child: TextField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    autocorrect: false,
+                    autofocus: true,
+                    readOnly: _method != null,
+                    decoration: glassInputDecoration(hint: 'new@example.com'),
+                  ),
                 ),
+                if (_method case final method?) _confirmField(context, method),
+                if (_error != null) ...[
+                  const SizedBox(height: 14),
+                  AccountNote(
+                    text: _error!,
+                    icon: LucideIcons.triangleAlert,
+                    tone: AccountNoteTone.danger,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         _Footer(
           label: context.t('account.emailModal.send'),
           icon: LucideIcons.sendHorizontal,
           busy: _busy,
-          onConfirm: _send,
+          onConfirm: _method != null && _confirmation == null ? null : _send,
         ),
       ],
     );

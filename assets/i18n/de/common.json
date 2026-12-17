@@ -3915,6 +3915,7 @@
       "PASSWORD_RESET_REQUESTED": "Passwort-Zurücksetzung angefordert",
       "PASSWORD_RESET_COMPLETED": "Passwort zurückgesetzt",
       "EMAIL_CHANGE_REQUESTED": "E-Mail-Änderung angefordert",
+      "EMAIL_CHANGE_REFUSED": "E-Mail-Änderung abgelehnt",
       "EMAIL_CHANGED": "E-Mail geändert",
       "TWO_FACTOR_ENABLED": "Zwei-Faktor aktiviert",
       "TWO_FACTOR_DISABLED": "Zwei-Faktor deaktiviert",
@@ -4753,7 +4754,9 @@
       "new": "Neue E-Mail",
       "invalid": "Gib eine gültige E-Mail-Adresse ein",
       "send": "Bestätigung senden",
-      "sentToast": "Bestätigungslink an deine neue Adresse gesendet"
+      "sentToast": "Bestätigungslink an deine neue Adresse gesendet",
+      "confirmPassword": "Bestätige die Änderung mit deinem Passwort.",
+      "confirmCode": "Bestätige die Änderung mit einem Code aus deiner Authenticator-App."
     },
     "passwordModal": {
       "title": "Passwort zurücksetzen",

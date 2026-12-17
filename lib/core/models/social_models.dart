@@ -40,7 +40,7 @@ class NativeCredential extends Equatable {
 /// authenticator sets a password first.
 enum SocialConfirmMethod { password, totp }
 
-/// A fresh confirmation for linking.
+/// A fresh confirmation for linking, or for changing the sign-in address.
 class SocialConfirmation extends Equatable {
   const SocialConfirmation.password(String this.password) : totpCode = null;
 
@@ -133,7 +133,12 @@ class SocialRefusal {
   final String? code;
   final List<SocialConfirmMethod> methods;
 
-  bool get needsConfirmation => code == 'error.social.confirmationRequired';
+  // Linking answers with `error.social.*`, an address change with
+  // `error.me.*`: the same confirmation, asked the same way.
+  bool get needsConfirmation =>
+      code == 'error.social.confirmationRequired' ||
+      code == 'error.me.confirmationRequired';
   bool get confirmationUnavailable =>
-      code == 'error.social.confirmationUnavailable';
+      code == 'error.social.confirmationUnavailable' ||
+      code == 'error.me.confirmationUnavailable';
 }

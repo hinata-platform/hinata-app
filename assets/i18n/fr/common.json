@@ -3915,6 +3915,7 @@
       "PASSWORD_RESET_REQUESTED": "Réinitialisation de mot de passe demandée",
       "PASSWORD_RESET_COMPLETED": "Réinitialisation de mot de passe effectuée",
       "EMAIL_CHANGE_REQUESTED": "Changement d'adresse e-mail demandé",
+      "EMAIL_CHANGE_REFUSED": "Changement d'e-mail refusé",
       "EMAIL_CHANGED": "Adresse e-mail modifiée",
       "TWO_FACTOR_ENABLED": "Double authentification activée",
       "TWO_FACTOR_DISABLED": "Double authentification désactivée",
@@ -4753,7 +4754,9 @@
       "new": "Nouvelle adresse",
       "invalid": "Saisissez une adresse e-mail valide",
       "send": "Envoyer la vérification",
-      "sentToast": "Lien de vérification envoyé à votre nouvelle adresse"
+      "sentToast": "Lien de vérification envoyé à votre nouvelle adresse",
+      "confirmPassword": "Confirme le changement avec ton mot de passe.",
+      "confirmCode": "Confirme le changement avec un code de ton application d'authentification."
     },
     "passwordModal": {
       "title": "Réinitialiser le mot de passe",
