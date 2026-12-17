@@ -60,6 +60,8 @@ Color _hue(double h, {double s = 0.5, double l = 0.5}) =>
 
 Color originColor(UserOrigin origin) => switch (origin) {
   UserOrigin.local => _hue(200, s: .45, l: .5),
+  UserOrigin.apple => _hue(220, s: .1, l: .35),
+  UserOrigin.google => _hue(215, s: .6, l: .5),
   UserOrigin.oidc => _hue(300, s: .45, l: .55),
   UserOrigin.saml => _hue(250, s: .45, l: .55),
   UserOrigin.ldap => _hue(155, s: .45, l: .45),
@@ -88,6 +90,9 @@ String statusLabel(BuildContext c, UserStatus s) => c.t(switch (s) {
 String originLabel(BuildContext c, UserOrigin o) => switch (o) {
   // "Local" is an ordinary word (→ "Lokal"); the rest are protocol acronyms.
   UserOrigin.local => c.t('admin.um.originLocal'),
+  // Brand names, the same in every language.
+  UserOrigin.apple => c.t('account.security.social.apple'),
+  UserOrigin.google => c.t('account.security.social.google'),
   UserOrigin.oidc => 'OIDC',
   UserOrigin.saml => 'SAML',
   UserOrigin.ldap => 'LDAP',

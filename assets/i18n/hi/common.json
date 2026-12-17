@@ -3501,6 +3501,7 @@
       "tlInvitedBy": "{{name}} ने आमंत्रित किया",
       "tlJoined": "वर्कस्पेस में शामिल हुए",
       "tlCreatedVia": "{{origin}} के ज़रिए खाता बनाया गया",
+      "tlSocialLinked": "{{provider}} से जोड़ा गया",
       "selectedCount": "{{n}} चयनित",
       "resend": "फिर से भेजें",
       "delete": "हटाएँ",
@@ -4082,10 +4083,14 @@
       "MODERATION_RULES_VERSION_CREATED": "नियमों का नया संस्करण",
       "ACCOUNT_APPROVAL_CHANGED": "नए खातों की मंज़ूरी बदली",
       "MODERATION_FILTER_CHANGED": "पाठ जाँच बदली गई",
-      "SOCIAL_SIGN_IN": "Apple या Google से साइन इन किया गया",
-      "SOCIAL_LINKED": "Apple या Google लिंक किया गया",
-      "SOCIAL_UNLINKED": "Apple या Google अनलिंक किया गया",
-      "SOCIAL_REFUSED": "Apple या Google साइन इन अस्वीकार किया गया",
+      "SOCIAL_SIGN_IN": "सोशल साइन-इन से साइन इन किया",
+      "SOCIAL_SIGN_IN_WITH": "{{provider}} से साइन इन किया",
+      "SOCIAL_LINKED": "सोशल साइन-इन जोड़ा गया",
+      "SOCIAL_LINKED_WITH": "{{provider}} जोड़ा गया",
+      "SOCIAL_UNLINKED": "सोशल साइन-इन हटाया गया",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} हटाया गया",
+      "SOCIAL_REFUSED": "सोशल साइन-इन अस्वीकृत",
+      "SOCIAL_REFUSED_WITH": "{{provider}} से साइन इन अस्वीकृत",
       "SOCIAL_REVOKE_FAILED": "Apple की अनुमति वापस नहीं ली जा सकी"
     },
     "meta": {
@@ -4975,6 +4980,10 @@
       "remove": "हटाएँ",
       "removeLabel": "{{domain}} पर भरोसा बंद करें",
       "removedToast": "{{domain}} के चित्रों के लिए फिर से पूछा जाएगा।"
+    },
+    "origin": {
+      "local": "स्थानीय खाता",
+      "createdWith": "{{provider}} से बना खाता"
     }
   },
   "twofa": {

@@ -1048,7 +1048,7 @@ class _AccountScreenState extends State<_AccountBody> {
               ),
               const SizedBox(height: 2),
               Text(
-                '${userHandle(me.username)} · ${me.title ?? me.origin.label}',
+                '${userHandle(me.username)} · ${me.title ?? _originLabel(context, me)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -1179,7 +1179,7 @@ class _AccountScreenState extends State<_AccountBody> {
           AccountNote(
             text: context.t(
               'account.security.ssoManaged',
-              variables: {'provider': me.origin.label},
+              variables: {'provider': me.origin.protocol ?? ''},
             ),
             icon: LucideIcons.lock,
             tone: AccountNoteTone.info,
@@ -2159,4 +2159,19 @@ class _SessionsExpander extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// How the account came about, in a few words for the header: the SSO
+/// protocol, the provider whose first sign-in made it, or a local account.
+String _originLabel(BuildContext context, Me me) {
+  final protocol = me.origin.protocol;
+  if (protocol != null) return protocol;
+  final provider = me.createdWith;
+  if (provider == 'apple' || provider == 'google') {
+    return context.t(
+      'account.origin.createdWith',
+      variables: {'provider': context.t('account.security.social.$provider')},
+    );
+  }
+  return context.t('account.origin.local');
 }

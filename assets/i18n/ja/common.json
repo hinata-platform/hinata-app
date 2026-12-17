@@ -3501,6 +3501,7 @@
       "tlInvitedBy": "{{name}} さんが招待",
       "tlJoined": "ワークスペースに参加",
       "tlCreatedVia": "{{origin}} でアカウントを作成",
+      "tlSocialLinked": "{{provider}} と連携",
       "selectedCount": "{{n}} 件選択中",
       "resend": "再送信",
       "delete": "削除",
@@ -4082,10 +4083,14 @@
       "MODERATION_RULES_VERSION_CREATED": "ハウスルールの新しい版",
       "ACCOUNT_APPROVAL_CHANGED": "新規アカウントの承認を変更",
       "MODERATION_FILTER_CHANGED": "テキストチェックを変更",
-      "SOCIAL_SIGN_IN": "Apple または Google でサインイン",
-      "SOCIAL_LINKED": "Apple または Google を連携",
-      "SOCIAL_UNLINKED": "Apple または Google の連携を解除",
-      "SOCIAL_REFUSED": "Apple または Google でのサインインを拒否",
+      "SOCIAL_SIGN_IN": "ソーシャルサインインでサインイン",
+      "SOCIAL_SIGN_IN_WITH": "{{provider}} でサインイン",
+      "SOCIAL_LINKED": "ソーシャルサインインを連携",
+      "SOCIAL_LINKED_WITH": "{{provider}} を連携",
+      "SOCIAL_UNLINKED": "ソーシャルサインインの連携を解除",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} の連携を解除",
+      "SOCIAL_REFUSED": "ソーシャルサインインを拒否",
+      "SOCIAL_REFUSED_WITH": "{{provider}} でのサインインを拒否",
       "SOCIAL_REVOKE_FAILED": "Apple の許可を取り消せませんでした"
     },
     "meta": {
@@ -4975,6 +4980,10 @@
       "remove": "削除",
       "removeLabel": "{{domain}} の信頼をやめる",
       "removedToast": "{{domain}} の画像は再び確認されます。"
+    },
+    "origin": {
+      "local": "ローカルアカウント",
+      "createdWith": "{{provider}} で作成したアカウント"
     }
   },
   "twofa": {

@@ -607,6 +607,8 @@ class _UserManagementScreenState extends State<_UserManagementBoard> {
       options: [
         (null, context.t('admin.um.allOrigins')),
         (UserOrigin.local, originLabel(context, UserOrigin.local)),
+        (UserOrigin.apple, originLabel(context, UserOrigin.apple)),
+        (UserOrigin.google, originLabel(context, UserOrigin.google)),
         (UserOrigin.oidc, '${originLabel(context, UserOrigin.oidc)} (SSO)'),
         (UserOrigin.saml, '${originLabel(context, UserOrigin.saml)} (SSO)'),
         (UserOrigin.ldap, '${originLabel(context, UserOrigin.ldap)} (SSO)'),

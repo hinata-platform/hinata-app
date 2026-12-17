@@ -128,7 +128,10 @@ class _AuditDetailPanel extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              context.auditAction(entry.action),
+                              context.auditAction(
+                                entry.action,
+                                metadata: entry.metadata,
+                              ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

@@ -3501,6 +3501,7 @@
       "tlInvitedBy": "Eingeladen von {{name}}",
       "tlJoined": "Dem Workspace beigetreten",
       "tlCreatedVia": "Konto erstellt über {{origin}}",
+      "tlSocialLinked": "Mit {{provider}} verknüpft",
       "selectedCount": "{{n}} ausgewählt",
       "resend": "Erneut senden",
       "delete": "Löschen",
@@ -4082,10 +4083,14 @@
       "MODERATION_RULES_VERSION_CREATED": "Neue Fassung der Hausregeln",
       "ACCOUNT_APPROVAL_CHANGED": "Freigabe neuer Konten geändert",
       "MODERATION_FILTER_CHANGED": "Textprüfung geändert",
-      "SOCIAL_SIGN_IN": "Mit Apple oder Google angemeldet",
-      "SOCIAL_LINKED": "Apple oder Google verknüpft",
-      "SOCIAL_UNLINKED": "Apple oder Google getrennt",
-      "SOCIAL_REFUSED": "Anmeldung mit Apple oder Google abgelehnt",
+      "SOCIAL_SIGN_IN": "Über Social Sign-in angemeldet",
+      "SOCIAL_SIGN_IN_WITH": "Mit {{provider}} angemeldet",
+      "SOCIAL_LINKED": "Social Sign-in verknüpft",
+      "SOCIAL_LINKED_WITH": "{{provider}} verknüpft",
+      "SOCIAL_UNLINKED": "Social Sign-in getrennt",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} getrennt",
+      "SOCIAL_REFUSED": "Anmeldung über Social Sign-in abgelehnt",
+      "SOCIAL_REFUSED_WITH": "Anmeldung mit {{provider}} abgelehnt",
       "SOCIAL_REVOKE_FAILED": "Apple-Freigabe ließ sich nicht widerrufen"
     },
     "meta": {
@@ -4975,6 +4980,10 @@
       "remove": "Entfernen",
       "removeLabel": "{{domain}} nicht mehr vertrauen",
       "removedToast": "Bei Bildern von {{domain}} wird wieder gefragt."
+    },
+    "origin": {
+      "local": "Lokales Konto",
+      "createdWith": "Konto über {{provider}}"
     }
   },
   "twofa": {

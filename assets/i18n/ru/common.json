@@ -3501,6 +3501,7 @@
       "tlInvitedBy": "Пригласил(а) {{name}}",
       "tlJoined": "Присоединился к рабочему пространству",
       "tlCreatedVia": "Учётная запись создана через {{origin}}",
+      "tlSocialLinked": "Связано с {{provider}}",
       "selectedCount": "Выбрано: {{n}}",
       "resend": "Отправить заново",
       "delete": "Удалить",
@@ -4082,10 +4083,14 @@
       "MODERATION_RULES_VERSION_CREATED": "Новая редакция правил",
       "ACCOUNT_APPROVAL_CHANGED": "Одобрение новых аккаунтов изменено",
       "MODERATION_FILTER_CHANGED": "Проверка текстов изменена",
-      "SOCIAL_SIGN_IN": "Вход через Apple или Google",
-      "SOCIAL_LINKED": "Apple или Google привязан",
-      "SOCIAL_UNLINKED": "Apple или Google отвязан",
-      "SOCIAL_REFUSED": "Вход через Apple или Google отклонён",
+      "SOCIAL_SIGN_IN": "Вход через социальный аккаунт",
+      "SOCIAL_SIGN_IN_WITH": "Вход через {{provider}}",
+      "SOCIAL_LINKED": "Социальный вход привязан",
+      "SOCIAL_LINKED_WITH": "{{provider}} привязан",
+      "SOCIAL_UNLINKED": "Социальный вход отвязан",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} отвязан",
+      "SOCIAL_REFUSED": "Социальный вход отклонён",
+      "SOCIAL_REFUSED_WITH": "Вход через {{provider}} отклонён",
       "SOCIAL_REVOKE_FAILED": "Не удалось отозвать разрешение Apple"
     },
     "meta": {
@@ -4975,6 +4980,10 @@
       "remove": "Удалить",
       "removeLabel": "Больше не доверять {{domain}}",
       "removedToast": "Для изображений с {{domain}} снова будет запрос."
+    },
+    "origin": {
+      "local": "Локальная учётная запись",
+      "createdWith": "Учётная запись через {{provider}}"
     }
   },
   "twofa": {

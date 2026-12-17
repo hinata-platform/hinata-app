@@ -3501,6 +3501,7 @@
       "tlInvitedBy": "دعاه {{name}}",
       "tlJoined": "انضم إلى مساحة العمل",
       "tlCreatedVia": "أُنشئ الحساب عبر {{origin}}",
+      "tlSocialLinked": "تم الربط مع {{provider}}",
       "selectedCount": "تم تحديد {{n}}",
       "resend": "إعادة الإرسال",
       "delete": "حذف",
@@ -4082,10 +4083,14 @@
       "MODERATION_RULES_VERSION_CREATED": "إصدار جديد من قواعد المكان",
       "ACCOUNT_APPROVAL_CHANGED": "تغيّرت الموافقة على الحسابات الجديدة",
       "MODERATION_FILTER_CHANGED": "تغيير فحص النصوص",
-      "SOCIAL_SIGN_IN": "تسجيل دخول باستخدام Apple أو Google",
-      "SOCIAL_LINKED": "ربط Apple أو Google",
-      "SOCIAL_UNLINKED": "إلغاء ربط Apple أو Google",
-      "SOCIAL_REFUSED": "رفض تسجيل الدخول باستخدام Apple أو Google",
+      "SOCIAL_SIGN_IN": "تم تسجيل الدخول عبر تسجيل الدخول الاجتماعي",
+      "SOCIAL_SIGN_IN_WITH": "تم تسجيل الدخول عبر {{provider}}",
+      "SOCIAL_LINKED": "تم ربط تسجيل الدخول الاجتماعي",
+      "SOCIAL_LINKED_WITH": "تم ربط {{provider}}",
+      "SOCIAL_UNLINKED": "تم فصل تسجيل الدخول الاجتماعي",
+      "SOCIAL_UNLINKED_WITH": "تم فصل {{provider}}",
+      "SOCIAL_REFUSED": "تم رفض تسجيل الدخول الاجتماعي",
+      "SOCIAL_REFUSED_WITH": "تم رفض تسجيل الدخول عبر {{provider}}",
       "SOCIAL_REVOKE_FAILED": "تعذّر إلغاء تفويض Apple"
     },
     "meta": {
@@ -4975,6 +4980,10 @@
       "remove": "إزالة",
       "removeLabel": "التوقف عن الوثوق بـ {{domain}}",
       "removedToast": "سيُطلب الإذن مجددًا لصور {{domain}}."
+    },
+    "origin": {
+      "local": "حساب محلي",
+      "createdWith": "حساب عبر {{provider}}"
     }
   },
   "twofa": {

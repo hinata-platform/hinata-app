@@ -122,7 +122,10 @@ class _AuditTimelineTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        context.auditAction(entry.action),
+                        context.auditAction(
+                          entry.action,
+                          metadata: entry.metadata,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

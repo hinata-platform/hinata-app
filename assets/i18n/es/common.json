@@ -3501,6 +3501,7 @@
       "tlInvitedBy": "Invitado por {{name}}",
       "tlJoined": "Se unió al espacio de trabajo",
       "tlCreatedVia": "Cuenta creada mediante {{origin}}",
+      "tlSocialLinked": "Vinculado con {{provider}}",
       "selectedCount": "{{n}} seleccionados",
       "resend": "Reenviar",
       "delete": "Eliminar",
@@ -4082,10 +4083,14 @@
       "MODERATION_RULES_VERSION_CREATED": "Nueva versión de las normas de la casa",
       "ACCOUNT_APPROVAL_CHANGED": "Aprobación de cuentas nuevas modificada",
       "MODERATION_FILTER_CHANGED": "Revisión de textos modificada",
-      "SOCIAL_SIGN_IN": "Sesión iniciada con Apple o Google",
-      "SOCIAL_LINKED": "Apple o Google vinculado",
-      "SOCIAL_UNLINKED": "Apple o Google desvinculado",
-      "SOCIAL_REFUSED": "Inicio de sesión con Apple o Google rechazado",
+      "SOCIAL_SIGN_IN": "Sesión iniciada con inicio de sesión social",
+      "SOCIAL_SIGN_IN_WITH": "Sesión iniciada con {{provider}}",
+      "SOCIAL_LINKED": "Inicio de sesión social vinculado",
+      "SOCIAL_LINKED_WITH": "{{provider}} vinculado",
+      "SOCIAL_UNLINKED": "Inicio de sesión social desvinculado",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} desvinculado",
+      "SOCIAL_REFUSED": "Inicio de sesión social rechazado",
+      "SOCIAL_REFUSED_WITH": "Inicio de sesión con {{provider}} rechazado",
       "SOCIAL_REVOKE_FAILED": "No se pudo revocar la autorización de Apple"
     },
     "meta": {
@@ -4975,6 +4980,10 @@
       "remove": "Quitar",
       "removeLabel": "Dejar de confiar en {{domain}}",
       "removedToast": "Las imágenes de {{domain}} volverán a preguntar."
+    },
+    "origin": {
+      "local": "Cuenta local",
+      "createdWith": "Cuenta vía {{provider}}"
     }
   },
   "twofa": {

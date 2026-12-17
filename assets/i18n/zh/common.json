@@ -3501,6 +3501,7 @@
       "tlInvitedBy": "由 {{name}} 邀请",
       "tlJoined": "已加入工作区",
       "tlCreatedVia": "账户通过 {{origin}} 创建",
+      "tlSocialLinked": "已关联 {{provider}}",
       "selectedCount": "已选择 {{n}} 项",
       "resend": "重新发送",
       "delete": "删除",
@@ -4082,10 +4083,14 @@
       "MODERATION_RULES_VERSION_CREATED": "站规新版本",
       "ACCOUNT_APPROVAL_CHANGED": "新账号审批设置已更改",
       "MODERATION_FILTER_CHANGED": "文本检查已更改",
-      "SOCIAL_SIGN_IN": "通过 Apple 或 Google 登录",
-      "SOCIAL_LINKED": "已关联 Apple 或 Google",
-      "SOCIAL_UNLINKED": "已解除关联 Apple 或 Google",
-      "SOCIAL_REFUSED": "Apple 或 Google 登录被拒绝",
+      "SOCIAL_SIGN_IN": "通过社交登录登录",
+      "SOCIAL_SIGN_IN_WITH": "通过 {{provider}} 登录",
+      "SOCIAL_LINKED": "已关联社交登录",
+      "SOCIAL_LINKED_WITH": "已关联 {{provider}}",
+      "SOCIAL_UNLINKED": "已取消关联社交登录",
+      "SOCIAL_UNLINKED_WITH": "已取消关联 {{provider}}",
+      "SOCIAL_REFUSED": "社交登录被拒绝",
+      "SOCIAL_REFUSED_WITH": "{{provider}} 登录被拒绝",
       "SOCIAL_REVOKE_FAILED": "无法撤销 Apple 授权"
     },
     "meta": {
@@ -4975,6 +4980,10 @@
       "remove": "移除",
       "removeLabel": "不再信任 {{domain}}",
       "removedToast": "来自 {{domain}} 的图片将再次询问。"
+    },
+    "origin": {
+      "local": "本地账户",
+      "createdWith": "通过 {{provider}} 创建的账户"
     }
   },
   "twofa": {

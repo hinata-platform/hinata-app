@@ -20,8 +20,10 @@ enum AuthOrigin {
 
   bool get isSso => this != AuthOrigin.local;
 
-  String get label => switch (this) {
-    AuthOrigin.local => 'Local account',
+  /// The protocol of an SSO origin, the same in every language; null for a
+  /// local account, which is named in words (`account.origin.*`).
+  String? get protocol => switch (this) {
+    AuthOrigin.local => null,
     AuthOrigin.oidc => 'OpenID Connect',
     AuthOrigin.saml => 'SAML',
     AuthOrigin.ldap => 'LDAP',
@@ -284,6 +286,7 @@ class Me extends Equatable {
     this.timePreferences = const TimePreferences(),
     this.tint = TintPreferences.standard,
     this.viewPreferences = const {},
+    this.createdWith,
     this.pendingEmail,
     this.title,
     this.pronouns,
@@ -329,6 +332,10 @@ class Me extends Equatable {
   /// `ViewPrefKeys`; see `ViewPreferencesCubit`.
   final Map<String, String> viewPreferences;
 
+  /// `apple` or `google` when a first sign-in there made this account; null
+  /// for one made any other way.
+  final String? createdWith;
+
   Me copyWith({
     String? displayName,
     String? title,
@@ -357,6 +364,7 @@ class Me extends Equatable {
     timePreferences: timePreferences,
     tint: tint,
     viewPreferences: viewPreferences,
+    createdWith: createdWith,
   );
 
   String get initials {
@@ -403,6 +411,10 @@ class Me extends Equatable {
       (json['tint'] as Map<String, dynamic>?) ?? const {},
     ),
     viewPreferences: viewPreferencesFromJson(json['viewPreferences']),
+    createdWith: switch (json['createdWith']) {
+      final String provider when provider.isNotEmpty => provider,
+      _ => null,
+    },
   );
 
   @override
@@ -420,6 +432,7 @@ class Me extends Equatable {
     timePreferences,
     tint,
     viewPreferences,
+    createdWith,
   ];
 }
 

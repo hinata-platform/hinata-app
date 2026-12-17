@@ -3501,6 +3501,7 @@
       "tlInvitedBy": "Invited by {{name}}",
       "tlJoined": "Joined the workspace",
       "tlCreatedVia": "Account created via {{origin}}",
+      "tlSocialLinked": "Linked with {{provider}}",
       "selectedCount": "{{n}} selected",
       "resend": "Resend",
       "delete": "Delete",
@@ -4082,10 +4083,14 @@
       "MODERATION_RULES_VERSION_CREATED": "New version of the house rules",
       "ACCOUNT_APPROVAL_CHANGED": "Approval of new accounts changed",
       "MODERATION_FILTER_CHANGED": "Text check changed",
-      "SOCIAL_SIGN_IN": "Signed in with Apple or Google",
-      "SOCIAL_LINKED": "Apple or Google linked",
-      "SOCIAL_UNLINKED": "Apple or Google unlinked",
-      "SOCIAL_REFUSED": "Apple or Google sign-in refused",
+      "SOCIAL_SIGN_IN": "Signed in with social sign-in",
+      "SOCIAL_SIGN_IN_WITH": "Signed in with {{provider}}",
+      "SOCIAL_LINKED": "Social sign-in linked",
+      "SOCIAL_LINKED_WITH": "{{provider}} linked",
+      "SOCIAL_UNLINKED": "Social sign-in unlinked",
+      "SOCIAL_UNLINKED_WITH": "{{provider}} unlinked",
+      "SOCIAL_REFUSED": "Social sign-in refused",
+      "SOCIAL_REFUSED_WITH": "Sign-in with {{provider}} refused",
       "SOCIAL_REVOKE_FAILED": "Apple grant could not be revoked"
     },
     "meta": {
@@ -4975,6 +4980,10 @@
       "remove": "Remove",
       "removeLabel": "Stop trusting {{domain}}",
       "removedToast": "Images from {{domain}} will ask again."
+    },
+    "origin": {
+      "local": "Local account",
+      "createdWith": "Account via {{provider}}"
     }
   },
   "twofa": {
