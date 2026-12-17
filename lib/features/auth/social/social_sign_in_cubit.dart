@@ -2,9 +2,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../core/blocs/auth_bloc.dart' show PendingSocialLink;
 import '../../../core/models/social_models.dart';
 import '../../../core/platform/native_social_client.dart';
 import '../../../core/repositories/social_repository.dart';
+import '../sso_launch.dart' show newSsoVerifier, ssoChallengeOf;
 import 'social_models.dart';
 import 'social_nonce.dart';
 
@@ -35,6 +37,18 @@ class SocialTwoFactor extends SocialOutcome {
 
   @override
   List<Object?> get props => [mfaToken];
+}
+
+/// The address belongs to an account this sign-in is not linked to (HP-71):
+/// the person may sign in to it with its password and carry [link] along,
+/// which links its provider once that sign-in is complete.
+class SocialLinkOffer extends SocialOutcome {
+  const SocialLinkOffer(this.link);
+
+  final PendingSocialLink link;
+
+  @override
+  List<Object?> get props => [link];
 }
 
 /// Refused or failed. [message] is the server's localized sentence or an
@@ -120,6 +134,9 @@ class SocialSignInCubit extends Cubit<SocialSignInState> {
       }
       return;
     }
+    // Kept here only: a link the server offers for an existing account is
+    // bound to its challenge, so the offer counts on this device alone.
+    final linkVerifier = newSsoVerifier();
     try {
       final nonce = await _repository.nonce(provider);
       final bound = boundSocialNonce(nonce, _serverUrl());
@@ -135,6 +152,7 @@ class SocialSignInCubit extends Cubit<SocialSignInState> {
           name: sheet.name,
         ),
         invite: invite,
+        linkChallenge: ssoChallengeOf(linkVerifier),
       );
       emit(
         SocialSignInState(
@@ -155,7 +173,21 @@ class SocialSignInCubit extends Cubit<SocialSignInState> {
         ),
       );
     } on ApiFailure catch (failure) {
-      emit(SocialSignInState(outcome: SocialFailed(failure.message)));
+      final pledge = failure.details['linkPledge'];
+      emit(
+        SocialSignInState(
+          outcome: pledge != null && pledge.isNotEmpty
+              ? SocialLinkOffer(
+                  PendingSocialLink(
+                    provider: provider,
+                    pledge: pledge,
+                    verifier: linkVerifier,
+                    origin: serverOrigin(_serverUrl()),
+                  ),
+                )
+              : SocialFailed(failure.message),
+        ),
+      );
     } on FormatException {
       // The server address has no origin a nonce could be bound to.
       emit(

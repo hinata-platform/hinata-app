@@ -390,6 +390,14 @@ GoRouter buildRouter({
           error: state.uri.queryParameters['error'],
           iss: state.uri.queryParameters['iss'],
           link: state.uri.queryParameters['link'] == '1',
+          linkDetails: {
+            for (final key in const [
+              'linkPledge',
+              'linkProvider',
+              'linkBlocked',
+            ])
+              key: ?state.uri.queryParameters[key],
+          },
         ),
       ),
       // The focus view. A top-level route on purpose, outside the ShellRoute:

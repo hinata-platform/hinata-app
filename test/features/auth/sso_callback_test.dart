@@ -73,6 +73,14 @@ void main() {
             error: state.uri.queryParameters['error'],
             iss: state.uri.queryParameters['iss'],
             link: state.uri.queryParameters['link'] == '1',
+            linkDetails: {
+              for (final key in const [
+                'linkPledge',
+                'linkProvider',
+                'linkBlocked',
+              ])
+                key: ?state.uri.queryParameters[key],
+            },
           ),
         ),
         GoRoute(
@@ -236,6 +244,104 @@ void main() {
       );
       await advance(tester);
       expect(errorOf(router), 'pendingApproval');
+    });
+
+    group('an address with an account of its own (HP-71)', () {
+      const offered =
+          '/auth-callback?error=ssoAccountNotLinked&linkPledge=p-1'
+          '&linkProvider=apple&iss=https%3A%2F%2Fserver.test';
+
+      setUp(() async {
+        await storage.setPendingSsoVerifier(
+          _verifier,
+          kind: PendingSsoKind.social,
+          origin: 'https://server.test',
+          provider: 'google',
+        );
+      });
+
+      testWidgets('asks, and a yes carries the pledge with this verifier', (
+        tester,
+      ) async {
+        final router = await pumpCallback(
+          tester,
+          _FakeAuthRepository(),
+          link: offered,
+        );
+        await advance(tester);
+        expect(find.text('auth.social.link.message'), findsOneWidget);
+
+        await tester.tap(find.text('auth.social.link.confirm'));
+        await advance(tester);
+
+        expect(location(router), '/login');
+        expect(router.routerDelegate.currentConfiguration.uri.query, isEmpty);
+        final auth = tester.element(find.text('login-screen')).read<AuthBloc>();
+        // The provider is the one this device started with, not the one the
+        // address names.
+        expect(
+          auth.state.pendingLink,
+          PendingSocialLink(
+            provider: 'google',
+            pledge: 'p-1',
+            verifier: _verifier,
+            origin: 'https://server.test',
+          ),
+        );
+        expect(storage.pendingSso(), isNull);
+      });
+
+      testWidgets('the question waits as long as the person needs', (
+        tester,
+      ) async {
+        final router = await pumpCallback(
+          tester,
+          _FakeAuthRepository(),
+          link: offered,
+        );
+        await advance(tester);
+        await tester.pump(const Duration(minutes: 2));
+
+        expect(find.text('auth.social.link.message'), findsOneWidget);
+        expect(location(router), '/auth-callback');
+      });
+
+      testWidgets('a no goes back to the sign-in without a word', (
+        tester,
+      ) async {
+        final router = await pumpCallback(
+          tester,
+          _FakeAuthRepository(),
+          link: offered,
+        );
+        await advance(tester);
+        await tester.tap(find.text('common.cancel'));
+        await advance(tester);
+
+        expect(location(router), '/login');
+        expect(errorOf(router), 'cancelled');
+        final auth = tester.element(find.text('login-screen')).read<AuthBloc>();
+        expect(auth.state.pendingLink, isNull);
+      });
+
+      testWidgets('a pledge for a sign-in this device did not start '
+          'offers nothing', (tester) async {
+        await storage.clearPendingSsoVerifier();
+        final router = await pumpCallback(
+          tester,
+          _FakeAuthRepository(),
+          link: offered,
+        );
+        await advance(tester);
+
+        expect(find.text('auth.social.link.message'), findsNothing);
+        expect(location(router), '/login');
+        final query = router.routerDelegate.currentConfiguration.uri;
+        expect(query.queryParameters['ssoError'], 'ssoAccountNotLinked');
+        expect(query.queryParameters, isNot(contains('linkPledge')));
+        final auth = tester.element(find.text('login-screen')).read<AuthBloc>();
+        expect(auth.state.pendingLink, isNull);
+      });
     });
 
     testWidgets('a link goes to the account with its code, unredeemed', (

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import '../../../core/storage/app_storage.dart';
 import '../../sprint/modals/glass_modal.dart' show showGlassErrorToast;
 import '../sso_launch.dart';
 import 'social_buttons.dart';
+import 'social_link_offer.dart';
 import 'social_models.dart';
 import 'social_sign_in_cubit.dart';
 
@@ -104,6 +107,8 @@ class SocialSignInButtons extends StatelessWidget {
       case SocialTwoFactor(:final mfaToken):
         context.read<AuthBloc>().add(TwoFactorChallenged(mfaToken));
         router?.go('/login');
+      case SocialLinkOffer(:final link):
+        unawaited(offerSocialLink(context, link));
       case SocialFailed(:final message):
         showGlassErrorToast(context, context.t(message));
     }

@@ -151,10 +151,15 @@ class _Codes extends AuthRepository {
   Future<List<SsoProvider>> ssoProviders() async => const [];
 
   @override
-  Future<({String access, String refresh, AuthUser user})> verifyTwoFactor(
+  Future<
+    ({String access, String refresh, AuthUser user, SocialLinkResult? link})
+  >
+  verifyTwoFactor(
     String mfaToken,
-    String code,
-  ) async {
+    String code, {
+    String? linkPledge,
+    String? linkVerifier,
+  }) async {
     sent.add(code);
     throw ApiFailure('auth.invalidTwoFactorCode', statusCode: 401);
   }

@@ -392,6 +392,25 @@
         "signIn": "Sign in with Google",
         "continue": "Continue with Google",
         "signUp": "Sign up with Google"
+      },
+      "link": {
+        "title": "Link {{provider}}?",
+        "message": "There is already an account with this address. Sign in once with your password to link {{provider}}.",
+        "confirm": "Sign in and link",
+        "pending": "Sign in with your password. {{provider}} is then linked to your account.",
+        "skip": "Sign in without linking",
+        "done": "{{provider}} is now linked to your account.",
+        "refused": {
+          "expired": "The link expired. You are signed in, but {{provider}} was not linked. Sign in with {{provider}} again to try once more.",
+          "notOffered": "You are signed in. {{provider}} is not available on this server right now and was not linked.",
+          "linkedElsewhere": "You are signed in. This {{provider}} account already belongs to another account and was not linked.",
+          "alreadyLinked": "You are signed in. Your account is already linked to another {{provider}} account.",
+          "linkNotAllowed": "You are signed in. Your account uses your organization's single sign-on and cannot be linked to {{provider}}."
+        },
+        "blocked": {
+          "linkNotAllowed": "There is already an account with this address. It signs in through your organization's single sign-on and cannot be linked to {{provider}}.",
+          "confirmationUnavailable": "There is already an account without a password for this address. Sign in as before and set a password under Settings → Security. You can then link {{provider}} there."
+        }
       }
     }
   },

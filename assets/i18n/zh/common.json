@@ -392,6 +392,25 @@
         "signIn": "使用 Google 账号登录",
         "continue": "使用 Google 账号继续",
         "signUp": "使用 Google 账号注册"
+      },
+      "link": {
+        "title": "关联 {{provider}}？",
+        "message": "已存在使用此地址的账户。请先用密码登录一次，以关联 {{provider}}。",
+        "confirm": "登录并关联",
+        "pending": "请用密码登录。登录后 {{provider}} 将关联到你的账户。",
+        "skip": "不关联直接登录",
+        "done": "{{provider}} 已关联到你的账户。",
+        "refused": {
+          "expired": "关联已过期。你已登录，但 {{provider}} 未关联。请再次使用 {{provider}} 登录以重试。",
+          "notOffered": "你已登录。{{provider}} 目前在此服务器上不可用，未关联。",
+          "linkedElsewhere": "你已登录。此 {{provider}} 账户已属于另一个账户，未关联。",
+          "alreadyLinked": "你已登录。你的账户已关联另一个 {{provider}} 账户。",
+          "linkNotAllowed": "你已登录。你的账户使用组织的单点登录，无法关联 {{provider}}。"
+        },
+        "blocked": {
+          "linkNotAllowed": "已存在使用此地址的账户。该账户通过组织的单点登录登录，无法关联 {{provider}}。",
+          "confirmationUnavailable": "此地址已有一个没有密码的账户。请照常登录，并在“设置 → 安全”中设置密码。之后即可在那里关联 {{provider}}。"
+        }
       }
     }
   },
