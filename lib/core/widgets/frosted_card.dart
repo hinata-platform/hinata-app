@@ -40,33 +40,10 @@ class FrostedCard extends StatelessWidget {
     final onGradient = gradient != null;
     return RepaintBoundary(
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.glassShade.withValues(alpha: dark ? .48 : .26),
-              blurRadius: 40,
-              spreadRadius: -24,
-              offset: const Offset(0, 22),
-            ),
-          ],
-        ),
+        decoration: _frostedShadow(dark, radius),
         child: Container(
           padding: padding,
-          decoration: BoxDecoration(
-            color: gradient == null
-                ? (dark
-                      ? Colors.white.withValues(alpha: .09)
-                      : Colors.white.withValues(alpha: .55))
-                : null,
-            gradient: gradient,
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: onGradient || dark
-                  ? Colors.white.withValues(alpha: .13)
-                  : Colors.white.withValues(alpha: .62),
-            ),
-          ),
+          decoration: _frostedFace(dark, radius, gradient: gradient),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -102,3 +79,82 @@ class FrostedCard extends StatelessWidget {
     );
   }
 }
+
+/// A [FrostedCard] that is one button: a board, a space, anything a grid of
+/// tiles opens. It fills the tile it is given, so its [child] may use a
+/// [Spacer], and the press highlights the frosted face itself.
+///
+/// [semanticLabel] names the tile for a screen reader when its text alone
+/// would not; without it the visible text merges in as the name.
+class FrostedTile extends StatelessWidget {
+  const FrostedTile({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.padding = const EdgeInsets.all(18),
+    this.semanticLabel,
+  });
+
+  final Widget child;
+  final VoidCallback onTap;
+  final EdgeInsetsGeometry padding;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final shape = BorderRadius.circular(FrostedCard.radius);
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: _frostedShadow(dark, FrostedCard.radius),
+        child: DecoratedBox(
+          decoration: _frostedFace(dark, FrostedCard.radius),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: shape,
+            clipBehavior: Clip.antiAlias,
+            child: Semantics(
+              button: true,
+              label: semanticLabel,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: shape,
+                highlightColor: Colors.white.withValues(alpha: dark ? .06 : .3),
+                child: Padding(padding: padding, child: child),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The soft navy shadow under every frosted surface.
+BoxDecoration _frostedShadow(bool dark, double radius) => BoxDecoration(
+  borderRadius: BorderRadius.circular(radius),
+  boxShadow: [
+    BoxShadow(
+      color: AppColors.glassShade.withValues(alpha: dark ? .48 : .26),
+      blurRadius: 40,
+      spreadRadius: -24,
+      offset: const Offset(0, 22),
+    ),
+  ],
+);
+
+/// The white wash and white rim of a frosted surface, or [gradient] with a
+/// fainter rim for a navy hero.
+BoxDecoration _frostedFace(bool dark, double radius, {Gradient? gradient}) =>
+    BoxDecoration(
+      color: gradient == null
+          ? Colors.white.withValues(alpha: dark ? .09 : .55)
+          : null,
+      gradient: gradient,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: Colors.white.withValues(
+          alpha: gradient != null || dark ? .13 : .62,
+        ),
+      ),
+    );
