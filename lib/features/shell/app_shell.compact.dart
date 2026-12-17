@@ -970,8 +970,10 @@ class _PageActionButton extends StatelessWidget {
 /// [kNavGlassLight] preset so the two elements read as one material. Sized to
 /// the bar's 64px height so both align.
 
-/// Black gradient that fades up from the bottom edge to behind the floating
-/// nav, so scrolling content dissolves beneath it (the liquid-glass scrim).
+/// The floating nav's backdrop: a progressive blur from the bottom edge up to
+/// the pill's top edge, under a black gradient that fades up from the bottom,
+/// so scrolling content dissolves beneath the glass (the iOS-26 look, the
+/// mirror of the top bar's [_TopBarBackdrop]).
 class _BottomNavScrim extends StatelessWidget {
   const _BottomNavScrim();
 
@@ -979,24 +981,44 @@ class _BottomNavScrim extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final pad = MediaQuery.viewPaddingOf(context).bottom;
+    // Built from the same geometry as the pill so the pill always sits at the
+    // same point in the fade: with a literal here, Android's lift moved the
+    // pill up into the transparent end of the gradient and content stopped
+    // dissolving under it.
+    final pillTop = floatingNavTopEdge(pad);
     return SizedBox(
       // The pill's top edge plus its top gap plus the device inset, i.e. the
-      // whole slot the nav occupies. Built from the same geometry as the pill
-      // so the pill always sits at the same point in the fade: with a literal
-      // here, Android's lift moved the pill up into the transparent end of the
-      // gradient and content stopped dissolving under it.
-      height: floatingNavTopEdge(pad) + kFloatingNavPaddingV + pad,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.black.withValues(alpha: 0),
-              Colors.black.withValues(alpha: dark ? 0.42 : 0.12),
-            ],
+      // whole slot the nav occupies.
+      height: pillTop + kFloatingNavPaddingV + pad,
+      child: Stack(
+        children: [
+          // Heaviest at the window's bottom edge, perfectly sharp at the
+          // pill's top edge: content above the nav stays crisp.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: pillTop,
+            child: ProgressiveBlur(
+              maxSigma: dark ? 14 : 12,
+              direction: ProgressiveBlurDirection.bottomToTop,
+            ),
           ),
-        ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0),
+                    Colors.black.withValues(alpha: dark ? 0.42 : 0.12),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
