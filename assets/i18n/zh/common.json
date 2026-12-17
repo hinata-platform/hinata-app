@@ -3756,9 +3756,9 @@
       "confirm": "无需批准开放",
       "way": {
         "registration": "注册",
-        "social": "Apple 和 Google"
+        "social": "社交账号登录"
       },
-      "social": "使用 Apple 和 Google 登录会在首次登录时直接创建已启用的账户，无需任何人批准。"
+      "social": "社交账号登录会在首次登录时直接创建已启用的账户，无需任何人批准。"
     },
     "ssoApproval": {
       "title": "新账号需要审批",
@@ -3819,7 +3819,7 @@
     "connectContactMissing": "Hinata Connect 的条款要求提供举报联系方式。请在“内容审核”中填写举报邮箱。",
     "social": {
       "title": "社交账号登录",
-      "hint": "用户可以使用 Apple 或 Google 创建账户并登录。通过 hinata Connect 运行。",
+      "hint": "用户可以使用外部账号（例如 Apple 账号）创建账户并登录。通过 hinata Connect 运行。",
       "apple": "通过 Apple 登录",
       "appleHint": "在登录页和账户中显示 Apple 按钮。",
       "appleLocked": "只要 Google 开启，此项就保持开启：提供 Google 登录就必须同时提供 Apple 登录。",

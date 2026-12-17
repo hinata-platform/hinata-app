@@ -3756,9 +3756,9 @@
       "confirm": "Ouvrir sans validation",
       "way": {
         "registration": "l'inscription",
-        "social": "Apple et Google"
+        "social": "Connexion sociale"
       },
-      "social": "La connexion avec Apple et Google crée des comptes actifs dès la première fois, sans que personne ne les approuve."
+      "social": "La connexion sociale crée des comptes actifs dès la première fois, sans que personne ne les approuve."
     },
     "ssoApproval": {
       "title": "Les nouveaux comptes doivent être validés",
@@ -3819,7 +3819,7 @@
     "connectContactMissing": "Les conditions de Hinata Connect demandent un contact pour les signalements. Indique un e-mail pour les signalements sous Modération.",
     "social": {
       "title": "Connexion sociale",
-      "hint": "Les personnes créent un compte et se connectent avec Apple ou Google. Passe par hinata Connect.",
+      "hint": "Les personnes créent un compte et se connectent avec un compte externe, par exemple leur compte Apple. Passe par hinata Connect.",
       "apple": "Se connecter avec Apple",
       "appleHint": "Affiche le bouton Apple sur la page de connexion et dans le compte.",
       "appleLocked": "Reste activé tant que Google l’est : proposer Google oblige à proposer Apple.",

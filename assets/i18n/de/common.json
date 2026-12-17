@@ -3756,9 +3756,9 @@
       "confirm": "Ohne Freigabe öffnen",
       "way": {
         "registration": "die Registrierung",
-        "social": "Apple und Google"
+        "social": "Social Sign-In"
       },
-      "social": "Die Anmeldung mit Apple und Google legt beim ersten Mal aktive Konten an, ohne dass jemand zustimmt."
+      "social": "Social Sign-In legt beim ersten Mal aktive Konten an, ohne dass jemand zustimmt."
     },
     "ssoApproval": {
       "title": "Neue Konten brauchen eine Freigabe",
@@ -3819,7 +3819,7 @@
     "connectContactMissing": "Die Bedingungen von Hinata Connect verlangen einen Kontakt für Meldungen. Trag unter Moderation eine E-Mail für Meldungen ein.",
     "social": {
       "title": "Anmeldung mit Social Sign-In",
-      "hint": "Konten mit Apple oder Google anlegen und sich damit anmelden. Läuft über hinata Connect.",
+      "hint": "Konten mit einem externen Konto anlegen, etwa dem Apple-Account, und sich damit anmelden. Läuft über hinata Connect.",
       "apple": "Mit Apple anmelden",
       "appleHint": "Zeigt den Apple-Button auf der Anmeldeseite und im Konto.",
       "appleLocked": "Bleibt an, solange Google an ist: Wer Google anbietet, muss auch Apple anbieten.",

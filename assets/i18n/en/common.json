@@ -3756,9 +3756,9 @@
       "confirm": "Open without approval",
       "way": {
         "registration": "the registration",
-        "social": "Apple and Google"
+        "social": "Social sign-in"
       },
-      "social": "Sign-in with Apple and Google creates active accounts the first time, without anyone approving them."
+      "social": "Social sign-in creates active accounts the first time, without anyone approving them."
     },
     "ssoApproval": {
       "title": "New accounts need approval",
@@ -3819,7 +3819,7 @@
     "connectContactMissing": "The terms of Hinata Connect ask for a contact for reports. Enter an email for reports under Moderation.",
     "social": {
       "title": "Social sign-in",
-      "hint": "People create accounts and sign in with Apple or Google. Runs through hinata Connect.",
+      "hint": "People create accounts and sign in with an external account, such as their Apple account. Runs through hinata Connect.",
       "apple": "Sign in with Apple",
       "appleHint": "Shows the Apple button on the sign-in page and in the account.",
       "appleLocked": "Stays on while Google is on: offering Google means offering Apple too.",
