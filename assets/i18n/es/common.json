@@ -409,7 +409,7 @@
         },
         "blocked": {
           "linkNotAllowed": "Ya existe una cuenta con esta dirección. Esa cuenta inicia sesión mediante el inicio de sesión único de tu organización y no se puede vincular a {{provider}}.",
-          "confirmationUnavailable": "Ya existe una cuenta sin contraseña para esta dirección. Inicia sesión como siempre y establece una contraseña en Ajustes → Seguridad. Después podrás vincular {{provider}} allí."
+          "confirmationUnavailable": "Ya existe una cuenta sin contraseña para esta dirección. Inicia sesión como siempre y establece una contraseña en Cuenta → Correo y seguridad. Después podrás vincular {{provider}} allí."
         }
       }
     }

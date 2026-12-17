@@ -409,7 +409,7 @@
         },
         "blocked": {
           "linkNotAllowed": "There is already an account with this address. It signs in through your organization's single sign-on and cannot be linked to {{provider}}.",
-          "confirmationUnavailable": "There is already an account without a password for this address. Sign in as before and set a password under Settings → Security. You can then link {{provider}} there."
+          "confirmationUnavailable": "There is already an account without a password for this address. Sign in as before and set a password under Account → Email & security. You can then link {{provider}} there."
         }
       }
     }

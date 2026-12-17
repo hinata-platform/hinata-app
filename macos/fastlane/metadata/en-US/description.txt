@@ -31,7 +31,7 @@ WORKING TOGETHER
 FOR ORGANIZATIONS
 • Projects and teams with their own workflows, keys and members
 • An organization admin role for working hours, approvals, absences, holidays and billing
-• Sign in with a password and optional two-factor authentication (TOTP), or through SSO with OpenID Connect, OAuth 2.0, SAML or LDAP
+• Sign in with a password and optional two-factor authentication (TOTP), through SSO with OpenID Connect, OAuth 2.0, SAML or LDAP, or with social sign-in if your server offers it
 • Self-registration with e-mail verification, and password reset
 • Save several servers and switch between them. Each one keeps its own secure session
 

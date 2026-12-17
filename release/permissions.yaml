@@ -7,17 +7,21 @@
 #
 # Positioning note: Hinata is a CLIENT for a self-hosted Hinata Server. All app
 # data lives on the server the user connects to (their own instance) — the app
-# itself collects nothing for Hinata. The only third party involved is Firebase
-# Cloud Messaging, used solely to deliver push notifications.
+# itself collects nothing for Hinata. Third parties: Firebase Cloud Messaging,
+# used solely to deliver push notifications, and Apple and Google for social
+# sign-in, only when the user picks it and only if their server offers it.
 
 app:
   bundle_id: com.ahmadre.hinata
-  version: 11.3.0
+  version: 11.4.0
   locales: [en, de]
   third_parties:
     - name: Firebase Cloud Messaging (Google)
       purpose: Deliver push notifications to the device.
       data: FCM registration token (device identifier). No content, no analytics.
+    - name: Sign in with Apple / Google Sign-In (only when the user picks it, and only if their server offers it)
+      purpose: Let the user sign in to their own server with an existing Apple or Google account.
+      data: Hinata Connect checks the provider's ID token and passes a checked profile (an identifier derived per server, e-mail address, name if shared) to the user's own server, which stores it with the account; for Apple also a sealed revocation token that only Connect can open. Connect keeps nothing beyond the sign-in itself (at most 10 minutes).
 
 permissions:
   - id: internet
@@ -158,6 +162,37 @@ permissions:
     usage_description:
       en: "Opens Hinata Connect links directly in the app."
       de: "Öffnet Hinata-Connect-Links direkt in der App."
+
+  - id: sign_in_with_apple
+    platforms:
+      ios: com.apple.developer.applesignin
+      macos: com.apple.developer.applesignin
+    feature: "Sign in with Apple (social sign-in)"
+    rationale: "Shows Apple's own sign-in sheet when the user picks Apple on a server that offers social sign-in."
+    requested: on-demand
+    data_collected: "account identifier, e-mail address, name (if shared) — to the user's own server, for sign-in only"
+    store_declarations:
+      play_data_safety: "n/a (Apple sign-in on Android runs in the browser; see google_sign_in)"
+      apple_privacy_label: "Contact Info → Email Address, Name; Identifiers → User ID → App Functionality. Linked to the user's account on their own server, not used for tracking."
+    usage_description:
+      en: "Signs you in with your Apple Account when you pick Apple."
+      de: "Meldet dich mit deinem Apple Account an, wenn du Apple wählst."
+
+  - id: google_sign_in
+    platforms:
+      android: none                     # Credential Manager, no manifest permission
+      ios: none                         # Google's sign-in page in the system browser sheet
+      macos: none
+    feature: "Sign in with Google (social sign-in)"
+    rationale: "Shows Google's own account picker when the user picks Google on a server that offers social sign-in."
+    requested: on-demand
+    data_collected: "account identifier, e-mail address, name — to the user's own server, for sign-in only"
+    store_declarations:
+      play_data_safety: "Personal info → Email address, Name; User IDs → Account management. Sent to the user's own server, not shared, optional: only when the user chooses it."
+      apple_privacy_label: "Same as sign_in_with_apple (one label covers both providers)."
+    usage_description:
+      en: "Signs you in with your Google Account when you pick Google."
+      de: "Meldet dich mit deinem Google-Konto an, wenn du Google wählst."
 
   - id: run_full_trust
     platforms:

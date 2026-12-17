@@ -409,7 +409,7 @@
         },
         "blocked": {
           "linkNotAllowed": "Für diese Adresse gibt es schon ein Konto. Es meldet sich über das Single Sign-on deiner Organisation an und kann nicht mit {{provider}} verknüpft werden.",
-          "confirmationUnavailable": "Für diese Adresse gibt es schon ein Konto ohne Passwort. Melde dich an wie bisher und lege unter Einstellungen → Sicherheit ein Passwort fest. Danach kannst du {{provider}} dort verknüpfen."
+          "confirmationUnavailable": "Für diese Adresse gibt es schon ein Konto ohne Passwort. Melde dich an wie bisher und lege unter Konto → E-Mail & Sicherheit ein Passwort fest. Danach kannst du {{provider}} dort verknüpfen."
         }
       }
     }

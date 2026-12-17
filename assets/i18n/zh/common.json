@@ -409,7 +409,7 @@
         },
         "blocked": {
           "linkNotAllowed": "已存在使用此地址的账户。该账户通过组织的单点登录登录，无法关联 {{provider}}。",
-          "confirmationUnavailable": "此地址已有一个没有密码的账户。请照常登录，并在“设置 → 安全”中设置密码。之后即可在那里关联 {{provider}}。"
+          "confirmationUnavailable": "此地址已有一个没有密码的账户。请照常登录，并在“账户 → 邮箱与安全”中设置密码。之后即可在那里关联 {{provider}}。"
         }
       }
     }
