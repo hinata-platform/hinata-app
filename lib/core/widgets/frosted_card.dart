@@ -130,6 +130,136 @@ class FrostedTile extends StatelessWidget {
   }
 }
 
+/// One item of a dense list or a board column, on the frosted face of a
+/// [FrostedTile]: an issue in the issue list, a card on a board.
+///
+/// Built for many at once. No backdrop blur and a tight shadow instead of the
+/// tile's 40 pt one, so a column of thirty cards costs thirty cached pictures
+/// and no blur pass; the [RepaintBoundary] keeps a card still while its list
+/// scrolls. Glass stays with the controls above the content.
+///
+/// [glow] lays a soft light of a colour over the top-start corner, fading out
+/// before the middle of the card: the item's status, said a second time and
+/// never alone. It is left out under increased contrast. [selected] washes the
+/// face in the accent for an item that is ticked in a selection.
+///
+/// [corner] sits in the top-end corner over the content, outside the padding,
+/// for a 44 pt options button that must not push the first row down; leave
+/// room for it at the end of that row. [onSecondaryTapUp] opens the same
+/// options at the pointer on a right click.
+class FrostedItem extends StatelessWidget {
+  const FrostedItem({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.onSecondaryTapUp,
+    this.padding = const EdgeInsets.all(12),
+    this.glow,
+    this.selected = false,
+    this.corner,
+    this.semanticLabel,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final GestureTapUpCallback? onSecondaryTapUp;
+  final EdgeInsetsGeometry padding;
+  final Color? glow;
+  final bool selected;
+  final Widget? corner;
+  final String? semanticLabel;
+
+  static const double radius = 18;
+
+  /// The glow's alpha at its brightest point. On a board column's recessed
+  /// ground the secondary text under it keeps 4.5:1 and the glyphs 3:1, in
+  /// either mode and every status colour (measured on the renders).
+  static double glowAlpha(bool dark) => dark ? .22 : .2;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final shape = BorderRadius.circular(radius);
+    final glow = MediaQuery.highContrastOf(context) ? null : this.glow;
+    Widget content = Padding(padding: padding, child: child);
+    if (corner != null) {
+      content = Stack(
+        children: [
+          content,
+          PositionedDirectional(top: 0, end: 0, child: corner!),
+        ],
+      );
+    }
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: shape,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.glassShade.withValues(alpha: dark ? .4 : .14),
+              blurRadius: 16,
+              spreadRadius: -8,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: selected
+                ? Color.alphaBlend(
+                    AppColors.accent.withValues(alpha: dark ? .16 : .18),
+                    Colors.white.withValues(alpha: dark ? .09 : .62),
+                  )
+                : Colors.white.withValues(alpha: dark ? .08 : .62),
+            borderRadius: shape,
+            border: Border.all(
+              color: Colors.white.withValues(alpha: dark ? .11 : .7),
+            ),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: shape,
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              decoration: glow == null
+                  ? null
+                  // From the top-start corner down and across, gone at about
+                  // 45 % of the way: light falling in, not a band at the edge.
+                  : BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: AlignmentDirectional.topStart,
+                        end: AlignmentDirectional.bottomCenter,
+                        colors: [
+                          for (final share in const [1.0, .45, 0.0])
+                            glow.withValues(alpha: glowAlpha(dark) * share),
+                        ],
+                        stops: const [0, .2, .45],
+                      ),
+                    ),
+              child: Semantics(
+                button: onTap != null,
+                label: semanticLabel,
+                child: InkWell(
+                  onTap: onTap,
+                  onLongPress: onLongPress,
+                  onSecondaryTapUp: onSecondaryTapUp,
+                  borderRadius: shape,
+                  highlightColor: Colors.white.withValues(
+                    alpha: dark ? .05 : .3,
+                  ),
+                  child: content,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The soft navy shadow under every frosted surface.
 BoxDecoration _frostedShadow(bool dark, double radius) => BoxDecoration(
   borderRadius: BorderRadius.circular(radius),

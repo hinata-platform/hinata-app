@@ -16,16 +16,21 @@ class TileOptionsButton extends StatelessWidget {
     super.key,
     required this.tooltip,
     required this.onPressed,
+    this.tucked = true,
   });
 
   final String tooltip;
   final void Function(BuildContext anchor) onPressed;
 
+  /// Pulled 8 pt into the corner of a tile's padding. Off for a button that
+  /// already sits in the very corner, such as a [FrostedItem.corner].
+  final bool tucked;
+
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Transform.translate(
-      offset: Offset(rtl ? -8 : 8, -8),
+      offset: tucked ? Offset(rtl ? -8 : 8, -8) : Offset.zero,
       child: Builder(
         builder: (anchor) => IconButton(
           tooltip: tooltip,

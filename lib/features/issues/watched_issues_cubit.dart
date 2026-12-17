@@ -13,13 +13,15 @@ class WatchedIssuesCubit extends PagedCubit<Issue> {
     required UserRepository users,
     required ProjectRepository projects,
     super.pageSize = 25,
-  }) : _users = users,
+  }) : _issues = issues,
+       _users = users,
        _projects = projects,
        super(
          (page, size) => issues.watchedIssues(page: page, size: size),
          keyOf: (issue) => issue.id,
        );
 
+  final IssueRepository _issues;
   final UserRepository _users;
   final ProjectRepository _projects;
 
@@ -32,5 +34,19 @@ class WatchedIssuesCubit extends PagedCubit<Issue> {
       users: results[0] as List<DirectoryUser>,
       projects: results[1] as List<Project>,
     );
+  }
+
+  /// Stops watching [issue] and takes it off the list at once. Puts it back
+  /// where it was when the server refuses, and says so with false.
+  Future<bool> unwatch(Issue issue) async {
+    final index = state.items.indexWhere((i) => i.id == issue.id);
+    removeItem(issue.id);
+    try {
+      await _issues.unwatchIssue(issue.id);
+      return true;
+    } catch (_) {
+      if (index >= 0) reinsert([(index: index, item: issue)]);
+      return false;
+    }
   }
 }

@@ -164,8 +164,10 @@ class _IssueTableHeader extends StatelessWidget {
               onTap: () => onSort(sort.afterHeadTap(field)),
             ),
           ),
-          // 18 gap + the row's 18px chevron, so the header sits over its column.
-          const SizedBox(width: 36),
+          // With the 16 pt padding, the room the row's 8 pt gap, 44 pt options
+          // button and 4 pt end padding take, so every head sits over its
+          // column.
+          const SizedBox(width: 40),
         ],
       ),
     );
@@ -219,6 +221,7 @@ class IssueRow extends StatelessWidget {
     this.selected = false,
     this.onToggleSelect,
     this.onLongPress,
+    this.actions = const [],
   });
 
   final Issue issue;
@@ -249,13 +252,27 @@ class IssueRow extends StatelessWidget {
   final ProjectPalette? palette;
 
   /// While the host list is in multi-select mode a tap toggles this row instead
-  /// of opening the issue, and a check box is shown at the head of the row.
+  /// of opening the issue, and a check mark is shown at the head of the row.
   final bool selectionMode;
   final bool selected;
   final VoidCallback? onToggleSelect;
 
-  /// Long-press enters multi-select mode in the host list.
+  /// Long-press enters multi-select mode in the host list. Offered in the
+  /// options menu too, as "Select", for anyone who cannot press and hold.
   final VoidCallback? onLongPress;
+
+  /// What the host page adds to the options menu, above "Copy link".
+  final List<IssueCardAction> actions;
+
+  List<IssueCardAction> _actions(BuildContext context) => [
+    if (onLongPress != null)
+      IssueCardAction(
+        label: context.t('issues.selection.select'),
+        icon: LucideIcons.circleCheck,
+        onSelected: onLongPress,
+      ),
+    ...actions,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -268,17 +285,29 @@ class IssueRow extends StatelessWidget {
         // No refresh callback: the detail sheet broadcasts its changes on
         // IssueEvents, which every list that renders rows already listens to.
         : (onTap ?? () => showIssueDetailSheet(context, issueId: issue.id));
-    final border = selected
-        ? Border.all(color: AppColors.accentStrong, width: 1.5)
-        : null;
+    final stateColor =
+        palette?.stateColor(issue.state) ??
+        AppColors.stateColor(issue.state.toUpperCase());
+    // While selecting, a tap ticks the row: no menu competes with it.
+    final options = selectionMode
+        ? null
+        : IssueCardOptionsButton(issue: issue, actions: _actions(context));
+    void secondary(TapUpDetails details) => showIssueCardMenuAt(
+      context,
+      details,
+      issue: issue,
+      actions: _actions(context),
+    );
 
     if (compact) {
       return _selectable(
         context,
-        SoftCard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        FrostedItem(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 13),
           onTap: tap,
-          border: border,
+          onSecondaryTapUp: selectionMode ? null : secondary,
+          selected: selected,
+          corner: options,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -286,51 +315,54 @@ class IssueRow extends StatelessWidget {
                 children: [
                   if (selectionMode) ...[
                     _SelectBox(selected: selected),
-                    const SizedBox(width: 9),
+                    const SizedBox(width: 10),
                   ],
-                  IdMono(issue.readableId),
-                  const Spacer(),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 180),
-                    child: PriorityFlag(
-                      priority: issue.priority,
-                      withLabel: true,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
                   TypeGlyph(type: issue.type),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 8),
+                  // A key never breaks; the priority's name gives way first.
+                  IdMono(issue.readableId),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      issue.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppType.label,
-                        fontWeight: FontWeight.w600,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: PriorityFlag(
+                        priority: issue.priority,
+                        withLabel: true,
                       ),
                     ),
                   ),
-                  if (issue.hasSubtasks) ...[
-                    const SizedBox(width: 8),
-                    SubtaskBadge(issue: issue),
-                  ],
+                  // Room for the options button in the card's corner.
+                  if (options != null) const SizedBox(width: 30),
                 ],
               ),
+              const SizedBox(height: 8),
+              Text(
+                issue.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: AppType.body,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                  color: AppColors.ink,
+                ),
+              ),
               const SizedBox(height: 10),
-              Row(
+              // The facts under the title wrap onto a second line before they
+              // squeeze the state's name at large text sizes.
+              Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: StateDotBadge(
-                      state: issue.state,
-                      color: palette?.stateColor(issue.state),
+                  StateDotBadge(state: issue.state, color: stateColor),
+                  if (issue.hasSubtasks) SubtaskBadge(issue: issue),
+                  if (due != null)
+                    _DueMeta(
+                      text: due.text,
+                      late: due.late,
+                      offset: issue.dueOffset,
                     ),
-                  ),
                   if (name.isNotEmpty)
                     HiveAvatar(
                       name: name,
@@ -338,33 +370,6 @@ class IssueRow extends StatelessWidget {
                       pronouns: assigneePronouns,
                       size: 22,
                     ),
-                  if (due != null) ...[
-                    const SizedBox(width: 10),
-                    // The rule behind the date, where there is one. The date
-                    // stays the headline — a list of deadlines has to be
-                    // scannable — and this says it will move with the event.
-                    if (issue.dueOffset != null) ...[
-                      Tooltip(
-                        message: offsetSentence(context, issue.dueOffset!),
-                        child: Icon(
-                          LucideIcons.calendarClock,
-                          size: 12,
-                          color: AppColors.inkSoft,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                    ],
-                    Text(
-                      due.text,
-                      style: TextStyle(
-                        fontFamily: AppTheme.fontMono,
-                        fontSize: AppType.caption,
-                        color: due.late
-                            ? AppColors.dangerInk
-                            : AppColors.inkSoft,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ],
@@ -375,10 +380,11 @@ class IssueRow extends StatelessWidget {
 
     return _selectable(
       context,
-      SoftCard(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      FrostedItem(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
         onTap: tap,
-        border: border,
+        onSecondaryTapUp: selectionMode ? null : secondary,
+        selected: selected,
         child: Row(
           children: [
             if (selectionMode) ...[
@@ -394,8 +400,11 @@ class IssueRow extends StatelessWidget {
                 typeColumn: columns?.contains(IssueField.type) ?? false,
               ),
             ),
-            const SizedBox(width: 18),
-            Icon(forwardChevron(context), size: 18, color: AppColors.inkFaint),
+            const SizedBox(width: 8),
+            // The line's options where its chevron was: the line opens on a
+            // tap all the same. While selecting, a blank of the same width
+            // keeps every column over its head.
+            options ?? const SizedBox(width: 44, height: 44),
           ],
         ),
       ),
@@ -586,18 +595,69 @@ class IssueRow extends StatelessWidget {
   }
 }
 
-/// The check affordance shown at the head of a row while selecting.
+/// The check mark at the head of a row while selecting: an empty ring, or the
+/// filled accent circle with a tick, as in a selection on iOS.
 class _SelectBox extends StatelessWidget {
   const _SelectBox({required this.selected});
 
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Icon(
-    selected ? LucideIcons.squareCheck : LucideIcons.square,
-    size: 18,
-    color: selected
-        ? AppColors.accentInk
-        : AppColors.inkFaint.withValues(alpha: 0.8),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? AppColors.accent : Colors.transparent,
+        border: Border.all(
+          color: selected ? AppColors.accent : AppColors.inkFaint,
+          width: 1.5,
+        ),
+      ),
+      child: selected
+          ? Icon(LucideIcons.check, size: 14, color: AppColors.onAccent)
+          : null,
+    ),
   );
+}
+
+/// The due date under a card's title, with the clock glyph when it follows
+/// the project's event date and in red once it has passed.
+class _DueMeta extends StatelessWidget {
+  const _DueMeta({required this.text, required this.late, this.offset});
+
+  final String text;
+  final bool late;
+  final RelativeDate? offset;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = late ? AppColors.dangerInk : AppColors.inkSoft;
+    final glyph = Icon(
+      offset == null ? LucideIcons.calendar : LucideIcons.calendarClock,
+      size: 13,
+      color: color,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The rule behind the date, where there is one. The date stays the
+        // headline, and this says it will move with the event.
+        if (offset != null)
+          Tooltip(message: offsetSentence(context, offset!), child: glyph)
+        else
+          glyph,
+        const SizedBox(width: 4),
+        Text(
+          text,
+          style: TextStyle(
+            fontFamily: AppTheme.fontMono,
+            fontSize: AppType.caption,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
 }
