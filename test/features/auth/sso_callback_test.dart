@@ -291,6 +291,21 @@ void main() {
         expect(storage.pendingSso(), isNull);
       });
 
+      testWidgets('the question waits as long as the person needs', (
+        tester,
+      ) async {
+        final router = await pumpCallback(
+          tester,
+          _FakeAuthRepository(),
+          link: offered,
+        );
+        await advance(tester);
+        await tester.pump(const Duration(minutes: 2));
+
+        expect(find.text('auth.social.link.message'), findsOneWidget);
+        expect(location(router), '/auth-callback');
+      });
+
       testWidgets('a no goes back to the sign-in without a word', (
         tester,
       ) async {

@@ -273,6 +273,8 @@ class _SsoCallbackScreenState extends State<_SsoCallbackScreenBody> {
   /// Asks whether to link [link]; the sign-in this device started is over
   /// either way. Without a yes, the login screen comes back without a word.
   Future<void> _offerLink(PendingSocialLink link) async {
+    // The question waits for the person, not for a sign-in: no timeout ends it.
+    _watchdog?.cancel();
     await _auth.storage.clearPendingSsoVerifier();
     if (!mounted) return;
     final chosen = await offerSocialLink(context, link);
