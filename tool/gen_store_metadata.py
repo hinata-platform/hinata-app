@@ -211,10 +211,10 @@ SIGNING IN
 3. Sign in with the account in the Sign-In Information fields. It is a regular member of the demo organization.
 4. The server then asks you to agree to its house rules. They end with how reporting and moderation work.
 
-A moderator account is at the end of these notes. To switch accounts, open Settings (the gear icon) and tap Sign out.
+A moderator account is at the end of these notes. Settings is the gear icon on iPhone and the first entry of the profile picture's menu (top right) on iPad and Mac. To switch accounts, open Settings and tap Sign out.
 
 SIGN IN WITH APPLE AND GOOGLE
-Both are on for the demo server. Sign out, tap "Sign in with Apple" and use your own Apple ID in Apple's sheet. You get a new account in the demo organization at once, without approval, with the project "Hinata Platform". "Sign in with Google" works the same with your own Google account. Servers offer these only when their administrators switch them on (Admin area, Platform), and Google never without Apple.
+Both are on for the demo server. Sign out, tap "Sign in with Apple" and use your own Apple ID in Apple's sheet. You get a new account in the demo organization at once, without approval, with the project "Hinata Platform". "Sign in with Google" works the same with your own Google account. Google is never offered without Apple.
 To delete the account, open Settings, Danger zone, Delete account and type DELETE. The server also revokes the Sign in with Apple token, so the app leaves the Apple Account's "Sign in with Apple" list. Please delete your own account, not the demo member other reviewers use.
 
 REPORTING

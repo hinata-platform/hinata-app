@@ -75,7 +75,8 @@ Von Hand:
   ```text
   Hinata is the app for a self-hosted server. On "Connect to your server", enter
   REVIEW_SERVER, tap Connect and sign in. Sign in with Google: use your own Google
-  account, it joins the demo organization without approval. Delete it under
+  account, it joins the demo organization without approval. Settings: the gear
+  icon at the top (on tablets: the profile picture menu). Delete an account under
   Settings, Danger zone, Delete account. Report: "Report …" in the menu of an
   issue, comment, file or person. Block: "Block person" in the menu of a comment.
   House rules and contact: Settings, Help and contact. Moderation: moderator
