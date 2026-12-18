@@ -2,6 +2,11 @@
   <img src="assets/branding/hinata_banner.svg" alt="hinata" width="560">
 </p>
 
+<p align="center">
+  <a href="https://github.com/hinata-platform/hinata-app/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/hinata-platform/hinata-app/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+</p>
+
 # hinata app
 
 hinata is open-source project management that you host yourself. This repository
