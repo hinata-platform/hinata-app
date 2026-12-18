@@ -51,6 +51,7 @@ class InlineCommentComposer extends StatefulWidget {
     this.replyingToName,
     this.replyingToPreview,
     this.onCancelReply,
+    this.replySeed,
     this.editingText,
     this.onCancelEdit,
     this.notice,
@@ -69,6 +70,10 @@ class InlineCommentComposer extends StatefulWidget {
   final String? replyingToPreview;
   final VoidCallback? onCancelReply;
 
+  /// What a reply starts with, such as the @mention of the person a reply to
+  /// a reply answers. Without it a reply picks up the put-aside draft.
+  final String? replySeed;
+
   /// Set while editing one of the reader's own comments: its markdown.
   final String? editingText;
   final VoidCallback? onCancelEdit;
@@ -82,14 +87,31 @@ class InlineCommentComposer extends StatefulWidget {
   State<InlineCommentComposer> createState() => InlineCommentComposerState();
 }
 
+/// What the open editor is for: a new comment, a reply, or an edit.
+enum _Session { compose, reply, edit }
+
 class InlineCommentComposerState extends State<InlineCommentComposer> {
   HinataEditorController? _doc;
-  final GlobalKey<HinataEditorState> _editorKey =
-      GlobalKey<HinataEditorState>();
+
+  /// A new key per editor, so a swapped-in editor (an edit or a reply started
+  /// while the composer is open) gets a fresh field: its own undo stack and
+  /// its own @ typeahead, nothing bound to the editor it replaces.
+  GlobalKey<HinataEditorState> _editorKey = GlobalKey<HinataEditorState>();
   bool _saving = false;
 
   /// A draft that was put aside with Cancel, kept so nothing written is lost.
   String? _draft;
+
+  /// What the open editor is for.
+  _Session _session = _Session.compose;
+
+  /// Whether the open editor carries the draft, so closing it decides what the
+  /// draft becomes. An edit never does; a reply does unless it was seeded.
+  bool _holdsDraft = false;
+
+  /// What the open editor started with, so a seeded reply left untouched is
+  /// not kept as a draft.
+  String? _seed;
 
   bool get isOpen => _doc != null;
 
@@ -98,16 +120,18 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
     super.didUpdateWidget(oldWidget);
     final old = oldWidget;
     // A reply or an edit started elsewhere (a comment's menu) opens the
-    // composer; an edit brings its text along.
+    // composer; an edit brings its text along, a reply to a reply its
+    // @mention.
     final startedEdit =
         widget.editingText != null && widget.editingText != old.editingText;
     final startedReply =
         widget.replyingToName != null &&
-        widget.replyingToName != old.replyingToName;
+        (widget.replyingToName != old.replyingToName ||
+            widget.replySeed != old.replySeed);
     if (startedEdit) {
-      open(markdown: widget.editingText);
+      _start(_Session.edit, seed: widget.editingText);
     } else if (startedReply) {
-      open();
+      _start(_Session.reply, seed: widget.replySeed);
     }
   }
 
@@ -117,20 +141,51 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
     super.dispose();
   }
 
-  /// Opens the editor and puts the caret in it. [markdown] seeds it, for an
-  /// edit; otherwise a draft put aside earlier comes back.
-  void open({String? markdown}) {
+  /// Opens the editor for a new comment and puts the caret in it. [markdown]
+  /// seeds it; otherwise a draft put aside earlier comes back.
+  void open({String? markdown}) => _start(_Session.compose, seed: markdown);
+
+  void _start(_Session session, {String? seed}) {
     if (!widget.enabled) return;
-    final seed = markdown ?? _draft;
     setState(() {
-      if (_doc == null || markdown != null) {
-        _doc?.dispose();
-        _doc = _newDoc(seed);
+      final current = _doc;
+      // Already open: a plain open (a tap, the M key, the host bringing the
+      // composer into view after a reply started) keeps what is there.
+      if (current != null &&
+          seed == null &&
+          (session == _session || session == _Session.compose)) {
+        return;
       }
+      // Whatever is open goes aside first: starting an edit or a reply must
+      // not take the text someone was writing with it.
+      if (current != null) {
+        _putAside(current);
+        current.dispose();
+      }
+      _session = session;
+      _holdsDraft =
+          session == _Session.compose ||
+          (session == _Session.reply && seed == null);
+      _seed = seed;
+      _doc = _newDoc(seed ?? (_holdsDraft ? _draft : null));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _editorKey.currentState?.focus();
     });
+  }
+
+  /// Keeps what [doc] holds as the draft. An edit's text belongs to its
+  /// comment and is never kept; a seeded reply is kept only once something
+  /// was written into it, and only when no draft is waiting already.
+  void _putAside(HinataEditorController doc) {
+    if (_session == _Session.edit) return;
+    if (_holdsDraft) {
+      _draft = doc.hasContent ? _markdownOf(doc) : null;
+      return;
+    }
+    if (_draft != null || !doc.hasContent) return;
+    final text = _markdownOf(doc);
+    if (text.trim() != (_seed ?? '').trim()) _draft = text;
   }
 
   /// A fresh editor whose ⌘↩ / Ctrl+↩ saves. The editor claims every Enter
@@ -138,6 +193,7 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
   /// so the save has to be one of its own key commands. The registration goes
   /// with the controller when it is disposed.
   HinataEditorController _newDoc(String? seed) {
+    _editorKey = GlobalKey<HinataEditorState>();
     final doc = HinataEditorController(
       doc: seed == null ? null : markdownToDocument(seed),
     );
@@ -162,11 +218,15 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
   /// just saved: closing must never throw away text.
   void _close({required bool keepDraft}) {
     final doc = _doc;
-    final editing = widget.editingText != null;
     setState(() {
-      _draft = keepDraft && doc != null && doc.hasContent && !editing
-          ? _markdownOf(doc)
-          : null;
+      if (doc != null) {
+        if (keepDraft) {
+          _putAside(doc);
+        } else if (_holdsDraft) {
+          // Saved: the draft went out with it.
+          _draft = null;
+        }
+      }
       _doc = null;
     });
     doc?.dispose();

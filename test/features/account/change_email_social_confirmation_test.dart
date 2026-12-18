@@ -199,6 +199,32 @@ void main() {
     expect(outcomes, [EmailChangeOutcome.sent]);
   });
 
+  testWidgets('a failed sign-in in the browser leaves Send to try again', (
+    tester,
+  ) async {
+    final account = _Account();
+    final cubit = AccountCubit(account);
+    addTearDown(cubit.close);
+    await open(
+      tester,
+      cubit,
+      _Reconfirm(SocialRoute.browser),
+      back: const SocialLinkReturn(
+        account: 'me',
+        error: 'socialFailed',
+        email: 'new@example.org',
+      ),
+    );
+
+    expect(account.sent, isEmpty);
+    expect(find.text('account.emailModal.send'), findsOneWidget);
+
+    await tester.tap(find.text('account.emailModal.send'));
+    await tester.pumpAndSettle();
+    expect(appleButton(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a sign-in this build cannot offer is said, not shown', (
     tester,
   ) async {

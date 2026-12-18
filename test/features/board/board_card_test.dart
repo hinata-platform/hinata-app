@@ -9,11 +9,7 @@ import 'package:hinata/features/board/board_card.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as lg;
 
 void main() {
-  const kanban = AgileBoard(
-    id: 'b1',
-    name: 'hinata',
-    projectIds: ['p1', 'p2'],
-  );
+  const kanban = AgileBoard(id: 'b1', name: 'hinata', projectIds: ['p1', 'p2']);
 
   Future<void> pump(
     WidgetTester tester, {
