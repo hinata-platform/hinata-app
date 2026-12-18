@@ -139,16 +139,19 @@ class _AttachmentTileState extends State<_AttachmentTile> {
             // The press ripple sits on its own transparent layer above the
             // tile; on the tile's opaque surface it would be painted over.
             // Hover keeps its border cue only, so the desktop look is unchanged.
-            Positioned.fill(
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-                  hoverColor: Colors.transparent,
-                  onTap: widget.onOpen,
+            // Only on a tile that opens: the layer takes every pointer over the
+            // tile, and on an upload it would sit on top of retry and cancel.
+            if (widget.onOpen != null)
+              Positioned.fill(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                    hoverColor: Colors.transparent,
+                    onTap: widget.onOpen,
+                  ),
                 ),
               ),
-            ),
             if (showActions || locked)
               Positioned(
                 top: 8,

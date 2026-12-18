@@ -200,6 +200,10 @@ class AttachmentsSectionState extends State<AttachmentsSection> {
   /// on web) or a full issue reload.
   Future<void> pickFiles() => _pickFiles();
 
+  /// Uploads [files] as if they had just been picked.
+  @visibleForTesting
+  void enqueue(List<ChosenFile> files) => _enqueue(files);
+
   /// Opens the attachment [id] in the viewer, as a tap on its tile would — for
   /// a link that names it (`/issues/:id?attachment=`). Resolves to false when
   /// the issue has no such attachment, and nothing opens.
@@ -417,12 +421,30 @@ class AttachmentsSectionState extends State<AttachmentsSection> {
       }
     } on ApiFailure catch (e) {
       if (_disposed || !mounted) return;
+      // The server said no to this file — its type, its size, its contents.
+      // Trying again sends the same bytes and gets the same answer, so there
+      // is nothing for a tile to offer: the file leaves the list and the toast
+      // says why. A dropped connection or a server error can pass, and keeps
+      // its tile with retry and cancel.
+      if (_refused(e)) {
+        setState(() => _uploads.remove(u));
+        _toast(context.t(e.message), kind: GlassToastKind.warning);
+        return;
+      }
       setState(() => u.failed = true);
       _toast(context.t(e.message));
     } catch (_) {
       if (_disposed) return;
       setState(() => u.failed = true);
     }
+  }
+
+  /// Whether [failure] is the server refusing the file itself, which no retry
+  /// can change: a 4xx other than a timeout or a rate limit.
+  static bool _refused(ApiFailure failure) {
+    final status = failure.statusCode;
+    if (status == null || status < 400 || status >= 500) return false;
+    return status != 408 && status != 429;
   }
 
   Future<MultipartFile> _multipart(ChosenFile s) async {

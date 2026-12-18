@@ -78,6 +78,45 @@ class HinataEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// How the field rendering this document takes focus.
+  ///
+  /// Set by that field while it is mounted. A button outside the field — the
+  /// comment composer keeps its tools below the card — has no other way to
+  /// hand the caret back to it.
+  VoidCallback? _focusField;
+
+  /// Called by the field that renders this controller; not for hosts.
+  // ignore: use_setters_to_change_properties
+  void attachField(VoidCallback? focus) => _focusField = focus;
+
+  /// Starts a mention where the writer is typing.
+  ///
+  /// Types `@` at the caret — at the end of the text when the field has never
+  /// had one — and gives the field focus, so the `@` menu the field already
+  /// has opens right there and the next keystrokes search it. A space goes in
+  /// first when the caret sits against a word, because `@` only opens the menu
+  /// at the start of one. A selected range is left alone: the `@` lands after
+  /// it instead of replacing it.
+  void startMention() {
+    _editor.update(() {
+      var selection = $getSelection();
+      if (selection is! RangeSelection) {
+        selection = $getRoot().selectEnd();
+      } else if (!selection.isCollapsed) {
+        final end = selection.isBackward ? selection.anchor : selection.focus;
+        selection = RangeSelection(
+          Point(end.key, end.offset, end.type),
+          Point(end.key, end.offset, end.type),
+        );
+        $setSelection(selection);
+      }
+      final before = $textBeforeCaret(limit: 1)?.text ?? '';
+      final againstWord = before.isNotEmpty && before.trim().isNotEmpty;
+      selection.insertText(againstWord ? ' @' : '@');
+    });
+    _focusField?.call();
+  }
+
   String _load(String? doc) {
     if (doc != null && doc.trim().isNotEmpty) {
       try {

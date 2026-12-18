@@ -21,14 +21,9 @@ import '../i18n/i18n.dart';
 import '../repositories/media_repository.dart';
 import '../util/file_pick.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
-import '../../features/knowledge/data/knowledge_models.dart' show lucideIcon;
 import '../../features/knowledge/markdown/smart_link_resolver.dart';
 import '../../features/sprint/modals/glass_modal.dart';
-import 'hinata_editing.dart';
 import 'hinata_editor_controller.dart';
-import 'hinata_lexical.dart';
-import '../theme/app_type.dart';
 
 /// The two trailing buttons every rich-text host wants.
 ///
@@ -191,215 +186,21 @@ class _HinataImageButtonState extends State<_HinataImageButtonBody> {
   );
 }
 
-/// Opens the mention picker and inserts the chosen chip.
+/// Starts a mention at the caret.
+///
+/// Types `@` where the writer is and hands the field focus, so the field's own
+/// `@` menu opens in place and narrows as they type. A dialog in the middle of
+/// the screen pulled their eyes away from the sentence the mention belongs in,
+/// and offered nothing the menu at the caret does not.
 class HinataMentionButton extends StatelessWidget {
   const HinataMentionButton({required this.controller, super.key});
 
   final HinataEditorController controller;
 
-  Future<void> _pick(BuildContext context) async {
-    final resolver = SmartLinkScope.of(context);
-    final picked = await showGlassMentionPicker(context, resolver);
-    if (picked == null) return;
-    controller.editor.update(
-      () => $insertSmartLink(
-        kind: SmartLinkKind.parse(picked.kind),
-        targetId: picked.id,
-        // Only an issue key reads as itself; an ObjectId does not, and putting
-        // one in front of the reader is the thing the label exists to avoid.
-        label: picked.kind == 'issue' ? picked.title : null,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => HinataToolButton(
     icon: LucideIcons.atSign,
     tooltipKey: 'md.mention',
-    onTap: () => _pick(context),
+    onTap: controller.startMention,
   );
-}
-
-/// A glass picker over issues, articles and people.
-///
-/// A dialog rather than a list rendered into the form: the app's rule is a
-/// one-line trigger opening a searchable glass surface, and a candidate list
-/// that can run to hundreds of rows is exactly why.
-Future<MentionCandidate?> showGlassMentionPicker(
-  BuildContext context,
-  SmartLinkResolver resolver,
-) => showGlassModal<MentionCandidate>(
-  context,
-  width: 440,
-  builder: (_) => _MentionPicker(resolver: resolver),
-);
-
-class _MentionPicker extends StatefulWidget {
-  const _MentionPicker({required this.resolver});
-
-  final SmartLinkResolver resolver;
-
-  @override
-  State<_MentionPicker> createState() => _MentionPickerState();
-}
-
-class _MentionPickerState extends State<_MentionPicker> {
-  final TextEditingController _query = TextEditingController();
-  List<MentionCandidate> _issues = const [];
-  int _request = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _query.addListener(_onQuery);
-    _fetchIssues('');
-  }
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
-
-  void _onQuery() {
-    _fetchIssues(_query.text.trim());
-    setState(() {});
-  }
-
-  /// The issue detail keeps its issues on the server rather than draining the
-  /// whole project set into memory, so those candidates arrive asynchronously.
-  Future<void> _fetchIssues(String query) async {
-    if (!widget.resolver.asyncIssueMentions) return;
-    final request = ++_request;
-    final found = await widget.resolver.searchIssueMentions(query);
-    if (!mounted || request != _request) return;
-    setState(() => _issues = found);
-  }
-
-  List<MentionCandidate> get _items => [
-    ..._issues,
-    ...widget.resolver.mentions(_query.text.trim(), commentMode: false),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final items = _items;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(22, 18, 14, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.t('md.mention'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: AppTheme.fontBrand,
-                    fontSize: AppType.title,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                tooltip: context.t('common.close'),
-                icon: Icon(LucideIcons.x, size: 18, color: AppColors.inkFaint),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
-          // The sheet's title names the field; the hint alone is not a label.
-          child: Semantics(
-            label: context.t('md.mention'),
-            textField: true,
-            child: TextField(
-              controller: _query,
-              autofocus: true,
-              decoration: glassInputDecoration(
-                hint: context.t('md.mentionSearch'),
-              ),
-            ),
-          ),
-        ),
-        Flexible(
-          child: items.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 4, 22, 24),
-                  child: Text(
-                    context.t('common.noMatches'),
-                    style: TextStyle(
-                      color: AppColors.inkFaint,
-                      fontSize: AppType.label,
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.only(bottom: 14),
-                  itemCount: items.length,
-                  itemBuilder: (context, index) => _row(items[index]),
-                ),
-        ),
-      ],
-    );
-  }
-
-  Widget _row(MentionCandidate item) {
-    final icon = switch (item.kind) {
-      'issue' => lucideIcon(item.issueType ?? 'circle-dot'),
-      'doc' => lucideIcon(item.icon ?? 'file-text'),
-      _ => LucideIcons.atSign,
-    };
-    // The title and subtitle merge in as the button's name.
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: () => Navigator.of(context).pop(item),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-          child: Row(
-            children: [
-              Icon(icon, size: 16, color: item.issueColor ?? AppColors.inkSoft),
-              const SizedBox(width: 10),
-              // Titles are user data of any length, and this has to survive a
-              // 320 px phone.
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppType.label,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (item.sub.isNotEmpty)
-                      Text(
-                        item.sub,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: AppType.caption,
-                          color: AppColors.inkFaint,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
