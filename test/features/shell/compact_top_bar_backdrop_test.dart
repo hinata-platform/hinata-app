@@ -133,6 +133,21 @@ void main() {
     expect(tester.getBottomLeft(blur).dy, 844);
   });
 
+  testWidgets('the bar and the nav blur share one copy of the screen', (
+    tester,
+  ) async {
+    await pumpShell(tester, location: '/issues');
+
+    final top = tester.widget<ProgressiveBlur>(
+      blurFrom(ProgressiveBlurDirection.topToBottom),
+    );
+    final bottom = tester.widget<ProgressiveBlur>(
+      blurFrom(ProgressiveBlurDirection.bottomToTop),
+    );
+    expect(top.backdropKey, isNotNull);
+    expect(bottom.backdropKey, same(top.backdropKey));
+  });
+
   testWidgets('an immersive route draws no bar blur', (tester) async {
     await pumpShell(tester, location: '/issues/7');
 
