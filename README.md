@@ -1,299 +1,174 @@
-<!-- Logo -->
 <p align="center">
-  <img src="assets/branding/hinata_banner.svg" alt="Hinata" width="640">
-</p>
-
-<!-- Tagline -->
-<p align="center">
-  <b>Open-source, self-hosted project &amp; issue tracking — the Flutter app for the <a href="https://github.com/Ahmadre/Hinata-Server">Hinata Server</a>.</b><br>
-  <sub>One codebase · Android · iOS · Web · Windows · macOS · Linux · no user or board limits, ever.</sub>
-</p>
-
-<!-- Badges -->
-<p align="center">
-  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white">
-  <img alt="Dart" src="https://img.shields.io/badge/Dart-3.11-0175C2?style=for-the-badge&logo=dart&logoColor=white">
-  <img alt="Platforms" src="https://img.shields.io/badge/Android%20·%20iOS%20·%20Web%20·%20Windows%20·%20macOS%20·%20Linux-211F3D?style=for-the-badge&logoColor=white">
-  <img alt="License" src="https://img.shields.io/badge/License-GPL%203.0-D9A032?style=for-the-badge&logo=gnu&logoColor=white">
-  <a href="https://hinata-platform.github.io"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-hinata--platform.github.io-D9A032?style=for-the-badge&logo=readthedocs&logoColor=white"></a>
+  <img src="assets/branding/hinata_banner.svg" alt="hinata" width="560">
 </p>
 
 <p align="center">
-  <b>📖 Full documentation &amp; self-hosting guide: <a href="https://hinata-platform.github.io">hinata-platform.github.io</a></b> — bilingual (EN&nbsp;/&nbsp;DE)
+  <a href="https://github.com/hinata-platform/hinata-app/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/hinata-platform/hinata-app/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
 </p>
 
-<p align="center">
-  <a href="https://hinata-platform.github.io"><b>Docs</b></a> ·
-  <a href="#-screenshots">Screenshots</a> ·
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="#-features">Features</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-git-integration">Git integration</a> ·
-  <a href="#-development">Development</a> ·
-  <a href="#-releases">Releases</a> ·
-  <a href="#-license">License</a>
-</p>
+# hinata app
 
----
+hinata is open-source project management that you host yourself. This repository
+is the client app, written in Flutter. One codebase runs on Android, iOS, macOS,
+Windows, Linux and the web. The app talks to your own
+[hinata server](https://github.com/hinata-platform/hinata-server) and has no
+server address built in.
 
-## 🍯 Why Hinata
+![The hinata board on Linux](docs/screenshots/linux/board.png)
 
-Hinata is a fully responsive, localized project-management client that runs from
-a **single Flutter codebase** on phone, tablet, web and desktop. Layout adapts
-through golden-ratio-derived breakpoints (no fixed pixel widths), and the UI
-ships in **English (UK)** and **Deutsch (Deutschland)** via i18next — with error
-messages localized **by the server** through the `Accept-Language` header.
+User guide and self-hosting docs: **[hinata.ahmadre.com](https://hinata.ahmadre.com)**
 
-> 🎨 **Design language** — a navy navigation rail, a warm-paper workspace and a
-> signature honey-amber accent (`#D9A032`) that reads identically in light and
-> dark mode, accented with subtle **liquid-glass** surfaces on the mobile nav,
-> the ⌘K palette and the attachment lightbox.
+## What's inside
 
----
+- Projects, teams and issues with epics, stories and subtasks
+- Boards, backlogs and sprints, plus a timeline view
+- Comments with replies, reactions and voice notes, updated live
+- Knowledge base
+- Time tracking, timesheets and absences
+- Shift planning
+- Reports, search and notifications
+- Git integration for GitHub, GitLab and Bitbucket
+- Several servers side by side, each with its own sign-in
+- Nine languages: English, German, Spanish, French, Russian, Arabic, Hindi,
+  Japanese and Chinese
 
-## 🚀 How it works
+## Get the app
 
-| | Step | What happens |
-|:-:|---|---|
-| 🔌 | **Connect** | On first start the app asks for your server URL and only continues once the server answers. Native builds never bake in a URL — you can **save several servers and switch** between them, each with its own scoped tokens, from a liquid-glass server manager with live probe/ping. |
-| 🛡️ | **Version gate** | The app compares its version with the server's `minAppVersion` on every start and forces an update when required. |
-| 🧙 | **Setup wizard** | A fresh server is configured directly in the app (organization + first admin) — unless bootstrapped via `HINATA_SETUP_*`. |
-| 🧭 | **Onboarding** | A one-time illustrated tour of the key features. |
-| 🔑 | **Sign in** | Local credentials with optional **2FA (TOTP)**, **self-registration + e-mail verification** and forgot-password — or SSO (OpenID Connect, OAuth 2.0, SAML, LDAP — e.g. Synology SSO). SSO returns via the `hinata://auth-callback` deep link. |
-
----
-
-## ✨ Features
-
-<table>
-  <tr>
-    <td>📊 <b>Dashboard</b><br><sub>today's focus, completion, ranking, weekly tracker</sub></td>
-    <td>📁 <b>Projects &amp; teams</b><br><sub>per-project workflows, keys &amp; members</sub></td>
-    <td>🐛 <b>Issues</b><br><sub>epic → story → subtask hierarchy, dependencies, archiving</sub></td>
-  </tr>
-  <tr>
-    <td>💬 <b>Comments</b><br><sub>threaded replies, reactions, voice notes, live (SSE)</sub></td>
-    <td>📋 <b>Agile board</b><br><sub>drag &amp; drop, WIP limits, Board / Backlog / Timeline views</sub></td>
-    <td>🏃 <b>Sprints</b><br><sub>plan, run &amp; review · capacity, points, burndown</sub></td>
-  </tr>
-  <tr>
-    <td>📈 <b>Gantt / Timeline</b><br><sub>dependencies, start/due dates, progress</sub></td>
-    <td>⏱️ <b>Timesheets</b><br><sub>weekly time tracking by activity</sub></td>
-    <td>📑 <b>Reports</b><br><sub>burndown, velocity, cycle time, distributions</sub></td>
-  </tr>
-  <tr>
-    <td>📎 <b>Attachments</b><br><sub>drag-drop grid, glass lightbox, live (SSE) sync</sub></td>
-    <td>📚 <b>Knowledge base</b><br><sub>hierarchical Markdown, smart links</sub></td>
-    <td>🔔 <b>Notifications</b><br><sub>in-app, e-mail &amp; push</sub></td>
-  </tr>
-  <tr>
-    <td>🔍 <b>Command palette</b><br><sub>⌘K global search · recents &amp; triggers</sub></td>
-    <td>👤 <b>Account</b><br><sub>2FA (TOTP), sessions, avatar, GDPR export/delete</sub></td>
-    <td>🖥️ <b>Multi-server</b><br><sub>save &amp; switch servers · per-server tokens</sub></td>
-  </tr>
-  <tr>
-    <td>⚙️ <b>Settings</b><br><sub>language, theme &amp; dark mode, privacy, versions</sub></td>
-    <td>🛠️ <b>Admin</b><br><sub>SSO, mail-to-ticket, git apps, users, app settings</sub></td>
-    <td>🏷️ <b>Reusable labels</b><br><sub>multi-select picker, project-wide tags</sub></td>
-  </tr>
-</table>
-
----
-
-## 🧱 Architecture
-
-```mermaid
-flowchart LR
-    UI["🖼️ Features<br/>(screens & widgets)"] --> BLOC["🧠 Bloc / Cubit<br/>state"]
-    BLOC --> REPO["📦 HinataRepository"]
-    REPO --> API["🌐 ApiClient<br/>(dio + token refresh)"]
-    API -->|"REST /api/v1<br/>Accept-Language"| SRV["☕ Hinata Server"]
-    SRV -.->|"SSE live updates"| BLOC
-    ROUTER["🧭 go_router<br/>auth-aware redirects"] -.-> UI
-    I18N["🌍 i18next<br/>en · de"] -.-> UI
-```
-
-<details>
-  <summary><b>📦 Tech stack &amp; project layout</b></summary>
-
-<br>
-
-| Concern | Library |
-|---|---|
-| **State** | bloc · flutter_bloc · hydrated_bloc · bloc_concurrency · replay_bloc |
-| **Routing** | go_router (auth-aware redirects) |
-| **i18n** | i18next (`assets/i18n/{en,de}/common.json`) |
-| **Networking** | dio (automatic token refresh, `Accept-Language`) |
-| **Modals** | wolt_modal_sheet (sheet on phones, dialog on desktop) |
-| **Charts** | fl_chart (burndown, velocity, completion) |
-| **Glass UI** | `liquid_glass_widgets` (ours, tracked from git, MIT) |
-| **Attachments** | file_picker · file_selector (Linux, via the XDG portal) · desktop_drop · cross_file |
-| **Export** | pdf · printing |
-
-```text
-lib/
-  core/        theme, responsive system, i18n, api, models, blocs,
-               router, storage, widgets
-  features/    connect, setup, onboarding, auth, shell, dashboard,
-               projects, issues, board, sprint, gantt, timesheet,
-               reports, knowledge, search, notifications, settings, admin
-packages/
-  just_audio_linux/       GStreamer playback for Linux (docs/LINUX.md)
-```
-</details>
-
----
-
-## 🔗 Git integration
-
-Connect each project to **one or more** repositories on **GitHub, GitLab or
-Bitbucket** to pull development info (branches, commits, pull/merge requests, CI
-status) onto issues, drive **smart commits** and **status automation**, and
-create branches straight from an issue. A project can track work across several
-repos (e.g. an app **and** a server) — its issues aggregate development info from
-all of them, grouped by repository.
-
-There are **two layers** — set the first up once as the operator, then each
-project connects its repositories:
-
-| Layer | Who | Where | How often |
-| --- | --- | --- | --- |
-| **1 · OAuth app identity** | Operator / admin | *Admin area → Git integration* (or `HINATA_GIT_*` env) | **Once** per provider |
-| **2 · Repository connection** | Project lead | *Project → Settings → Git integration → Add repository* | Per repo, per project |
-
-> 💡 Layer 2 (per-project) only works once layer 1 exists — the provider needs a
-> registered app to redirect users back to. This mirrors Atlassian's
-> *GitHub for Jira*: **one** app, **many** repository connections.
-
-### 1 · Register the OAuth app (operator, one-time)
-
-The callback and webhooks must be reachable from the provider, so you need a
-**public base URL** for the API. In production that's your API host; for local
-testing expose it with a tunnel (e.g. ngrok) — the **public API base** is then
-`https://<your-host>/api/v1`.
-
-Create **one OAuth app per provider** and register this callback URL:
-
-```text
-<public-api-base>/git/oauth/callback
-```
-
-| Provider | Register at | Callback / redirect URL | Scopes |
-| --- | --- | --- | --- |
-| **GitHub** | *Settings → Developer settings → OAuth Apps → New OAuth App* | `<public-api-base>/git/oauth/callback` | repo · read/write metadata, contents, pull requests, issues, webhooks |
-| **GitLab** | *User/Group → Settings → Applications* | `<public-api-base>/git/oauth/callback` | `api` · `read_repository` · `write_repository` |
-| **Bitbucket** | *Workspace settings → OAuth consumers* | `<public-api-base>/git/oauth/callback` | account · repository · pullrequest · webhook |
-
-Then enter the credentials in **Admin area → Git integration** (client id +
-secret per provider, the **public API base URL**, and an optional token-encryption
-secret) — **database values override the environment**. Alternatively configure
-them purely via environment on the server:
-
-<details>
-  <summary><b>🔧 Server environment variables</b></summary>
-
-<br>
-
-| Variable | Purpose |
+| Platform | Where |
 | --- | --- |
-| `HINATA_GIT_GITHUB_CLIENT_ID` / `…_SECRET` | GitHub OAuth app credentials |
-| `HINATA_GIT_GITLAB_CLIENT_ID` / `…_SECRET` | GitLab OAuth app credentials |
-| `HINATA_GIT_BITBUCKET_CLIENT_ID` / `…_SECRET` | Bitbucket OAuth consumer credentials |
-| `HINATA_GIT_WEBHOOK_BASE_URL` | Public API base (e.g. `https://<host>/api/v1`) used for the OAuth callback **and** webhook registration. Falls back to the server's own base URL when unset. |
-| `HINATA_GIT_TOKEN_SECRET` | Key that encrypts stored access tokens at rest (**change the default in production**). |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=com.ahmadre.hinata) |
+| iOS and iPadOS | [App Store](https://apps.apple.com/us/app/hinata/id6781889251) |
+| macOS | [Mac App Store](https://apps.apple.com/us/app/hinata/id6781889251) |
+| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9N5NVNPKBBLR) |
+| Linux | [Snap Store](https://snapcraft.io/hinata) |
+| Web | Docker image `ghcr.io/hinata-platform/hinata-app` (see [below](#web-image)) |
 
-</details>
+On first launch the app asks for your server URL. If you don't have a server
+yet, start with the [self-hosting guide](https://hinata.ahmadre.com/en/self-hosting.html).
 
-Until a provider is configured, its **Authorize & install** button explains that
-an admin must finish setup, and offers the URL + token fallback below.
+## Develop
 
-### 2 · Connect a project's repository (project lead)
+### Prerequisites
 
-1. Open **Project → Settings → Git integration → Connect a repository**.
-2. Pick the provider and choose **Authorize & install** — you're sent to the
-   provider's consent screen and back; the app then lists your organisations and
-   repositories to pick from.
-3. Select the repository. A **webhook** is registered automatically at
-   `<public-api-base>/git/webhooks/<provider>` (signed with a per-project secret),
-   so pushes, pull/merge requests and CI results flow onto issues live.
+- Flutter **3.50.1** (pinned in [`.fvmrc`](.fvmrc)). With [FVM](https://fvm.app),
+  run `fvm install` and prefix commands with `fvm`.
+- Dart SDK `^3.11.3` (comes with Flutter)
+- The platform toolchains you want to build for (Xcode, Android SDK, Visual
+  Studio, GTK 3)
+- A running hinata server. Its README explains
+  [local development](https://github.com/hinata-platform/hinata-server#readme).
+  By default it listens on port 8080.
 
-> 🏢 **Self-managed** GitHub Enterprise, self-hosted GitLab or Bitbucket Data
-> Center? Choose **Connect with a URL & access token** instead — paste the repo
-> URL and a personal access token (`api` / `repo` scope). No admin OAuth app is
-> required; the token is stored encrypted and used server-side only.
-
-### Using it on issues
-
-- **Smart commits** — reference an issue key in a branch name, commit message or
-  PR title (e.g. `HN-42`) to link the work. Commit trailers `#comment`, `#time`
-  and `#transition` add a comment, log time or move the issue.
-- **Automation** — configure per project (in the same settings section) to move an
-  issue when a branch is created or a pull/merge request is opened or merged.
-- **Development panel** — a connected issue shows its branches, commits, PRs and
-  deployment status, and lets you **create a branch** from the issue.
-
----
-
-## 🛠️ Development
+### Run
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-<details>
-  <summary><b>🔧 Useful commands</b></summary>
+On the connect screen, enter your server URL:
 
-<br>
+| Where the app runs | URL for a local server |
+| --- | --- |
+| Desktop, iOS simulator | `http://localhost:8080` |
+| Android emulator | `http://10.0.2.2:8080` |
+
+For the web build, give it a fixed port and allow that origin on the server:
 
 ```bash
-flutter analyze && flutter test          # quality gate (CI runs the same)
-dart run flutter_native_splash:create    # regenerate splash screens
-dart run flutter_launcher_icons          # regenerate app icons
+flutter run -d chrome --web-port 8081
+# on the server: HINATA_CORS_ALLOWED_ORIGINS=http://localhost:8081
 ```
-</details>
 
-Start the backend as described in
-[Hinata-Server/README.md](../Hinata-Server/README.md), then point the app at
-`http://localhost:8080` (Android emulator: `http://10.0.2.2:8080`).
+You can save more servers later and switch between them in the app.
 
-> 🐧 **Linux** — [docs/LINUX.md](docs/LINUX.md) has the build prerequisites, the
-> capability matrix (what degrades on Linux, why, and what the user sees), the
-> `hinata://` scheme registration and the Flatpak + AppImage recipes in
-> [packaging/linux](packaging/linux).
+### Linux
 
----
+Linux needs a few extra system packages. [docs/LINUX.md](docs/LINUX.md) lists
+them, explains what works differently on Linux, and covers the Snap, Flatpak and
+AppImage recipes in [packaging/linux](packaging/linux).
 
-## 📦 Releases
+## Project structure
 
-Pushing a `v*` tag triggers [release.yml](.github/workflows/release.yml):
+```text
+lib/
+  core/        API client, models, repositories, blocs, router,
+               theme, i18n, storage, shared widgets
+  features/    one folder per area: issues, board, sprint, gantt,
+               knowledge, shifts, time, admin, ...
+assets/
+  i18n/        translations, one common.json per language
+packages/      local plugins (Linux audio, Android device lock)
+test/          unit, widget and golden tests
+integration_test/
+tool/          release and store tooling
+```
 
-- 🤖 **Android** → Play Store *internal* track (`android/fastlane`, lane `internal`)
-- 🍏 **iOS** → TestFlight (`ios/fastlane`, lane `beta`, signing via *match*)
+The app uses bloc for state, go_router for navigation, dio for HTTP and
+i18next for translations. Screens talk to a bloc or cubit, the bloc calls
+`HinataRepository`, and the repository uses `ApiClient`.
 
-<details>
-  <summary><b>🔐 Required repository secrets</b></summary>
+## Test
 
-<br>
+```bash
+flutter analyze
+flutter test
+```
 
-| Secret | Used for |
-| --- | --- |
-| `PLAY_JSON_KEY` | Play Console service account JSON |
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | Upload keystore |
-| `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_CONTENT` | App Store Connect API key |
-| `MATCH_GIT_URL`, `MATCH_PASSWORD`, `MATCH_GIT_BASIC_AUTHORIZATION` | fastlane match certificate repo |
+CI runs the same two commands on every pull request.
 
-</details>
+- Golden tests live in [test/design](test/design). They are recorded on macOS
+  and skipped on other systems, because Linux renders edges and blurs slightly
+  differently. To update them on a Mac:
+  `flutter test --update-goldens test/design`
+- The translation tests fail if a key is missing in any language. Add every new
+  string to all files in `assets/i18n/`.
+- Tests in [integration_test](integration_test) need a device or simulator.
+  Each file says how to run it.
 
-> **Store compliance** — bundle id `com.ahmadre.hinata`; the privacy-policy URL shown
-> in the app comes from the server (`HINATA_PRIVACY_POLICY_URL`), required for App
-> Store / Play Store review and GDPR (DSGVO). The UI is accessibility-minded
-> (BFSG): scalable text, semantic widgets, sufficient contrast.
+## Build and release
 
----
+- **Store builds** are made by
+  [release.yml](.github/workflows/release.yml) when a `v*` tag is pushed.
+  [tool/release.sh](tool/release.sh) bumps the version and pushes the tag.
+  See [docs/RELEASING.md](docs/RELEASING.md) and [docs/FASTLANE.md](docs/FASTLANE.md).
+- **Release notes** for the stores live in [release/notes](release/notes), one
+  JSON file per version. CI checks them with `python3 tool/gen_changelog.py --check`.
+- **Pull request checks** are in [ci.yml](.github/workflows/ci.yml). They build
+  web, iOS, macOS, Windows and Linux.
 
-## 📄 License
+### Web image
 
-**GPL-3.0** — see [LICENSE](LICENSE).
+Every push to `main` publishes the web app as a container image. The backend is
+set when the container starts, not at build time:
 
-<p align="center"><sub>Made with 🍯 by Rebar Ahmad</sub></p>
+```bash
+docker run -p 8080:80 \
+  -e HINATA_DEFAULT_SERVER=https://api.example.org \
+  ghcr.io/hinata-platform/hinata-app:latest
+```
+
+Leave `HINATA_DEFAULT_SERVER` empty and the app shows the connect screen.
+
+## Contributing
+
+Bug reports, translations and pull requests are welcome. Open issues in this
+repository for anything in the app, and in
+[hinata-server](https://github.com/hinata-platform/hinata-server) for the API.
+The [contributing guide](https://hinata.ahmadre.com/en/contributing.html) has the
+conventions. In short:
+
+- Keep pull requests small, one change each.
+- Run `flutter analyze` and `flutter test` before you push.
+- No hard-coded user-facing text. Every string goes through i18n.
+- Icons come from Lucide (`lucide_icons_flutter`).
+
+Related repositories:
+[hinata-server](https://github.com/hinata-platform/hinata-server) (API),
+[helm-charts](https://github.com/hinata-platform/helm-charts) (Kubernetes),
+[hinata-platform.github.io](https://github.com/hinata-platform/hinata-platform.github.io) (docs site).
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).
