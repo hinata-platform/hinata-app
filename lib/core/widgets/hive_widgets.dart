@@ -460,8 +460,18 @@ class HiveAvatar extends StatelessWidget {
     decoration: BoxDecoration(
       color: background ?? hiveHueColor(name),
       shape: BoxShape.circle,
+      // Decode at the circle's size (3x for the densest screens), not the
+      // upload's: a 512px picture in a 22-32px history row otherwise costs a
+      // full-size texture. Width only, so the aspect ratio is kept for cover.
       image: image != null
-          ? DecorationImage(image: image, fit: BoxFit.cover)
+          ? DecorationImage(
+              image: ResizeImage.resizeIfNeeded(
+                (size * 3).round(),
+                null,
+                image,
+              ),
+              fit: BoxFit.cover,
+            )
           : null,
       boxShadow: ring
           ? [BoxShadow(color: AppColors.surface, spreadRadius: 2)]

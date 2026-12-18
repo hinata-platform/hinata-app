@@ -161,7 +161,7 @@ class HinataEditor extends StatefulWidget {
 /// Exposed so a host can focus the editor from a toolbar of its own.
 class HinataEditorState extends State<HinataEditor> {
   final FocusNode _focus = FocusNode();
-  final HistoryState _history = HistoryState();
+  HistoryState _history = HistoryState();
 
   /// Reaches the editable's geometry — where the selection is on screen — which
   /// is all anything drawn *around* the caret needs.
@@ -198,10 +198,11 @@ class HinataEditorState extends State<HinataEditor> {
   @override
   void didUpdateWidget(HinataEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Every host holds its controller in a `late final` today, so this never
-    // fires. The day one of them swaps it, the toolbar would silently stop
-    // following the caret and the discarded controller would keep a live
-    // `setState` closure — a trap, not a bug, and cheaper to close than to find.
+    // The inline comment composer swaps its controller under the same key when
+    // an edit or a reply starts while it is open. Everything bound to the old
+    // editor goes with it: the listener, the field, the undo stack (or undo
+    // would bring the previous text back) and the @ typeahead, which would
+    // otherwise turn a picked suggestion into a link on the discarded editor.
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller
         ..removeListener(_onChanged)
@@ -209,6 +210,8 @@ class HinataEditorState extends State<HinataEditor> {
       widget.controller
         ..addListener(_onChanged)
         ..attachField(focus);
+      _history = HistoryState();
+      _mentionsBuilt = false;
     }
   }
 

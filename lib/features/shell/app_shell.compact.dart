@@ -48,6 +48,10 @@ class _CompactShell extends StatefulWidget {
 }
 
 class _CompactShellState extends State<_CompactShell> {
+  // The top bar blur and the nav blur never overlap, so on Impeller they can
+  // share one copy of the screen instead of taking one each per frame.
+  final _edgeBlurKey = BackdropKey();
+
   int get _selectedIndex {
     for (var i = 0; i < bottomTabs.length - 1; i++) {
       if (isNavActive(
@@ -224,17 +228,23 @@ class _CompactShellState extends State<_CompactShell> {
                 top: 0,
                 left: 0,
                 right: 0,
-                child: _TopBarBackdrop(location: widget.location, dark: dark),
+                child: _TopBarBackdrop(
+                  location: widget.location,
+                  dark: dark,
+                  blurKey: _edgeBlurKey,
+                ),
               ),
             // Black gradient scrim rising from the bottom up to the nav so content
             // dissolves beneath the floating glass pill. (Hidden when immersive.)
             // Part of the backdrop, so the pill's blur still reads it.
             if (!widget.immersive)
-              const Positioned(
+              Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: IgnorePointer(child: _BottomNavScrim()),
+                child: IgnorePointer(
+                  child: _BottomNavScrim(blurKey: _edgeBlurKey),
+                ),
               ),
           ],
         ),
@@ -576,10 +586,15 @@ class _GlassTopBar extends StatelessWidget {
 /// Covers the title row and any toolbar the page docks under it, so the
 /// toolbar reads as part of the same glass rather than a separate band.
 class _TopBarBackdrop extends StatelessWidget {
-  const _TopBarBackdrop({required this.location, required this.dark});
+  const _TopBarBackdrop({
+    required this.location,
+    required this.dark,
+    required this.blurKey,
+  });
 
   final String location;
   final bool dark;
+  final BackdropKey blurKey;
 
   @override
   Widget build(BuildContext context) {
@@ -599,6 +614,7 @@ class _TopBarBackdrop extends StatelessWidget {
               child: ProgressiveBlur(
                 maxSigma: dark ? 14 : 12,
                 direction: ProgressiveBlurDirection.topToBottom,
+                backdropKey: blurKey,
               ),
             ),
             // Over the title zone only: it fades out before the docked toolbar
@@ -975,7 +991,9 @@ class _PageActionButton extends StatelessWidget {
 /// so scrolling content dissolves beneath the glass (the iOS-26 look, the
 /// mirror of the top bar's [_TopBarBackdrop]).
 class _BottomNavScrim extends StatelessWidget {
-  const _BottomNavScrim();
+  const _BottomNavScrim({required this.blurKey});
+
+  final BackdropKey blurKey;
 
   @override
   Widget build(BuildContext context) {
@@ -1002,6 +1020,7 @@ class _BottomNavScrim extends StatelessWidget {
             child: ProgressiveBlur(
               maxSigma: dark ? 14 : 12,
               direction: ProgressiveBlurDirection.bottomToTop,
+              backdropKey: blurKey,
             ),
           ),
           Positioned.fill(

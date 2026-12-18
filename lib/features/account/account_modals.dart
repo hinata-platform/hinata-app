@@ -286,11 +286,16 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
       if (!mounted) return;
       if (code != null && verifier != null && back.error == null) {
         _submit(SocialConfirmation.browser(code, verifier));
-      } else if (!isSilentSsoReason(back.error)) {
-        setState(
-          () => _error = context.t(ssoErrorKey(back.error ?? 'socialFailed')),
-        );
+        return;
       }
+      // No sign-in came back. The providers are not known here, so no
+      // sign-in button could be offered: Send asks the server again.
+      setState(() {
+        _method = null;
+        if (!isSilentSsoReason(back.error)) {
+          _error = context.t(ssoErrorKey(back.error ?? 'socialFailed'));
+        }
+      });
     });
   }
 
@@ -469,6 +474,12 @@ class _ChangeEmailModalState extends State<_ChangeEmailModal> {
     setState(() {
       _error = context.t(f.message);
       _offerPassword = refusal.confirmationUnavailable;
+      // A sign-in refused after the return from the browser: that dialog was
+      // never told the providers, so it would show the prompt without a
+      // button and hide Send. Send asks the server again instead.
+      if (_method == SocialConfirmMethod.social && _providers.isEmpty) {
+        _method = null;
+      }
       if (f.details['code'] == 'error.me.confirmationFailed' ||
           f.details['code'] == 'error.me.socialConfirmationFailed') {
         // A wrong answer is not sent twice by accident: start empty again.

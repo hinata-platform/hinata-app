@@ -10,11 +10,14 @@ import 'package:material_ui/material_ui.dart';
 /// Nothing here asserts on translated copy: widget tests render raw i18n keys.
 void main() {
   late List<String> sent;
+  late List<String> sentMarkdown;
   late bool answer;
 
   Future<GlobalKey<InlineCommentComposerState>> pump(
     WidgetTester tester, {
     String? editingText,
+    String? replyingToName,
+    String? replySeed,
     GlobalKey<InlineCommentComposerState>? reuse,
   }) async {
     final key = reuse ?? GlobalKey<InlineCommentComposerState>();
@@ -26,6 +29,8 @@ void main() {
               key: key,
               meName: 'Alex Morgan',
               editingText: editingText,
+              replyingToName: replyingToName,
+              replySeed: replySeed,
               onSubmit:
                   ({
                     required String doc,
@@ -33,6 +38,7 @@ void main() {
                     required String plain,
                   }) async {
                     sent.add(plain.trim());
+                    sentMarkdown.add(markdown.trim());
                     return answer;
                   },
             ),
@@ -46,6 +52,7 @@ void main() {
 
   setUp(() {
     sent = [];
+    sentMarkdown = [];
     answer = true;
   });
 
@@ -148,5 +155,87 @@ void main() {
     await tester.tap(find.text('common.save'));
     await tester.pumpAndSettle();
     expect(sent, ['The old wording']);
+  });
+
+  testWidgets('starting an edit keeps the comment being written as a draft', (
+    tester,
+  ) async {
+    final key = await pump(tester);
+    key.currentState!.open(markdown: 'Half a thought');
+    await tester.pumpAndSettle();
+
+    await pump(tester, editingText: 'The old wording', reuse: key);
+    await tester.tap(find.text('common.cancel'));
+    await tester.pumpAndSettle();
+    await pump(tester, reuse: key);
+
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('common.save'));
+    await tester.pumpAndSettle();
+    expect(sent, ['Half a thought']);
+  });
+
+  testWidgets('saving an edit leaves the put-aside draft alone', (
+    tester,
+  ) async {
+    final key = await pump(tester);
+    key.currentState!.open(markdown: 'Half a thought');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    await pump(tester, editingText: 'The old wording', reuse: key);
+    await tester.tap(find.text('common.save'));
+    await tester.pumpAndSettle();
+    await pump(tester, reuse: key);
+
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('common.save'));
+    await tester.pumpAndSettle();
+    expect(sent, ['The old wording', 'Half a thought']);
+  });
+
+  testWidgets('a reply to a reply starts with the @mention of its author', (
+    tester,
+  ) async {
+    final key = await pump(tester);
+    await pump(
+      tester,
+      replyingToName: 'Lena Vogt',
+      replySeed: '{{user:507f1f77bcf86cd799439011}} ',
+      reuse: key,
+    );
+
+    expect(key.currentState!.isOpen, isTrue);
+    await tester.tap(find.text('common.save'));
+    await tester.pumpAndSettle();
+    expect(sentMarkdown.single, contains('{{user:507f1f77bcf86cd799439011}}'));
+  });
+
+  testWidgets('cancelling an untouched @mention reply keeps no draft', (
+    tester,
+  ) async {
+    final key = await pump(tester);
+    await pump(
+      tester,
+      replyingToName: 'Lena Vogt',
+      replySeed: '{{user:507f1f77bcf86cd799439011}} ',
+      reuse: key,
+    );
+    await tester.tap(find.text('common.cancel'));
+    await tester.pumpAndSettle();
+    await pump(tester, reuse: key);
+
+    key.currentState!.open();
+    await tester.pumpAndSettle();
+    final save = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('common.save'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(save.onPressed, isNull);
   });
 }

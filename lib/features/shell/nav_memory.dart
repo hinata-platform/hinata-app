@@ -18,9 +18,7 @@ String rememberedRoute(BuildContext context, String route) {
   final prefs = context.read<ViewPreferencesCubit?>()?.state;
   if (prefs == null) return route;
   if (route == TimeView.list.route) {
-    return prefs
-        .choice(ViewPrefKeys.timeView, _timeViews, TimeView.list)
-        .route;
+    return prefs.choice(ViewPrefKeys.timeView, _timeViews, TimeView.list).route;
   }
   if (route == shiftsRoute) {
     return prefs

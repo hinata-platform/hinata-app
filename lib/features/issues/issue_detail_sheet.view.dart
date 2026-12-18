@@ -3414,7 +3414,12 @@ class IssueDetailBodyState extends State<IssueDetailBody>
   /// started earlier, the caret's own reveal cuts it short and the composer
   /// stays at the bottom edge with only its toolbar showing.
   void openInlineComposer() {
-    if (_inlineKey.currentContext == null) return;
+    // On the history tab the composer is kept, hidden, so nothing written in
+    // it is lost; it does not open there.
+    if (_inlineKey.currentContext == null ||
+        _activityFilter == _ActivityFilter.history) {
+      return;
+    }
     _inlineKey.currentState?.open();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -3454,6 +3459,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
         !mounted ||
         composerFloats(context) ||
         _inlineKey.currentState == null ||
+        _activityFilter == _ActivityFilter.history ||
         HardwareKeyboard.instance.isMetaPressed ||
         HardwareKeyboard.instance.isControlPressed ||
         HardwareKeyboard.instance.isAltPressed) {
@@ -3738,8 +3744,10 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     final filter = _activityFilter;
     // Hide the inline composer when it floats (phone sheet) — it's rendered in
     // the sticky action bar instead; otherwise keep it inline.
-    final showComposer =
-        filter != _ActivityFilter.history && !composerFloats(context);
+    // On the history tab it stays in the tree, hidden, so an open editor and
+    // a put-aside draft survive a look at the history.
+    final hasComposer = !composerFloats(context);
+    final showComposer = hasComposer && filter != _ActivityFilter.history;
     return SoftCard(
       color: Colors.transparent,
       borderRadius: BorderRadius.zero,
@@ -3779,7 +3787,20 @@ class IssueDetailBodyState extends State<IssueDetailBody>
             ),
           ),
           const SizedBox(height: 14),
-          if (showComposer) ...[_inlineComposer(), const SizedBox(height: 20)],
+          if (hasComposer)
+            Visibility(
+              visible: showComposer,
+              maintainState: true,
+              // Hidden, it must not keep the keyboard: typing would go into a
+              // field nobody can see.
+              child: ExcludeFocus(
+                excluding: !showComposer,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  child: _inlineComposer(),
+                ),
+              ),
+            ),
           ..._activityItems(filter),
         ],
       ),
@@ -3802,6 +3823,11 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           : (_names[replying.authorId] ?? replying.authorId),
       replyingToPreview: replying == null ? null : _replyPreview(replying),
       onCancelReply: _cancelReply,
+      // A reply to a reply names whom it answers: the backend files every
+      // reply under the thread's root, so the @mention is what is left of it.
+      replySeed: replying != null && replying.isReply
+          ? '{{user:${replying.authorId}}} '
+          : null,
       onAttachFile: () => unawaited(_onComposerAttach(ComposerAttach.file)),
       notice: refusal == null
           ? null

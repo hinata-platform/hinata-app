@@ -11,19 +11,18 @@ class FixedAppConfig extends AppConfigBloc {
   FixedAppConfig({
     ModerationMeta moderation = const ModerationMeta(version: 1),
     String? organizationName,
-  })
-    : _fixed = AppConfigState(
-        status: AppConfigStatus.ready,
-        appVersion: '10.8.0',
-        meta: ServerMeta(
-          serverVersion: '1.0.0',
-          minAppVersion: '1.0.0',
-          setupCompleted: true,
-          organizationName: organizationName,
-          moderation: moderation,
-        ),
-      ),
-      super(repository: _UnusedMeta(), storage: _UnusedStorage());
+  }) : _fixed = AppConfigState(
+         status: AppConfigStatus.ready,
+         appVersion: '10.8.0',
+         meta: ServerMeta(
+           serverVersion: '1.0.0',
+           minAppVersion: '1.0.0',
+           setupCompleted: true,
+           organizationName: organizationName,
+           moderation: moderation,
+         ),
+       ),
+       super(repository: _UnusedMeta(), storage: _UnusedStorage());
 
   final AppConfigState _fixed;
 

@@ -371,7 +371,9 @@ Future<GoRouter> _pumpPage(
           BlocProvider<AuthBloc>.value(value: _FakeAuthBloc(admin: admin)),
           if (hidden != null) ...[
             BlocProvider<AppConfigBloc>.value(
-              value: FixedAppConfig(moderation: ModerationMeta(version: moderation ? 1 : 0)),
+              value: FixedAppConfig(
+                moderation: ModerationMeta(version: moderation ? 1 : 0),
+              ),
             ),
             BlocProvider<HiddenContentCubit>.value(value: hidden),
           ],

@@ -35,8 +35,23 @@ const double _serverImageMaxWidth = 500;
 final MarkdownTransformers hinataMarkdownTransformers =
     defaultMarkdownTransformers.extend(
       elements: [tableTransformer],
-      textMatches: [imageMarkdownTransformer(maxWidth: _serverImageMaxWidth)],
+      textMatches: [
+        imageMarkdownTransformer(maxWidth: _serverImageMaxWidth),
+        _smartLinkTransformer,
+      ],
     );
+
+/// Writes a smart-link chip back as its `{{kind:id}}` token.
+///
+/// Without it the markdown export drops every chip: an edited comment lost its
+/// @mentions on save, and so did a put-aside draft. Reading is left to
+/// [markdownToDocument]'s own pass over the text, so this declines to import.
+final TextMatchTransformer _smartLinkTransformer = TextMatchTransformer(
+  regExp: _smartLinkToken,
+  replace: (match, format) => null,
+  export: (node, exportChildren) =>
+      node is SmartLinkNode ? '{{${node.kind.wire}:${node.targetId}}}' : null,
+);
 
 /// Renders a markdown draft as the document it will become.
 ///
