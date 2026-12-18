@@ -1,0 +1,6 @@
+• On wider screens the comment field sits right above the comments, and M starts a new comment
+• The history shows who changed what and when, with the old and the new value
+• On wider screens, Settings open from your profile picture
+• Without a password, confirm a new email address by signing in again with your social account
+• Lighter scrolling on small screens, and even glass edges on every display
+• Smaller fixes and improvements

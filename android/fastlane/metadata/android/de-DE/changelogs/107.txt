@@ -1,0 +1,6 @@
+• Auf breiten Bildschirmen steht das Kommentarfeld direkt über den Kommentaren, M startet einen neuen
+• Der Verlauf zeigt, wer was wann geändert hat, mit altem und neuem Wert
+• Auf breiten Bildschirmen öffnen die Einstellungen über dein Profilbild
+• Ohne Passwort bestätigst du eine neue E-Mail-Adresse mit erneuter Social-Anmeldung
+• Sparsameres Scrollen auf kleinen Bildschirmen, gleichmäßige Glaskanten
+• Kleinere Korrekturen und Verbesserungen

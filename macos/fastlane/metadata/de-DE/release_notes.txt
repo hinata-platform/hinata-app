@@ -2,5 +2,5 @@
 • Der Verlauf zeigt, wer was wann geändert hat, mit altem und neuem Wert
 • Auf breiten Bildschirmen öffnen die Einstellungen über dein Profilbild
 • Ohne Passwort bestätigst du eine neue E-Mail-Adresse mit erneuter Social-Anmeldung
-• Weicher Blur hinter der unteren Leiste und dem Kommentarfeld, gleichmäßige Glaskanten
+• Sparsameres Scrollen auf kleinen Bildschirmen, gleichmäßige Glaskanten
 • Kleinere Korrekturen und Verbesserungen

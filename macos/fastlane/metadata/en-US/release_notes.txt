@@ -2,5 +2,5 @@
 • The history shows who changed what and when, with the old and the new value
 • On wider screens, Settings open from your profile picture
 • Without a password, confirm a new email address by signing in again with your social account
-• Soft blur behind the bottom bar and the comment field, and even glass edges on every display
+• Lighter scrolling on small screens, and even glass edges on every display
 • Smaller fixes and improvements
