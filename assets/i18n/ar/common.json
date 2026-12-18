@@ -596,7 +596,11 @@
       "play": "تشغيل الرسالة الصوتية",
       "pause": "إيقاف الرسالة الصوتية مؤقتًا",
       "position": "موضع التشغيل"
-    }
+    },
+    "addPlaceholder": "أضف تعليقًا…",
+    "shortcutTip": "تلميح: اضغط {{key}} للتعليق.",
+    "editorPlaceholder": "اكتب تعليقًا. اكتب @ لذكر شخص ما.",
+    "saveHint": "{{save}} للحفظ · Esc للإلغاء"
   },
   "filePicker": {
     "images": "الصور",

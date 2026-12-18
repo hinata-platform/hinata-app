@@ -596,7 +596,11 @@
       "play": "Reproducir mensaje de voz",
       "pause": "Pausar mensaje de voz",
       "position": "Posición de reproducción"
-    }
+    },
+    "addPlaceholder": "Añadir un comentario…",
+    "shortcutTip": "Consejo: pulsa {{key}} para comentar.",
+    "editorPlaceholder": "Escribe un comentario. Usa @ para mencionar a alguien.",
+    "saveHint": "{{save}} guarda · Esc cancela"
   },
   "filePicker": {
     "images": "Imágenes",
