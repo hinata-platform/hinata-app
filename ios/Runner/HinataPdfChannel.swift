@@ -63,7 +63,7 @@ enum HinataPdfChannel {
   /// Viewer zu wischen startet aber genau das: einen Lauf pro PDF, an dem man
   /// vorbeikommt. Seriell bleibt der Spitzenbedarf der eines Dokuments.
   private static let queue = DispatchQueue(
-    label: "hn.asta.hinata.pdf-flatten", qos: .userInitiated)
+    label: "com.ahmadre.hinata.pdf-flatten", qos: .userInitiated)
 
   static func register(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: channelName, binaryMessenger: messenger)

@@ -1,116 +1,65 @@
-# Releasing Hinata
+# Releasing hinata
 
-Two independent release tracks. They do **not** depend on each other — you can
-ship one without the other.
+There are two release tracks. They do not depend on each other.
 
 | Track | What it ships | Trigger |
 |-------|---------------|---------|
-| **Native apps** (Android / iOS / macOS) | Play Store (internal) + TestFlight | push a `vX.Y.Z` **git tag** |
-| **Web + API server** | `track.asta.hn` + `api.track.asta.hn` | push to `main` → pull image → recreate containers |
+| Native apps | Google Play, App Store, Mac App Store, Microsoft Store, Snap Store, AppImage | a `vX.Y.Z` git tag |
+| Web app | container image `ghcr.io/hinata-platform/hinata-app` | every push to `main` |
 
----
+## Native apps
 
-## 1. Day-to-day: how to commit
+### Start a release
 
-Just commit to `main` with a [Conventional Commit](https://www.conventionalcommits.org) message:
+The simplest way is the **Release (button)** workflow in the Actions tab
+([release-button.yml](../.github/workflows/release-button.yml)). Pick a bump
+(`patch`, `minor`, `major`) or type an exact version, then run it. It bumps
+`pubspec.yaml` on `main`, tags `vX.Y.Z` and starts the store builds.
 
-```
-feat(board): swimlane grouping by epic
-fix(issues): keep resolvedAt in sync with project states
-chore(deps): bump go_router to 16.1
-```
-
-Prefixes used here: `feat` · `fix` · `chore` · `refactor` · `ci` · `docs` · `release` · `revert`.
-
-Pushing to `main` runs **CI** (tests + builds the web/server Docker images). It
-does **NOT** release the native apps — that only happens on a `v*` tag (below).
-
----
-
-## 2. Native app release (Android + iOS + macOS)
-
-### The easiest way — the "Release" button (no terminal)
-
-1. Open **[Actions → Release (button)](https://github.com/hinata-platform/hinata-app/actions/workflows/release-button.yml)**.
-2. Click **Run workflow**.
-3. Pick the bump — `patch` / `minor` / `major` — *or* type an exact version
-   (e.g. `1.4.0`) in the version field.
-4. **Run workflow.**
-
-That's it. The workflow bumps `pubspec.yaml` on `main`, commits, tags `vX.Y.Z`,
-then builds & uploads all three apps. Watch it in the Actions tab; the run
-summary shows the new version + Android versionCode.
-
-### From your machine — one command
+From a terminal, [tool/release.sh](../tool/release.sh) does the same:
 
 ```bash
-tool/release.sh patch     # 1.0.2 -> 1.0.3  (bug fixes)
-tool/release.sh minor     # 1.0.2 -> 1.1.0  (new features)
-tool/release.sh major     # 1.0.2 -> 2.0.0  (breaking changes)
-tool/release.sh 1.4.0     # set the version name explicitly
+tool/release.sh patch     # 1.0.2 -> 1.0.3
+tool/release.sh minor     # 1.0.2 -> 1.1.0
+tool/release.sh major     # 1.0.2 -> 2.0.0
+tool/release.sh 1.4.0     # exact version
 ```
 
-It bumps `pubspec.yaml`, commits, pushes `main`, and pushes the `vX.Y.Z` tag.
-The **Store Release** GitHub workflow then builds and uploads all three apps.
+The version in `pubspec.yaml` is `X.Y.Z+B`. `B` is the build number. Google
+Play uses it as the version code, so it has to be higher than the last upload.
 
-### The manual way (what the script does)
+### What the tag builds
 
-1. Edit `pubspec.yaml` → `version: X.Y.Z+B`
-   - **`X.Y.Z`** = version name (what users see).
-   - **`+B`** = build number. **Android `versionCode` = this number** and it
-     **must be higher than the last uploaded one**, or Play rejects the build.
-     Always increment it.
-2. `git commit -am "release: X.Y.Z+B"` and `git push origin main`
-3. `git tag vX.Y.Z && git push origin vX.Y.Z`
+[release.yml](../.github/workflows/release.yml) runs one job per store:
 
-### What happens after the tag is pushed
+- Android to Google Play
+- iOS and macOS to TestFlight, or to App Store review with `submit`
+- Windows to the Microsoft Store
+- Linux as an AppImage (run artifact) and as a snap for both architectures
 
-`.github/workflows/release.yml` runs three jobs:
-- **Android → Play Store (internal track, as a _draft_)** — uses the pubspec
-  versionCode.
-- **iOS → TestFlight** — build number = latest TestFlight build + 1 (automatic).
-- **macOS → TestFlight** — same automatic build number.
+Store release notes come from [release/notes](../release/notes), one JSON file
+per version. Fastlane details are in [FASTLANE.md](FASTLANE.md).
 
-Watch progress: <https://github.com/hinata-platform/hinata-app/actions>
+### Steps the stores keep manual
 
-### After the build succeeds — the manual finishing steps
+- Google Play: roll out the release in the Play Console.
+- App Store and Mac App Store: submit the TestFlight build for review, unless the
+  run already did.
+- Anything the stores ask for in their consoles (questionnaires, review notes)
+  stays manual.
 
-These can't be automated without store credentials / review, so they stay manual:
-- **Android:** open Play Console → the internal release is a **draft** → review &
-  roll out. To push internal → production later: `cd android && bundle exec fastlane promote`.
-- **iOS / macOS:** the build lands in **TestFlight**. Add it to a test group, or
-  submit for App Store / Mac App Store review from App Store Connect.
-- **Screenshots / store listing:** uploaded by hand in each console
-  (the marketing images live in `docs/screenshots/ios/`, 1242×2688 for the 6.5" slot).
+## Web app
 
-### Prerequisites (already set up — for reference)
-All signing secrets live in GitHub Actions secrets (Play service account, Apple
-App Store Connect API key, fastlane `match`). Nothing to do per release.
-
----
-
-## 3. Web + server release
-
-Pushing to `main` builds the images. To make them live on the NAS, recreate
-**only** the app + server containers (never the DB/storage):
+Every push to `main` builds the web app and publishes it as a container image
+(`:latest`, plus a version tag for `v*` tags). The image has no server address
+built in. Set `HINATA_DEFAULT_SERVER` when the container starts:
 
 ```bash
-docker compose -p hinata pull hinata-server hinata-app
-docker compose -p hinata up -d --no-deps --force-recreate hinata-server hinata-app
+docker run -p 8080:80 \
+  -e HINATA_DEFAULT_SERVER=https://api.example.org \
+  ghcr.io/hinata-platform/hinata-app:latest
 ```
 
-(`--no-deps` is what keeps Mongo + MinIO online.) Env-only changes: edit the
-stack env in Portainer and redeploy the stack.
-
----
-
-## 4. Quick reference
-
-```bash
-# native apps
-tool/release.sh patch
-
-# web + server (on the NAS)
-docker compose -p hinata pull hinata-server hinata-app
-docker compose -p hinata up -d --no-deps --force-recreate hinata-server hinata-app
-```
+To update a running deployment, pull the new image and recreate the app
+container. With the [Helm chart](https://github.com/hinata-platform/helm-charts),
+bump the image in your values.

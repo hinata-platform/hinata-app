@@ -19,7 +19,7 @@ desktop it says so.
 | Sign-in, SSO, multi-server | ✅ | ✅ | ✅ |
 | Secure token storage (staying signed in) | ⚠️ needs a keyring (and, under snap, one permission) | ✅ | ✅ |
 | Deep links `hinata://…` (SSO / invite / reset / verify) | ✅ | ✅ | ✅ |
-| https Universal / App Links (`track.asta.hn`) | ❌ | ❌ | ✅ |
+| https Universal / App Links (your web host) | ❌ | ❌ | ✅ |
 | Push notifications | ❌ | ✅ (WNS) | ✅ (FCM) |
 | In-app + e-mail notifications | ✅ | ✅ | ✅ |
 | Desktop notification when a timer interval ends | ✅ while the app runs | ✅ | ✅ |
@@ -314,7 +314,7 @@ xdg-open 'hinata://verify-email?token=test'          # once with Hinata running,
 
 The https Universal / App Links that work on macOS have no Linux equivalent —
 `/.well-known/apple-app-site-association` is an Apple mechanism and there is no
-freedesktop counterpart, so `https://track.asta.hn/issues/HN-42` opens in the
+freedesktop counterpart, so `https://hinata.example.org/issues/HP-42` opens in the
 browser. The browser's page offers the in-app route. `_launchDeepLink` matches on
 the `hinata` scheme alone for the same reason.
 
