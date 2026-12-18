@@ -1,7 +1,6 @@
-• Sign in with a social account, if your server offers it
-• Link a social sign-in to the account you already have, after your password and second factor
-• Changing your email address asks for your password or second factor first
-• A password reset asks for your second factor, if you use one
-• Notifications open exactly the item they are about
-• Cards in the new glass look
+• On wider screens the comment field sits right above the comments, and M starts a new comment
+• The history shows who changed what and when, with the old and the new value
+• On wider screens, Settings open from your profile picture
+• Without a password, confirm a new email address by signing in again with your social account
+• Soft blur behind the bottom bar and the comment field, and even glass edges on every display
 • Smaller fixes and improvements

@@ -1,7 +1,6 @@
-• Anmeldung mit Social Sign-In, wenn dein Server es anbietet
-• Social Sign-In mit deinem bestehenden Konto verknüpfen, nach Passwort und zweitem Faktor
-• Neue E-Mail-Adresse erst nach Passwort oder zweitem Faktor
-• Passwort-Reset fragt nach dem zweiten Faktor, falls eingerichtet
-• Benachrichtigungen öffnen genau den Eintrag, um den es geht
-• Karten im neuen Glas-Look
+• Auf breiten Bildschirmen steht das Kommentarfeld direkt über den Kommentaren, M startet einen neuen
+• Der Verlauf zeigt, wer was wann geändert hat, mit altem und neuem Wert
+• Auf breiten Bildschirmen öffnen die Einstellungen über dein Profilbild
+• Ohne Passwort bestätigst du eine neue E-Mail-Adresse mit erneuter Social-Anmeldung
+• Weicher Blur hinter der unteren Leiste und dem Kommentarfeld, gleichmäßige Glaskanten
 • Kleinere Korrekturen und Verbesserungen
