@@ -59,7 +59,7 @@ FROM nginx:1.30-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build/web /usr/share/nginx/html
 # Deep-link association files (Option B). Served from the web root so
-# https://track.asta.hn/.well-known/* verifies Android App Links + iOS
+# https://<your web host>/.well-known/* verifies Android App Links + iOS
 # Universal Links. assetlinks.json carries the release signing fingerprint.
 COPY deploy/well-known/ /usr/share/nginx/html/.well-known/
 # Runtime config: regenerate /config.js from $HINATA_DEFAULT_SERVER

@@ -296,9 +296,9 @@ jobs:
       # Generic web image — NO backend is baked in. The default server is set
       # at deployment via the HINATA_DEFAULT_SERVER container env (see Dockerfile
       # + deploy/docker-entrypoint.d). One image serves every deployment; the
-      # :bear tag is now just an alias of the same generic build (asta + bear
-      # differ only by the env each stack's compose sets). Tags: semver (v* tags)
-      # + :latest and :bear (main).
+      # :bear tag is an alias of the same generic build; deployments differ only
+      # by the env their compose sets. Tags: semver (v* tags) + :latest and
+      # :bear (main).
       - name: Build & push generic web image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -313,7 +313,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   deploy:
-    name: Redeploy asta + bear (ASTASRV01)
+    name: Redeploy hosted instances
     needs: docker
     # Only on a real push to main — never on tags or PRs (the self-hosted runner
     # has the host docker socket, so it must not run untrusted/fork code).
@@ -324,22 +324,14 @@ jobs:
       contents: read
       packages: read
     steps:
-      - name: Surgical redeploy of hinata-app (asta + bear)
+      - name: Redeploy hinata-app
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Each stack pulls its OWN freshly-built web image and recreates ONLY the
-          # app container (--no-deps leaves server + databases untouched). Each
-          # compose pins its own image tag, so `pull hinata-app` fetches :latest for
-          # asta and :bear for bear. Stack dirs on ASTASRV01:
-          #   asta -> /opt/stacks/hinata       (project "hinata",      inline values)
-          #   bear -> /opt/stacks/hinata-bear  (project "hinata-bear", loads its .env)
-          #
-          # GENERIC IMAGE: it bakes NO backend. Each stack's hinata-app service
-          # MUST set the server via env, else the app opens the connect screen:
-          #   asta compose:  environment: [ "HINATA_DEFAULT_SERVER=https://api.track.asta.hn" ]
-          #   bear compose:  environment: [ "HINATA_DEFAULT_SERVER=https://api.track.bear.ahmadre.com" ]
+          # Each stack pulls its own freshly built web image and recreates only
+          # the app container (--no-deps leaves server and databases untouched).
+          # The image bakes no backend: each stack sets HINATA_DEFAULT_SERVER.
           for STACK in hinata hinata-bear; do
             echo "::group::redeploy $STACK (app)"
             docker run --rm \

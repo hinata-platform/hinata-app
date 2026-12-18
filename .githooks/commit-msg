@@ -3,8 +3,8 @@
 #
 # The ticket number is extracted from the branch name.
 # Examples:
-#   Branch: feature/MUEP-403-add-payment   →  [MUEP-403]: <message>
-#   Branch: MUEP-117-fix-login             →  [MUEP-117]: <message>
+#   Branch: feature/HP-42-board-filter     →  [HP-42]: <message>
+#   Branch: HP-117-fix-login               →  [HP-117]: <message>
 #
 # Skips silently when:
 #   - HEAD is detached (e.g., during a rebase)
@@ -40,7 +40,7 @@ case "$BRANCH" in
 esac
 
 # ── 3. Extract ticket number from branch name ─────────────────────────────────
-# Matches e.g. MUEP-403, ABC-1, PROJ-12345 — takes the first match.
+# Matches e.g. HP-42, ABC-1, PROJ-12345 — takes the first match.
 TICKET=$(printf '%s' "$BRANCH" | grep -oE '[A-Z]+-[0-9]+' | head -1)
 
 if [ -z "$TICKET" ]; then
