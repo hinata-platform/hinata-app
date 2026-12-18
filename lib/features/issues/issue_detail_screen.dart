@@ -116,10 +116,10 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
         // same way the modal sheet's sticky action bar anchors. It must NOT be
         // lifted by `bottomGutter`: this route is immersive on compact (no bottom
         // nav), so an offset would only float the dock up off the bottom, leaving
-        // the feed visible beneath it and slicing the fade off mid-screen (the
-        // exact bug seen in full-screen). Instead the dock sits at `bottom: 0`
-        // and adds the home-indicator inset internally (deviceSafeArea: true) so
-        // the fade reaches the true bottom and the input pill still clears it.
+        // a strip of feed beneath it (the exact bug seen in full-screen). Instead
+        // the dock sits at `bottom: 0` and adds the home-indicator inset
+        // internally (deviceSafeArea: true), so the input pill clears it. The
+        // two-column selection toolbar's fade reaches the true bottom that way.
         Positioned(
           left: 0,
           right: 0,
@@ -131,9 +131,9 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
               if (state == null || !state.hasIssue) {
                 return const SizedBox.shrink();
               }
-              // Keyboard closed → pad the home-indicator inset in the dock so the
-              // fade still reaches the true bottom. Keyboard up → the dock sits
-              // flush above it (device inset hidden), so skip the inset.
+              // Keyboard closed → pad the home-indicator inset in the dock.
+              // Keyboard up → the dock sits flush above it (device inset
+              // hidden), so skip the inset.
               return state.buildFloatingComposer(
                 context,
                 deviceSafeArea: keyboard <= 0,

@@ -3852,6 +3852,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           padding: const EdgeInsets.only(bottom: 8),
           child: ContentRefusedNotice(
             refusal: refusal,
+            floating: true,
             onReadRules: () => unawaited(showHouseRulesSheet(context)),
           ),
         ),

@@ -143,7 +143,12 @@ class _MentionAccessHintState extends State<MentionAccessHint> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
                 decoration: BoxDecoration(
-                  color: AppColors.accentSoft,
+                  // Opaque: on a phone the note floats over the comments, and
+                  // the dark tint alone would let them run through the text.
+                  color: Color.alphaBlend(
+                    AppColors.accentSoft,
+                    AppColors.surface,
+                  ),
                   borderRadius: BorderRadius.circular(AppTheme.radiusControl),
                   border: Border.all(color: AppColors.hairline2),
                 ),

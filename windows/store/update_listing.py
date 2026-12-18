@@ -276,6 +276,9 @@ def main(argv=None):
     pending = app.get("pendingApplicationSubmission")
     if pending:
         sid = pending["id"]
+    elif app.get("lastPublishedApplicationSubmission") and (args.dump or args.dry_run):
+        # Nothing open, and reporting must not open anything: read the live one.
+        sid = app["lastPublishedApplicationSubmission"]["id"]
     elif app.get("lastPublishedApplicationSubmission"):
         # Nothing open: clone the published one, which is what Partner Center's
         # "new submission" button does.
