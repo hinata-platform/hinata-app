@@ -184,7 +184,9 @@ class HinataEditorState extends State<HinataEditor> {
     super.initState();
     // The toolbar's pressed states follow the caret, so it has to rebuild when
     // the selection moves — not only when the document changes.
-    widget.controller.addListener(_onChanged);
+    widget.controller
+      ..addListener(_onChanged)
+      ..attachField(focus);
     // The card's rim follows focus.
     _focus.addListener(_onFocus);
   }
@@ -201,14 +203,20 @@ class HinataEditorState extends State<HinataEditor> {
     // following the caret and the discarded controller would keep a live
     // `setState` closure — a trap, not a bug, and cheaper to close than to find.
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_onChanged);
-      widget.controller.addListener(_onChanged);
+      oldWidget.controller
+        ..removeListener(_onChanged)
+        ..attachField(null);
+      widget.controller
+        ..addListener(_onChanged)
+        ..attachField(focus);
     }
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_onChanged);
+    widget.controller
+      ..removeListener(_onChanged)
+      ..attachField(null);
     _focus
       ..removeListener(_onFocus)
       ..dispose();

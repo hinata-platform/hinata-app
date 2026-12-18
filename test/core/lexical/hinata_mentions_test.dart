@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/lexical/hinata_editor.dart';
 import 'package:hinata/core/lexical/hinata_editor_controller.dart';
+import 'package:hinata/core/lexical/hinata_editor_tools.dart';
 import 'package:hinata/core/lexical/hinata_lexical.dart';
 import 'package:hinata/core/lexical/hinata_mentions.dart';
 import 'package:hinata/features/knowledge/markdown/smart_link_resolver.dart';
@@ -253,6 +254,75 @@ void main() {
 
       expect(await pump(scoped: true), isNotNull);
       expect(await pump(scoped: false), isNull);
+    });
+  });
+
+  group('the @ button', () {
+    Future<HinataEditorController> pump(
+      WidgetTester tester, {
+      String? text,
+    }) async {
+      tester.view
+        ..physicalSize = const Size(900, 700)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final controller = HinataEditorController();
+      addTearDown(controller.dispose);
+      if (text != null) {
+        controller.editor.update(() {
+          $getRoot()
+            ..clear()
+            ..append($createParagraphNode()..append($createTextNode(text)));
+        }, discrete: true);
+      }
+      // The button below the field, not in its toolbar — where the comment
+      // composer keeps it.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SmartLinkScope(
+              resolver: _TwoThingsResolver(),
+              child: Column(
+                children: [
+                  HinataEditor(controller: controller),
+                  HinataMentionButton(controller: controller),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return controller;
+    }
+
+    testWidgets('types `@` in the field and opens the menu there', (
+      tester,
+    ) async {
+      final controller = await pump(tester);
+
+      await tester.tap(find.byType(HinataMentionButton));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
+      expect(controller.plainText, '@');
+      expect(find.text('Jonas Becker'), findsOneWidget);
+      // No dialog with a search field of its own: the next keystrokes go to
+      // the field, where the menu narrows.
+      expect(find.byType(TextField), findsNothing);
+    });
+
+    testWidgets('steps off a word so the `@` still opens the menu', (
+      tester,
+    ) async {
+      final controller = await pump(tester, text: 'Hallo');
+
+      await tester.tap(find.byType(HinataMentionButton));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
+      expect(controller.plainText, 'Hallo @');
+      expect(find.text('Jonas Becker'), findsOneWidget);
     });
   });
 }
