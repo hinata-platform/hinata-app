@@ -37,7 +37,11 @@ RUN flutter build web --wasm --release
 # below stays the default target, so existing Compose deployments are unaffected.
 FROM docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS platform
 USER root
-RUN apk upgrade --no-cache
+# busybox comes from edge until Alpine 3.24 ships the fixed busybox
+# (3.24 is at 1.37.0-r32, the fix is r33). Drop that line once 3.24 has it.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache --upgrade --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
+    busybox busybox-binsh ssl_client
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 RUN sed -i -e 's/listen       80;/listen       8080;/' -e '/listen       \[::\]:80;/d' /etc/nginx/conf.d/default.conf \
  && grep -q 'listen       8080;' /etc/nginx/conf.d/default.conf
