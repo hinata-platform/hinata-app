@@ -3649,23 +3649,17 @@ class IssueDetailBodyState extends State<IssueDetailBody>
   /// The docked composer chrome wrapping the glass composer, bottom-anchored
   /// at the modal edge, so the inline format editor grows *upward* in place.
   ///
-  /// Full width ([column] false), the feed dissolves behind it through a
-  /// progressive blur, heaviest at the modal's bottom edge and sharp at the
-  /// dock's top. In the left column of the 2-column view ([column] true) it
-  /// keeps the bottom-up fade into the translucent modal surface, whose
-  /// tapered sides hide the column's edges; a blur there would end in hard
-  /// vertical cuts until the wide composer gets its own design.
+  /// Full width ([column] false), the glass floats straight over the feed, with
+  /// neither a blur nor a fade behind it. In the left column of the 2-column
+  /// view ([column] true), where only the selection toolbar docks, a bottom-up
+  /// fade into the translucent modal surface sits behind it, whose tapered
+  /// sides hide the column's edges.
   Widget _composerDock({
     required bool deviceSafeArea,
     required Widget child,
     double horizontal = 16,
     bool column = false,
   }) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    // Fade INTO the *translucent* modal surface (glassWoltSurface floats content
-    // on `canvas @ 0.88/0.84`), not full-opacity canvas — else it reads as a
-    // lighter, hard-edged box instead of a seamless dissolve.
-    final wash = _panelWashAlpha(dark);
     final padding = EdgeInsets.fromLTRB(
       horizontal,
       26,
@@ -3676,21 +3670,13 @@ class IssueDetailBodyState extends State<IssueDetailBody>
                 : MediaQuery.viewPaddingOf(context).bottom)
           : 12,
     );
-    if (!column) {
-      return Stack(
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: ProgressiveBlur(
-                maxSigma: dark ? 14 : 12,
-                direction: ProgressiveBlurDirection.bottomToTop,
-              ),
-            ),
-          ),
-          Padding(padding: padding, child: child),
-        ],
-      );
-    }
+    if (!column) return Padding(padding: padding, child: child);
+    // Fade INTO the *translucent* modal surface (glassWoltSurface floats content
+    // on `canvas @ 0.88/0.84`), not full-opacity canvas — else it reads as a
+    // lighter, hard-edged box instead of a seamless dissolve.
+    final wash = _panelWashAlpha(
+      Theme.of(context).brightness == Brightness.dark,
+    );
     return Stack(
       children: [
         Positioned.fill(
