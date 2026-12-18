@@ -1,4 +1,4 @@
-Hinata is the app for a self-hosted Hinata server. It has no backend of its own, so it first asks which server to connect to.
+Hinata is the app for a self-hosted Hinata server. It has no backend of its own, so it first asks which server to connect to. The server in step 2 is a demo server for App Review with sample data only. It is reset every night at 04:00 Berlin time (later while someone is still using it), which also deletes accounts created during the review.
 
 SIGNING IN
 1. On first launch the app asks you to agree to its terms of service: zero tolerance for objectionable content and for people who harass others. Tap "Agree and continue".
@@ -6,23 +6,23 @@ SIGNING IN
 3. Sign in with the account in the Sign-In Information fields. It is a regular member of the demo organization.
 4. The server then asks you to agree to its house rules. They end with how reporting and moderation work.
 
-A second account with the moderator role is at the end of these notes. To switch accounts, open Settings (the gear icon) and tap Sign out.
+A moderator account is at the end of these notes. Settings is the gear icon on iPhone and the first entry of the profile picture's menu (top right) on iPad and Mac. To switch accounts, open Settings and tap Sign out.
 
 SIGN IN WITH APPLE AND GOOGLE
-The sign-in screen offers "Sign in with Apple" and "Sign in with Google" only on servers whose administrators switch them on, under Admin, Platform. They are off by default, and they are off on the review server. Google is never offered without Apple: switching Google on switches Apple on as well, and Apple stays on as long as Google does. The app uses Apple's own sign-in sheet and Google's own sheet, and it shows the providers' official buttons.
-When someone deletes their account (Settings, Account, Danger zone, Delete account), the server also revokes the Sign in with Apple token, so the app no longer appears under the Apple Account's "Sign in with Apple" list.
+Both are on for the demo server. Sign out, tap "Sign in with Apple" and use your own Apple ID in Apple's sheet. You get a new account in the demo organization at once, without approval, with the project "Hinata Platform". "Sign in with Google" works the same with your own Google account. Google is never offered without Apple.
+To delete the account, open Settings, Danger zone, Delete account and type DELETE. The server also revokes the Sign in with Apple token, so the app leaves the Apple Account's "Sign in with Apple" list. Please delete your own account, not the demo member other reviewers use.
 
 REPORTING
-Open the menu of an issue, a comment, a voice message, a file or a knowledge base page and choose "Report …". Every person's profile has the same entry. Pick a reason (harassment, threat, sexual content, child safety, privacy, spam and more), add a note if needed and send. The reported person never learns who reported. For anything without a menu of its own, such as the name of a project, use Settings, Help and contact, Report something else.
+Open the menu of an issue, a comment, a voice message, a file or a knowledge base page and choose "Report …". Every person's profile has the same entry. The issue "Adaptive icon clips on Android 13 themed mode" has a comment, a voice message and a file to try. Pick a reason such as harassment, sexual content or child safety, add a note if needed and send. The reported person never learns who reported. For anything without a menu, use Settings, Help and contact, Report something else.
 
 BLOCKING
-Choose "Block person" in the menu of a comment, or Privacy, Block on a person's profile. The app first shows what changes. Nothing the blocked person sets off reaches you any more (no notifications, mentions or replies), and their comments and voice messages are folded away. Settings, Blocked people lists every block, each with Unblock.
+Choose "Block person" in the menu of a comment, or Privacy, Block on a person's profile. Nothing the blocked person sets off reaches you any more, and their comments and voice messages are folded away. Settings, Blocked people lists every block.
 
 HOUSE RULES AND CONTACT
-Settings, Help and contact holds the house rules in full, the email address of the server's moderation and the imprint. The sign in screen has a Contact link as well.
+Settings, Help and contact holds the house rules, the email address of the server's moderation and the imprint. The sign in screen has a Contact link as well.
 
 MODERATION
-Sign in with the moderator account and open Settings, Moderation. Reports on the same content form one case, and a new case notifies the moderators at once. A moderator opens the case, sees the reported content and decides: remove the content, suspend the account for a time or for good, or take no action. The author receives a statement of reasons and can appeal. A different moderator decides the appeal. Cases waiting longer than 24 hours are marked overdue.
+Report something first, then sign in with the moderator account and open Settings, Moderation. Reports on the same content form one case, and a new case notifies the moderators at once. A moderator sees the reported content and decides: remove it, suspend the account for a time or for good, or take no action. The author receives a statement of reasons and can appeal. A different moderator decides the appeal.
 
 CONTENT CHECKS AND INTIMATE IMAGES
 Texts are checked when they are saved, and clear violations such as threats or hate speech are refused. Uploads are checked by file type. Images are not checked by a machine. Hinata is the closed workspace of one organization, not a public network, and these measures work against non-consensual intimate images:

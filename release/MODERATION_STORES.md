@@ -17,7 +17,19 @@ annimmt, Melden, Blockieren, eine Moderation, die handelt, und einen Kontakt.
    haben.
 4. Auf dem Prüfserver prüfen: Kontakt für Meldungen gesetzt, Hausregeln
    veröffentlicht, Textprüfung „Klare Verstöße ablehnen“ an.
-5. Repository-Secrets in `hinata-platform/hinata-app` setzen:
+5. „Mit Apple anmelden“ und „Über Google anmelden“ auf dem Prüfserver
+   einschalten (Adminbereich, Plattform), Freigabe neuer Konten aus. Prüfer
+   legen sich damit mit der eigenen Apple-ID oder dem eigenen Google-Konto ein
+   Konto an, landen ohne Freigabe in der Demo-Organisation und löschen es
+   danach wieder. Die Hinweise unten setzen das voraus.
+6. Den Prüfserver regelmäßig zurücksetzen, damit Konten und Meldungen der
+   Prüfer nicht liegen bleiben. Die Hinweise nennen einen nächtlichen Reset.
+
+   Mit dem Profil `demo` (`HINATA_DEMO_*`) erledigt der Server 2, 3, 5 und 6
+   selbst: Demo-Daten, die Konten `reviewer` und `moderator`, Anmeldung mit
+   Apple und Google an, Beitritt neuer Konten ins Projekt HIN und ein Reset jede
+   Nacht um 04:00 Uhr Berliner Zeit.
+7. Repository-Secrets in `hinata-platform/hinata-app` setzen:
    - `APP_REVIEW_SERVER`: die Adresse des Prüfservers, etwa
      `https://review.example.org`
    - `APP_REVIEW_PHONE`: eine Nummer, unter der App Review jemanden erreicht
@@ -62,10 +74,13 @@ Von Hand:
 
   ```text
   Hinata is the app for a self-hosted server. On "Connect to your server", enter
-  REVIEW_SERVER and tap Connect, then sign in. Report: the menu of an
-  issue, comment, file, knowledge base page or person, "Report …". Block: "Block
-  person" in the menu of a comment. House rules and contact: Settings, Help and
-  contact. Moderation: sign in with the moderator account, Settings, Moderation.
+  REVIEW_SERVER, tap Connect and sign in. Sign in with Google: use your own Google
+  account, it joins the demo organization without approval. Settings: the gear
+  icon at the top (on tablets: the profile picture menu). Delete an account under
+  Settings, Danger zone, Delete account. Report: "Report …" in the menu of an
+  issue, comment, file or person. Block: "Block person" in the menu of a comment.
+  House rules and contact: Settings, Help and contact. Moderation: moderator
+  account, Settings, Moderation. Demo data resets every night.
   ```
 
 - **Altersfreigabe (IARC):** Fragebogen neu ausfüllen. „Können Nutzer
@@ -84,3 +99,8 @@ Von Hand:
   liegen. Prüfserver und Prüfkonten trägt man im Partner Center von Hand ein,
   nie in diese Datei. Actions, „Windows listing (screenshots)“ schiebt sie in die offene
   Einreichung, auch wenn die Bilder gleich bleiben.
+- Das Skript ersetzt den Absatz, den ein früherer Lauf eingetragen hat (er
+  beginnt mit demselben ersten Satz wie die Notiz in `captions.json`). Alle
+  anderen Absätze, also Prüfserver und Prüfkonten von Hand, bleiben stehen.
+  Partner Center nimmt höchstens 2000 Zeichen; wird es länger, bricht das
+  Skript vor dem Senden ab und nennt die Länge.

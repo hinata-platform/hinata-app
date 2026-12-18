@@ -32,6 +32,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import time
 import zipfile
@@ -52,10 +53,27 @@ PRODUCT_ID = os.environ.get("MSSTORE_PRODUCT_ID") or "9N5NVNPKBBLR"
 # left exactly as they are.
 IMAGE_TYPE = "Screenshot"
 
+# Partner Center takes at most this many characters of notes for certification.
+NOTES_LIMIT = 2000
+
 
 def die(msg):
     print(f"error: {msg}", file=sys.stderr)
     raise SystemExit(1)
+
+
+def merge_notes(existing, notes):
+    """The notes for certification with [notes] in place of the paragraph an
+    earlier run put there. That paragraph starts with the same first sentence
+    as [notes]; every other paragraph (the review server and accounts typed in
+    by hand) stays as it is."""
+    existing = (existing or "").strip()
+    if not notes:
+        return existing
+    first = notes.split(".", 1)[0].strip()
+    kept = [p.strip() for p in re.split(r"\n\s*\n", existing)
+            if p.strip() and not p.strip().startswith(first)]
+    return "\n\n".join(kept + [notes.strip()])
 
 
 def token():
@@ -306,7 +324,13 @@ def main(argv=None):
     listing_due = not all(already_applied(listings[l], shots, text.get(l.lower()), l.lower())
                           for l in langs)
     # The notes for certification can change on their own, without a new image.
-    notes_due = bool(notes) and notes not in (sub.get("notesForCertification") or "")
+    existing_notes = (sub.get("notesForCertification") or "").strip()
+    merged_notes = merge_notes(existing_notes, notes)
+    notes_due = bool(notes) and merged_notes != existing_notes
+    if notes_due and len(merged_notes) > NOTES_LIMIT:
+        die(f"notes for certification would be {len(merged_notes)} characters "
+            f"(Partner Center takes {NOTES_LIMIT}); shorten captions.json or the "
+            "part typed in by hand")
     if not listing_due and not notes_due:
         print("listings already carry these screenshots and notes — nothing to do")
         return outcome("already-applied")
@@ -319,9 +343,9 @@ def main(argv=None):
                   + (f", text rewritten: {', '.join(fields)}" if fields else ""))
 
     if notes_due:
-        existing = (sub.get("notesForCertification") or "").strip()
-        sub["notesForCertification"] = f"{existing}\n\n{notes}".strip()
-        print("  notes for certification added")
+        sub["notesForCertification"] = merged_notes
+        print(f"  notes for certification replaced ({len(merged_notes)} of "
+              f"{NOTES_LIMIT} characters)")
 
     if args.dry_run:
         print("dry run — nothing sent")
