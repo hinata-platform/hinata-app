@@ -48,10 +48,6 @@ class _CompactShell extends StatefulWidget {
 }
 
 class _CompactShellState extends State<_CompactShell> {
-  // The top bar blur and the nav blur never overlap, so on Impeller they can
-  // share one copy of the screen instead of taking one each per frame.
-  final _edgeBlurKey = BackdropKey();
-
   int get _selectedIndex {
     for (var i = 0; i < bottomTabs.length - 1; i++) {
       if (isNavActive(
@@ -228,23 +224,17 @@ class _CompactShellState extends State<_CompactShell> {
                 top: 0,
                 left: 0,
                 right: 0,
-                child: _TopBarBackdrop(
-                  location: widget.location,
-                  dark: dark,
-                  blurKey: _edgeBlurKey,
-                ),
+                child: _TopBarBackdrop(location: widget.location, dark: dark),
               ),
             // Black gradient scrim rising from the bottom up to the nav so content
             // dissolves beneath the floating glass pill. (Hidden when immersive.)
             // Part of the backdrop, so the pill's blur still reads it.
             if (!widget.immersive)
-              Positioned(
+              const Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: IgnorePointer(
-                  child: _BottomNavScrim(blurKey: _edgeBlurKey),
-                ),
+                child: IgnorePointer(child: _BottomNavScrim()),
               ),
           ],
         ),
@@ -586,15 +576,10 @@ class _GlassTopBar extends StatelessWidget {
 /// Covers the title row and any toolbar the page docks under it, so the
 /// toolbar reads as part of the same glass rather than a separate band.
 class _TopBarBackdrop extends StatelessWidget {
-  const _TopBarBackdrop({
-    required this.location,
-    required this.dark,
-    required this.blurKey,
-  });
+  const _TopBarBackdrop({required this.location, required this.dark});
 
   final String location;
   final bool dark;
-  final BackdropKey blurKey;
 
   @override
   Widget build(BuildContext context) {
@@ -614,7 +599,6 @@ class _TopBarBackdrop extends StatelessWidget {
               child: ProgressiveBlur(
                 maxSigma: dark ? 14 : 12,
                 direction: ProgressiveBlurDirection.topToBottom,
-                backdropKey: blurKey,
               ),
             ),
             // Over the title zone only: it fades out before the docked toolbar
@@ -986,58 +970,37 @@ class _PageActionButton extends StatelessWidget {
 /// [kNavGlassLight] preset so the two elements read as one material. Sized to
 /// the bar's 64px height so both align.
 
-/// The floating nav's backdrop: a progressive blur from the bottom edge up to
-/// the pill's top edge, under a black gradient that fades up from the bottom,
-/// so scrolling content dissolves beneath the glass (the iOS-26 look, the
-/// mirror of the top bar's [_TopBarBackdrop]).
+/// Black gradient that fades up from the bottom edge to behind the floating
+/// nav, so scrolling content dissolves beneath it.
+///
+/// Deliberately not a second [ProgressiveBlur]: every blurred strip costs three
+/// more render passes per frame, one of them over the whole screen, and the top
+/// bar already has one.
 class _BottomNavScrim extends StatelessWidget {
-  const _BottomNavScrim({required this.blurKey});
-
-  final BackdropKey blurKey;
+  const _BottomNavScrim();
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final pad = MediaQuery.viewPaddingOf(context).bottom;
-    // Built from the same geometry as the pill so the pill always sits at the
-    // same point in the fade: with a literal here, Android's lift moved the
-    // pill up into the transparent end of the gradient and content stopped
-    // dissolving under it.
-    final pillTop = floatingNavTopEdge(pad);
     return SizedBox(
       // The pill's top edge plus its top gap plus the device inset, i.e. the
-      // whole slot the nav occupies.
-      height: pillTop + kFloatingNavPaddingV + pad,
-      child: Stack(
-        children: [
-          // Heaviest at the window's bottom edge, perfectly sharp at the
-          // pill's top edge: content above the nav stays crisp.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: pillTop,
-            child: ProgressiveBlur(
-              maxSigma: dark ? 14 : 12,
-              direction: ProgressiveBlurDirection.bottomToTop,
-              backdropKey: blurKey,
-            ),
+      // whole slot the nav occupies. Built from the same geometry as the pill
+      // so the pill always sits at the same point in the fade: with a literal
+      // here, Android's lift moved the pill up into the transparent end of the
+      // gradient and content stopped dissolving under it.
+      height: floatingNavTopEdge(pad) + kFloatingNavPaddingV + pad,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.black.withValues(alpha: 0),
+              Colors.black.withValues(alpha: dark ? 0.42 : 0.12),
+            ],
           ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0),
-                    Colors.black.withValues(alpha: dark ? 0.42 : 0.12),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -17,7 +17,6 @@ import 'package:hinata/core/blocs/tint_cubit.dart';
 import 'package:hinata/core/repositories/notification_repository.dart';
 import 'package:hinata/core/repositories/time_repository.dart';
 import 'package:hinata/features/shell/app_shell.dart';
-import 'package:hinata/features/shell/floating_nav.dart';
 import 'package:hinata/features/shell/page_chrome.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -95,18 +94,13 @@ void main() {
     (w) => w.runtimeType.toString() == 'GlassBackdropGroupOptOut',
   );
 
-  // The bar's blur is the one strongest at the top; the floating nav has its
-  // own, strongest at the bottom.
-  Finder blurFrom(ProgressiveBlurDirection direction) => find.byWidgetPredicate(
-    (w) => w is ProgressiveBlur && w.direction == direction,
-  );
+  final blur = find.byType(ProgressiveBlur);
 
   testWidgets('the bar\'s blur is painted before the floating glass', (
     tester,
   ) async {
     await pumpShell(tester, location: '/issues');
 
-    final blur = blurFrom(ProgressiveBlurDirection.topToBottom);
     expect(blur, findsOneWidget);
     expect(find.descendant(of: backdrop, matching: blur), findsOneWidget);
     // Status bar plus the bar's own row.
@@ -117,41 +111,25 @@ void main() {
   testWidgets('the blur covers a docked toolbar too', (tester) async {
     await pumpShell(tester, location: '/issues', dockedHeight: 44);
 
-    final blur = blurFrom(ProgressiveBlurDirection.topToBottom);
     expect(find.descendant(of: backdrop, matching: blur), findsOneWidget);
     expect(tester.getSize(blur).height, 47 + 52 + 44);
   });
 
-  testWidgets('the nav\'s blur rises from the bottom edge to the pill\'s top', (
-    tester,
-  ) async {
+  // Every extra blurred strip adds three render passes per frame, one of them
+  // over the whole screen. The nav keeps to a plain gradient.
+  testWidgets('the shell draws a single progressive blur', (tester) async {
     await pumpShell(tester, location: '/issues');
 
-    final blur = blurFrom(ProgressiveBlurDirection.bottomToTop);
-    expect(find.descendant(of: backdrop, matching: blur), findsOneWidget);
-    expect(tester.getSize(blur).height, floatingNavTopEdge(0));
-    expect(tester.getBottomLeft(blur).dy, 844);
-  });
-
-  testWidgets('the bar and the nav blur share one copy of the screen', (
-    tester,
-  ) async {
-    await pumpShell(tester, location: '/issues');
-
-    final top = tester.widget<ProgressiveBlur>(
-      blurFrom(ProgressiveBlurDirection.topToBottom),
+    expect(
+      tester.widget<ProgressiveBlur>(blur).direction,
+      ProgressiveBlurDirection.topToBottom,
     );
-    final bottom = tester.widget<ProgressiveBlur>(
-      blurFrom(ProgressiveBlurDirection.bottomToTop),
-    );
-    expect(top.backdropKey, isNotNull);
-    expect(bottom.backdropKey, same(top.backdropKey));
   });
 
   testWidgets('an immersive route draws no bar blur', (tester) async {
     await pumpShell(tester, location: '/issues/7');
 
-    expect(find.byType(ProgressiveBlur), findsNothing);
+    expect(blur, findsNothing);
   });
 }
 
