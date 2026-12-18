@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/api/api_client.dart';
+import 'package:hinata/core/theme/app_colors.dart';
 import 'package:hinata/features/issues/issue_detail_sheet.dart';
 import 'package:hinata/features/issues/participants/mention_access_hint.dart';
 import 'package:hinata/features/issues/participants/share_issue_sheet.dart';
@@ -75,7 +76,9 @@ void main() {
       Map<String, bool> known = const {'u1': true, 'u2': false},
       Set<String> blocked = const {},
       void Function(String)? onShare,
+      Brightness brightness = Brightness.light,
     }) => MaterialApp(
+      theme: ThemeData(brightness: brightness),
       home: Scaffold(
         body: MentionAccessHint(
           controller: controller,
@@ -129,6 +132,30 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('issues.participants.mentionHint'), findsNothing);
     });
+
+    // It floats over the comments with nothing behind it on a phone.
+    for (final brightness in Brightness.values) {
+      testWidgets('lets no comment show through (${brightness.name})', (
+        tester,
+      ) async {
+        AppColors.brightness = brightness;
+        addTearDown(() => AppColors.brightness = Brightness.light);
+        final draft = TextEditingController(text: 'hi {{user:u2}}');
+        await tester.pumpWidget(hint(draft, brightness: brightness));
+
+        final ground = tester
+            .widgetList<Container>(
+              find.descendant(
+                of: find.byType(MentionAccessHint),
+                matching: find.byType(Container),
+              ),
+            )
+            .map((box) => box.decoration)
+            .whereType<BoxDecoration>()
+            .single;
+        expect(ground.color!.a, 1);
+      });
+    }
 
     test('finds each mentioned id once', () {
       expect(

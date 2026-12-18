@@ -16,6 +16,7 @@ class ContentRefusedNotice extends StatelessWidget {
     super.key,
     required this.refusal,
     this.onReadRules,
+    this.floating = false,
   });
 
   final ContentRefusal refusal;
@@ -23,16 +24,21 @@ class ContentRefusedNotice extends StatelessWidget {
   /// Opens the house rules; the link is left out without it.
   final VoidCallback? onReadRules;
 
+  /// Set where the notice lies over content instead of on a surface: the
+  /// same tint on an opaque ground, so nothing runs through the text.
+  final bool floating;
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final tint = AppColors.accentSoft.withValues(alpha: dark ? .35 : .6);
     return Semantics(
       liveRegion: true,
       container: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
-          color: AppColors.accentSoft.withValues(alpha: dark ? .35 : .6),
+          color: floating ? Color.alphaBlend(tint, AppColors.surface) : tint,
           borderRadius: BorderRadius.circular(AppTheme.radiusControl + 2),
         ),
         child: Row(
