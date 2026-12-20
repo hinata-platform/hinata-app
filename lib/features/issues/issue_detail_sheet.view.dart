@@ -213,6 +213,10 @@ class IssueDetailBodyState extends State<IssueDetailBody>
   // double-tap on send can't POST the same comment twice.
   bool _sendingComment = false;
 
+  /// The composer holds a voice message, running or recorded. Nothing may take
+  /// its place until that is sent or discarded.
+  bool _voiceActive = false;
+
   // Whether the current user may hard-delete this issue (platform admin,
   // project lead, or team admin of a team owning the project). Regular
   // members only get the archive action. Defaults to false until the
@@ -1013,8 +1017,8 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     _showCommentRefusal(null);
     // Editing an existing comment inline → save instead of posting a new one.
     // Text only: format mode is not reachable while editing (the composer
-    // swaps the "+" menu for a cancel button), so there is no document here to
-    // lose. If that gate ever opens, this branch has to carry `doc` too.
+    // hides the "+" and leaves the editor when an edit starts), so there is no
+    // document here to lose. If that gate ever opens, this branch has to carry `doc` too.
     final editing = _editingComment;
     if (editing != null) {
       final ok = await _editComment(editing, text);
@@ -3580,7 +3584,9 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     // stays reachable however far the feed is scrolled — the actions are useless
     // if they scroll off-screen. It rides above the keyboard-guard below since
     // the keyboard is down while selecting.
-    if (_selectionMode && _activityFilter != _ActivityFilter.history) {
+    if (_selectionMode &&
+        !_voiceActive &&
+        _activityFilter != _ActivityFilter.history) {
       return _dockAligned(
         deviceSafeArea: deviceSafeArea,
         child: _selectionBar(floating: true),
@@ -3598,6 +3604,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
     // editor, and asking the field alone made the dock evict itself the moment
     // the editor raised the keyboard.
     return ComposerKeyboardGate(
+      keep: _voiceActive,
       child: SmartLinkScope(
         resolver: _buildResolver(issue),
         child: _dockAligned(
@@ -3884,6 +3891,11 @@ class IssueDetailBodyState extends State<IssueDetailBody>
       onCancelReply: _cancelReply,
       onSubmitText: _submitComment,
       onSendVoice: _sendVoiceComment,
+      onVoiceActive: (active) {
+        if (_voiceActive == active) return;
+        _voiceActive = active;
+        _bumpComposer();
+      },
       onAttach: _onComposerAttach,
     );
     // A participant cannot share, so there is nothing to offer them.

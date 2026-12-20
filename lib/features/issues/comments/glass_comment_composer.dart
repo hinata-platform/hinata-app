@@ -98,6 +98,7 @@ class GlassCommentComposer extends StatefulWidget {
     required this.onSubmitText,
     required this.onSendVoice,
     required this.onAttach,
+    this.onVoiceActive,
     this.editing = false,
     this.onCancelEdit,
     this.replyingToName,
@@ -111,13 +112,17 @@ class GlassCommentComposer extends StatefulWidget {
   final FocusNode focusNode;
 
   /// Posts the draft. Carries the Lexical document when format mode wrote one,
-  /// and null from the single-line field, which has none.
-  final void Function(String? doc) onSubmitText;
+  /// and null from the single-line field, which has none. True once it went
+  /// out: the rich editor stays open with its document until then.
+  final Future<bool> Function(String? doc) onSubmitText;
 
   /// Sends a voice message; true once it went out. A recording that did not is
   /// kept in the composer to send again, never thrown away with the upload.
   final Future<bool> Function(VoiceRecording recording) onSendVoice;
   final void Function(ComposerAttach kind) onAttach;
+
+  /// Told when the composer starts or stops holding a voice message.
+  final ValueChanged<bool>? onVoiceActive;
 
   /// True while an existing comment is being edited; submitting saves it.
   final bool editing;
@@ -203,6 +208,10 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
   Timer? _recTimer;
   bool _starting = false;
 
+  /// Counts up when a recording is discarded, so one that was still being
+  /// finished at that moment is not sent after all.
+  int _discarded = 0;
+
   /// The running time. A notifier, so a tick redraws the digits and not the
   /// glass around them.
   final ValueNotifier<Duration> _elapsed = ValueNotifier(Duration.zero);
@@ -214,6 +223,7 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
   /// Its upload failed; it stays here to be sent again (HIN-173).
   bool _voiceFailed = false;
   bool _sendingVoice = false;
+  bool _sendingDoc = false;
 
   bool get _canSend => widget.controller.text.trim().isNotEmpty;
 
@@ -228,13 +238,33 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
     super.initState();
     _sendable = _canSend;
     widget.controller.addListener(_onTextChanged);
+    // A composer that went away with a recording could not say so.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _reportVoice();
+    });
   }
+
+  @override
+  void didUpdateWidget(GlassCommentComposer old) {
+    super.didUpdateWidget(old);
+    // The field now holds the comment to edit. The editor still has the draft
+    // of another one, and sending that would overwrite the comment.
+    if (widget.editing && !old.editing && _mode == _Mode.format) _leaveFormat();
+  }
+
+  bool get _voiceMode => _mode == _Mode.recording || _mode == _Mode.review;
+
+  void _reportVoice() => widget.onVoiceActive?.call(_voiceMode);
 
   @override
   void dispose() {
     widget.controller.removeListener(_onTextChanged);
     _recTimer?.cancel();
-    _recorder?.dispose();
+    // Cancelled first, which also deletes the audio it was writing.
+    final recorder = _recorder;
+    if (recorder != null) {
+      unawaited(recorder.cancel().whenComplete(recorder.dispose));
+    }
     _playback?.dispose();
     _elapsed.dispose();
     _doc?.dispose();
@@ -295,24 +325,29 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
     _recTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
       _elapsed.value = clock.elapsed;
     });
-    if (mounted) setState(() => _mode = _Mode.recording);
+    setState(() => _mode = _Mode.recording);
+    _reportVoice();
   }
 
   Future<void> _cancelRecording() async {
+    _discarded++;
     _recTimer?.cancel();
     final r = _recorder;
     _recorder = null;
-    if (mounted) setState(() => _mode = _Mode.idle);
+    setState(() => _mode = _Mode.idle);
+    _reportVoice();
     await r?.cancel();
     await r?.dispose();
   }
 
-  /// Ends the recording and returns it, or says why there is none.
+  /// Ends the recording and returns it, or says why there is none. Null without
+  /// a word when it was discarded meanwhile.
   Future<VoiceRecording?> _finishRecording() async {
     _recTimer?.cancel();
     final r = _recorder;
     _recorder = null;
     if (r == null) return null;
+    final discarded = _discarded;
     VoiceRecording? recording;
     try {
       recording = await r.stop();
@@ -322,9 +357,11 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
     } finally {
       await r.dispose();
     }
+    if (discarded != _discarded) return null;
     if (recording != null && recording.durationMs > 300) return recording;
     if (mounted) {
       setState(() => _mode = _Mode.idle);
+      _reportVoice();
       showGlassErrorToast(context, context.t('comments.voiceFailed'));
     }
     return null;
@@ -369,6 +406,7 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
       _voiceFailed = !sent;
       if (sent) _dropVoice();
     });
+    _reportVoice();
   }
 
   void _dropVoice() {
@@ -379,13 +417,30 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
     _mode = _Mode.idle;
   }
 
+  void _discardVoice() {
+    setState(_dropVoice);
+    _reportVoice();
+  }
+
+  /// Plays or pauses the recording. The button turns into a retry when it
+  /// cannot be played; a reason the user can do something about is spelled out.
+  Future<void> _togglePlayback() async {
+    final playback = _playback;
+    if (playback == null) return;
+    await playback.toggle();
+    final reason = playback.failureKey;
+    if (!mounted || playback != _playback || reason == null) return;
+    showGlassErrorToast(context, context.t(reason));
+  }
+
   void _submitText() {
     if (!_canSend) return;
-    widget.onSubmitText(null);
+    unawaited(widget.onSubmitText(null));
   }
 
   /// Opens the rich editor in the capsule, which grows upward for it.
   void _openFormat() {
+    if (_mode != _Mode.idle) return;
     final draft = widget.controller.text;
     setState(() {
       _doc?.dispose();
@@ -400,15 +455,35 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
 
   /// Collapses the editor; the draft goes back into the plain field.
   void _closeFormat() {
-    if (!mounted) return;
     _syncDraft();
+    setState(_leaveFormat);
+  }
+
+  /// Back to the plain field, whatever it holds.
+  void _leaveFormat() {
     final doc = _doc;
-    setState(() {
-      _mode = _Mode.idle;
-      _doc = null;
-    });
+    _mode = _Mode.idle;
+    _doc = null;
+    _sendingDoc = false;
     // The editor is still on screen while it fades out.
     Future<void>.delayed(_kMorph * 2, () => doc?.dispose());
+  }
+
+  /// Sends the document. The editor closes once it went out, so a failed
+  /// comment keeps its formatting.
+  Future<void> _submitDoc() async {
+    final doc = _doc;
+    if (doc == null || !doc.hasContent || _sendingDoc) return;
+    _syncDraft();
+    setState(() => _sendingDoc = true);
+    // The document, not a rendering of it: callouts, smart links, images and
+    // tables have no markdown to survive as.
+    final sent = await widget.onSubmitText(doc.doc);
+    if (!mounted || doc != _doc) return;
+    setState(() {
+      _sendingDoc = false;
+      if (sent) _leaveFormat();
+    });
   }
 
   /// Mirrors the rich draft's plain reading into the single-line field.
@@ -424,7 +499,7 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
   Widget build(BuildContext context) {
     final dark = AppColors.brightness == Brightness.dark;
     final still = GlassAccessibilityData.of(context).reduceMotion;
-    final voice = _mode == _Mode.recording || _mode == _Mode.review;
+    final voice = _voiceMode;
     // Nothing can be attached to an edit, and the editor takes the full width.
     final round = voice || (_mode == _Mode.idle && !widget.editing);
     return GlassBackdropGroup(
@@ -584,7 +659,7 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
             ? toggle
             : _mode == _Mode.recording
             ? _cancelRecording
-            : () => setState(_dropVoice),
+            : _discardVoice,
         width: _kBar,
         height: _kBar,
         iconSize: 22,
@@ -615,8 +690,7 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
         live: true,
       );
     }
-    if (_mode != _Mode.idle && _mode != _Mode.format) return null;
-    if (widget.editing) {
+    if (widget.editing && !_voiceMode) {
       return _CapsuleHeader(
         icon: LucideIcons.pencil,
         title: context.t('comments.editingComment'),
@@ -759,29 +833,40 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
     if (voice == null || playback == null) return const SizedBox(height: _kBar);
     return SizedBox(
       height: _kBar,
-      child: ListenableBuilder(
-        listenable: playback,
-        builder: (context, _) => Row(
-          children: [
-            _InsetButton(
-              icon: playback.playing ? LucideIcons.pause : LucideIcons.play,
+      child: Row(
+        children: [
+          ListenableBuilder(
+            listenable: playback,
+            builder: (context, _) => _InsetButton(
+              icon: playback.failed
+                  ? LucideIcons.refreshCw
+                  : playback.playing
+                  ? LucideIcons.pause
+                  : LucideIcons.play,
               iconSize: 18,
               label: context.t(
                 playback.playing
                     ? 'comments.voice.pause'
                     : 'comments.voice.play',
               ),
-              onTap: playback.toggle,
+              busy: playback.loading,
+              onTap: _togglePlayback,
             ),
-            Expanded(
-              child: _VoiceScrubber(
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: playback,
+              builder: (context, _) => _VoiceScrubber(
                 peaks: voice.peaks,
                 progress: playback.progress,
                 onSeek: playback.seekFraction,
               ),
             ),
-            const SizedBox(width: 10),
-            Text(
+          ),
+          const SizedBox(width: 10),
+          ListenableBuilder(
+            listenable: playback,
+            builder: (context, _) => Text(
               _clock(
                 playback.position > Duration.zero
                     ? playback.position
@@ -789,20 +874,20 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
               ),
               style: _timeStyle,
             ),
-            const SizedBox(width: 4),
-            _InsetButton(
-              icon: _voiceFailed ? LucideIcons.refreshCw : LucideIcons.arrowUp,
-              label: context.t(
-                _voiceFailed
-                    ? 'comments.composer.retryVoice'
-                    : 'comments.composer.sendVoice',
-              ),
-              accent: true,
-              busy: _sendingVoice,
-              onTap: _deliver,
+          ),
+          const SizedBox(width: 4),
+          _InsetButton(
+            icon: _voiceFailed ? LucideIcons.refreshCw : LucideIcons.arrowUp,
+            label: context.t(
+              _voiceFailed
+                  ? 'comments.composer.retryVoice'
+                  : 'comments.composer.sendVoice',
             ),
-          ],
-        ),
+            accent: true,
+            busy: _sendingVoice,
+            onTap: _deliver,
+          ),
+        ],
       ),
     );
   }
@@ -838,21 +923,12 @@ class _GlassCommentComposerState extends State<GlassCommentComposer> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           ),
         ),
-        ListenableBuilder(
-          listenable: doc,
-          builder: (context, _) => _FormatToolbar(
-            tools: _docTools,
-            canSend: doc.hasContent,
-            onClose: _closeFormat,
-            onSend: () {
-              if (!doc.hasContent) return;
-              _syncDraft();
-              // The document, not a rendering of it: callouts, smart links,
-              // images and tables have no markdown to survive as.
-              widget.onSubmitText(doc.doc);
-              _closeFormat();
-            },
-          ),
+        _FormatToolbar(
+          tools: _docTools,
+          doc: doc,
+          sending: _sendingDoc,
+          onClose: _closeFormat,
+          onSend: _submitDoc,
         ),
       ],
     );

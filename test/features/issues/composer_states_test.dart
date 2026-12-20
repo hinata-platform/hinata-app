@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -15,11 +16,14 @@ void main() {
   late TextEditingController controller;
   late FocusNode focus;
   late List<VoiceRecording> sent;
+  late _FakeRecorder recorder;
+  Completer<void>? held;
 
   setUp(() {
     controller = TextEditingController();
     focus = FocusNode();
     sent = [];
+    held = null;
   });
   tearDown(() {
     controller.dispose();
@@ -37,6 +41,8 @@ void main() {
     void Function(ComposerAttach)? onAttach,
     bool delivers = true,
     bool reduceMotion = false,
+    Future<bool> Function(String?)? onSubmitText,
+    ValueChanged<bool>? onVoiceActive,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
@@ -63,9 +69,10 @@ void main() {
               child: GlassCommentComposer(
                 controller: controller,
                 focusNode: focus,
-                onSubmitText: (_) {},
+                onSubmitText: onSubmitText ?? (_) async => true,
+                onVoiceActive: onVoiceActive,
                 onAttach: onAttach ?? (_) {},
-                recorder: _FakeRecorder.new,
+                recorder: () => recorder = _FakeRecorder(held: held),
                 editing: editing,
                 onCancelEdit: onCancel,
                 replyingToName: replyingTo,
@@ -171,6 +178,33 @@ void main() {
     expect(sent, isEmpty);
   });
 
+  testWidgets('a recording discarded while it is being finished is not sent', (
+    tester,
+  ) async {
+    held = Completer<void>();
+    await pump(tester);
+    await record(tester);
+    await tester.tap(named('sendVoice'));
+    await tester.pump();
+    await tester.tap(round(LucideIcons.trash2));
+    await tester.pump();
+    held!.complete();
+    await tester.pumpAndSettle();
+    expect(sent, isEmpty);
+    expect(named('record'), findsOneWidget);
+  });
+
+  testWidgets('closing the sheet mid-recording discards the audio', (
+    tester,
+  ) async {
+    await pump(tester);
+    await record(tester);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(recorder.cancelled, isTrue);
+    expect(recorder.disposed, isTrue);
+  });
+
   testWidgets('a reply is named in the capsule and can be dropped', (
     tester,
   ) async {
@@ -210,17 +244,98 @@ void main() {
     expect(cancelled, 1);
   });
 
+  Future<void> openFormat(WidgetTester tester) async {
+    await tester.tap(round(LucideIcons.plus));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('comments.actionFormat'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a reply is still named while its voice message is recorded', (
+    tester,
+  ) async {
+    await pump(tester, replyingTo: 'Mara', onCancel: () {});
+    await record(tester);
+    expect(find.text('Looks calmer.'), findsOneWidget);
+    await stop(tester);
+    expect(find.text('Looks calmer.'), findsOneWidget);
+  });
+
+  testWidgets('says when it holds a voice message', (tester) async {
+    final said = <bool>[];
+    await pump(tester, onVoiceActive: said.add);
+    await record(tester);
+    await stop(tester);
+    await tester.tap(round(LucideIcons.trash2));
+    await tester.pumpAndSettle();
+    expect(said.first, isFalse);
+    expect(said, contains(true));
+    expect(said.last, isFalse);
+  });
+
+  testWidgets('the hidden round button is out of reach', (tester) async {
+    controller.text = 'Danke';
+    await pump(tester, editing: true, onCancel: () {});
+    await tester.pumpAndSettle();
+    expect(named('attach'), findsNothing);
+    final button = tester.element(
+      find.byType(GlassButton, skipOffstage: false),
+    );
+    expect(
+      button.findAncestorWidgetOfExactType<ExcludeFocus>()!.excluding,
+      isTrue,
+    );
+  });
+
+  testWidgets('an edit started over an open editor edits that comment', (
+    tester,
+  ) async {
+    controller.text = 'Unrelated draft';
+    await pump(tester);
+    await openFormat(tester);
+
+    controller.text = 'The old comment';
+    await pump(tester, editing: true, onCancel: () {});
+    await tester.pumpAndSettle();
+    expect(find.byType(HinataEditor), findsNothing);
+    expect(controller.text, 'The old comment');
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a formatted comment that did not go out stays in the editor', (
+    tester,
+  ) async {
+    var answer = false;
+    final docs = <String?>[];
+    controller.text = 'Draft';
+    await pump(
+      tester,
+      onSubmitText: (doc) async {
+        docs.add(doc);
+        return answer;
+      },
+    );
+    await openFormat(tester);
+    await tester.tap(named('send'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HinataEditor), findsOneWidget);
+
+    answer = true;
+    await tester.tap(named('send'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HinataEditor), findsNothing);
+    expect(docs, hasLength(2));
+    expect(docs.last, docs.first);
+    expect(docs.last, contains('Draft'));
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('formatting gives the draft back and reopens at once', (
     tester,
   ) async {
     controller.text = 'Draft';
     await pump(tester);
-    Future<void> open() async {
-      await tester.tap(round(LucideIcons.plus));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('comments.actionFormat'));
-      await tester.pumpAndSettle();
-    }
+    Future<void> open() => openFormat(tester);
 
     await open();
     expect(find.byType(HinataEditor), findsOneWidget);
@@ -298,6 +413,13 @@ void main() {
 
 /// A microphone that records two seconds of silence, without a device.
 class _FakeRecorder implements VoiceRecorder {
+  _FakeRecorder({this.held});
+
+  /// Holds back [stop] until completed.
+  final Completer<void>? held;
+  bool cancelled = false;
+  bool disposed = false;
+
   @override
   bool get isRecording => false;
 
@@ -311,16 +433,19 @@ class _FakeRecorder implements VoiceRecorder {
   Future<bool> start() async => true;
 
   @override
-  Future<VoiceRecording?> stop() async => VoiceRecording(
-    bytes: Uint8List.fromList(const [1, 2, 3]),
-    mime: 'audio/mp4',
-    durationMs: 2000,
-    peaks: const [1, 2, 3],
-  );
+  Future<VoiceRecording?> stop() async {
+    await held?.future;
+    return VoiceRecording(
+      bytes: Uint8List.fromList(const [1, 2, 3]),
+      mime: 'audio/mp4',
+      durationMs: 2000,
+      peaks: const [1, 2, 3],
+    );
+  }
 
   @override
-  Future<void> cancel() async {}
+  Future<void> cancel() async => cancelled = true;
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async => disposed = true;
 }

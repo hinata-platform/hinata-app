@@ -40,7 +40,14 @@ class _Collapsible extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         minWidth: _kBar,
         maxWidth: _kBar,
-        child: GlassMaterialize(visible: visible, child: child),
+        // Gone for the keyboard and for screen readers as well.
+        child: ExcludeFocus(
+          excluding: !visible,
+          child: ExcludeSemantics(
+            excluding: !visible,
+            child: GlassMaterialize(visible: visible, child: child),
+          ),
+        ),
       ),
     );
   }
@@ -271,13 +278,15 @@ class _DragHandle extends StatelessWidget {
 class _FormatToolbar extends StatelessWidget {
   const _FormatToolbar({
     required this.tools,
-    required this.canSend,
+    required this.doc,
+    required this.sending,
     required this.onClose,
     required this.onSend,
   });
 
   final List<(IconData, String, VoidCallback)> tools;
-  final bool canSend;
+  final HinataEditorController doc;
+  final bool sending;
   final VoidCallback onClose;
   final VoidCallback onSend;
 
@@ -325,15 +334,23 @@ class _FormatToolbar extends StatelessWidget {
               ),
             ),
           ),
-          AnimatedOpacity(
-            opacity: canSend ? 1 : 0.45,
-            duration: const Duration(milliseconds: 160),
-            child: _InsetButton(
-              icon: LucideIcons.arrowUp,
-              label: context.t('comments.composer.send'),
-              accent: true,
-              onTap: canSend ? onSend : null,
-            ),
+          // The only part that follows the typing.
+          ListenableBuilder(
+            listenable: doc,
+            builder: (context, _) {
+              final canSend = doc.hasContent;
+              return AnimatedOpacity(
+                opacity: canSend ? 1 : 0.45,
+                duration: const Duration(milliseconds: 160),
+                child: _InsetButton(
+                  icon: LucideIcons.arrowUp,
+                  label: context.t('comments.composer.send'),
+                  accent: true,
+                  busy: sending,
+                  onTap: canSend ? onSend : null,
+                ),
+              );
+            },
           ),
         ],
       ),

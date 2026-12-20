@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hinata/core/widgets/sheet_backdrop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
@@ -56,6 +57,45 @@ void main() {
   testWidgets('a page without a sheet is live', (tester) async {
     await pumpPage(tester);
     expect(await drawsIn5Frames(tester), 5);
+  });
+
+  testWidgets('a sheet inside the page is part of it and stays live', (
+    tester,
+  ) async {
+    page = _Page();
+    addTearDown(page.dispose);
+    final router = GoRouter(
+      observers: [sheetBackdrop],
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => SheetBackdrop(child: child),
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => Builder(
+                builder: (c) {
+                  context = c;
+                  return CustomPaint(painter: page, size: Size.infinite);
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    // Opened on the shell's own navigator, which lies inside the picture: held,
+    // the sheet would freeze itself.
+    await openSheet(tester);
+    expect(sheetBackdrop.snapshot.allowSnapshotting, isFalse);
+    expect(await drawsIn5Frames(tester), 5);
+
+    Navigator.of(context).pop();
+    await tester.pumpAndSettle();
+    expect(sheetBackdrop.snapshot.allowSnapshotting, isFalse);
   });
 
   testWidgets('an open sheet holds the page', (tester) async {

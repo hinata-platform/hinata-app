@@ -16,8 +16,8 @@ Future<String> recorderTempDir() async => (await _scratchDir()).path;
 /// (and inside the sandbox under Flatpak), so it is private without having to
 /// chmod anything.
 ///
-/// These files are short-lived either way — the recorder's is uploaded and
-/// dropped, the player's is deleted when the bubble is torn down — but "short"
+/// These files are short-lived either way — the recorder's is deleted as
+/// soon as it is read, the player's is deleted when the bubble is torn down — but "short"
 /// is not "unreadable".
 Future<Directory> _scratchDir() =>
     Platform.isLinux ? getApplicationCacheDirectory() : getTemporaryDirectory();
@@ -65,12 +65,23 @@ String? missingRecorderTool(Object error) =>
 /// Native: the recorder wrote to a real file — read it straight back. The MIME
 /// type is whatever we asked the encoder for ([fallbackMime]); native encoders
 /// are deterministic, so there's nothing to sniff.
+///
+/// The file is deleted once read: the recording lives on in memory, and one the
+/// user discards must not stay behind on disk.
 Future<({Uint8List bytes, String mime})> readRecordedAudio(
   String path,
   String fallbackMime,
 ) async {
-  final bytes = await File(path).readAsBytes();
-  return (bytes: bytes, mime: fallbackMime);
+  final file = File(path);
+  try {
+    return (bytes: await file.readAsBytes(), mime: fallbackMime);
+  } finally {
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (_) {
+      // Best-effort cleanup; the OS reaps the temp dir regardless.
+    }
+  }
 }
 
 /// Native: write the audio to a temp file `just_audio` can open by URI. `dispose`

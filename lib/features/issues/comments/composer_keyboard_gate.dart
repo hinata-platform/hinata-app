@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Keeps the docked comment composer mounted only while the keyboard on screen
+/// Shows the docked comment composer only while the keyboard on screen
 /// is the composer's *own*.
 ///
 /// The composer is docked at the bottom of the issue sheet, in a subtree of its
@@ -8,7 +8,12 @@ import 'package:material_ui/material_ui.dart';
 /// that bar above the keyboard whenever *any* field in the sheet is focused,
 /// which is wrong here: with the keyboard up for a sub-task, a linked issue or
 /// the inline title, the composer would ride above it for no reason. So while a
-/// foreign keyboard is up, the dock takes itself out of the tree.
+/// foreign keyboard is up, the dock takes itself off the screen. It stays in the
+/// tree: a draft in the rich editor lives in the composer's state, and leaving
+/// for the title field must not cost it.
+///
+/// A voice message is the exception ([keep]). Starting one closes the keyboard
+/// the field had raised, and a running recording must never be out of sight.
 ///
 /// **"Ours" means the whole composer, not one field.** The guard used to ask the
 /// single-line field's [FocusNode], and format mode swaps that field out for the
@@ -32,7 +37,14 @@ import 'package:material_ui/material_ui.dart';
 /// that — and since reading it creates no dependency, this listens to the
 /// metrics itself rather than waiting to be rebuilt.
 class ComposerKeyboardGate extends StatefulWidget {
-  const ComposerKeyboardGate({super.key, required this.child});
+  const ComposerKeyboardGate({
+    super.key,
+    this.keep = false,
+    required this.child,
+  });
+
+  /// Stays on screen whoever raised the keyboard.
+  final bool keep;
 
   final Widget child;
 
@@ -75,12 +87,15 @@ class _ComposerKeyboardGateState extends State<ComposerKeyboardGate>
   @override
   Widget build(BuildContext context) {
     final keyboardUp = View.of(context).viewInsets.bottom > 0;
-    if (keyboardUp && !_dockFocus.hasFocus) return const SizedBox.shrink();
+    final away = keyboardUp && !_dockFocus.hasFocus && !widget.keep;
     return Focus(
       focusNode: _dockFocus,
       canRequestFocus: false,
       skipTraversal: true,
-      child: widget.child,
+      child: Offstage(
+        offstage: away,
+        child: TickerMode(enabled: !away, child: widget.child),
+      ),
     );
   }
 }

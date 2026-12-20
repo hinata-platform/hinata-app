@@ -26,7 +26,7 @@ void main() {
               child: GlassCommentComposer(
                 controller: controller,
                 focusNode: focus,
-                onSubmitText: (_) {},
+                onSubmitText: (_) async => true,
                 onAttach: (_) {},
                 onSendVoice: (_) async => true,
               ),

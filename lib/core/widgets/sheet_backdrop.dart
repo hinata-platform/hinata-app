@@ -48,7 +48,10 @@ class SheetBackdropObserver extends NavigatorObserver {
   }
 
   void _opened(Route<dynamic> route) {
-    if (route is! WoltModalSheetRoute || !_sheets.add(route)) return;
+    if (route is! WoltModalSheetRoute) return;
+    // The router passes on what its nested navigators open as well. Such a
+    // sheet lies inside the page, and holding the page would freeze it.
+    if (route.navigator != navigator || !_sheets.add(route)) return;
     snapshot.allowSnapshotting = true;
     // What was tapped to open the sheet may still be fading out in the first
     // picture.
