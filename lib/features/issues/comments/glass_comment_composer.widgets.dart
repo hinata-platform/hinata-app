@@ -1,206 +1,239 @@
 part of 'glass_comment_composer.dart';
 
-// ── circle buttons ─────────────────────────────────────────────────────────
-/// A round composer button. The honey-amber [send] state is intentionally solid
-/// accent; every other state is real Liquid Glass ([GlassButton]) so it refracts
-/// like the rest of the app's chrome.
-class _CircleButton extends StatelessWidget {
-  const _CircleButton({
-    required this.icon,
-    required this.label,
-    this.onTap,
-    this.send = false,
-    this.danger = false,
-    this.size = 52,
-  });
-
-  final IconData icon;
-
-  /// The button's name for a screen reader and a long press: the glyph is all
-  /// the eye gets.
-  final String label;
-  final VoidCallback? onTap;
-  final bool send;
-  final bool danger;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = AppColors.brightness == Brightness.dark;
-
-    // Solid accent send button.
-    if (send) {
-      final decoration = BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: AppColors.accentGround(false),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.accent.withValues(alpha: 0.5),
-            blurRadius: 16,
-            spreadRadius: -5,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      );
-      return Semantics(
-        button: true,
-        label: label,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            width: size,
-            height: size,
-            decoration: decoration,
-            child: Icon(icon, size: 22, color: AppColors.onAccent),
-          ),
-        ),
-      );
-    }
-
-    // Real Liquid Glass for the idle "+", mic, trash and format-close buttons —
-    // pinned to the standard (lightweight) shader so it renders correctly over
-    // the scrolling feed and on rotation, unlike the default premium pipeline.
-    //
-    // Shape: a superellipse with radius = size/2 (a perfect circle), NOT the
-    // default LiquidOval. An oval glass surface is clipped with ClipPath, which
-    // the engine can't forward to the descendant BackdropFilter layer — so the
-    // backdrop blur stays a rectangle behind the circle and its vertical edges
-    // leak as faint seams beside the button (worst over the bright desktop/web
-    // footer). ClipRRect (used for the superellipse) forwards the clip, killing
-    // the halo. See lightweight_liquid_glass.dart's LiquidOval note.
-    return GlassButton(
-      icon: Icon(icon, size: 22),
-      label: label,
-      iconColor: danger ? AppColors.danger : AppColors.ink,
-      onTap: onTap ?? () {},
-      enabled: onTap != null,
-      width: size,
-      height: size,
-      iconSize: 22,
-      shape: LiquidRoundedSuperellipse(borderRadius: size / 2),
-      useOwnLayer: true,
-      quality: GlassQuality.standard,
-      settings: _composerGlass(dark),
-      glowColor: AppColors.accent,
-      stretch: 0.15,
-    );
-  }
+String _clock(Duration d) {
+  final s = d.inSeconds;
+  return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }
 
-/// Inline-edit banner shown above the composer while editing an existing
-/// comment, with a quick way to abandon the edit.
-class _EditingBanner extends StatelessWidget {
-  const _EditingBanner({required this.onCancel});
+TextStyle get _timeStyle => TextStyle(
+  fontFamily: AppTheme.fontMono,
+  fontSize: AppType.body,
+  fontFeatures: const [FontFeature.tabularFigures()],
+  color: AppColors.ink,
+);
 
-  final VoidCallback onCancel;
+bool _still(BuildContext context) =>
+    GlassAccessibilityData.of(context).reduceMotion;
+
+/// Takes the round button away and gives its width to the capsule.
+class _Collapsible extends StatelessWidget {
+  const _Collapsible({
+    required this.visible,
+    required this.duration,
+    required this.child,
+  });
+
+  static const double _gap = 8;
+
+  final bool visible;
+  final Duration duration;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 4, right: 4),
-      child: Row(
-        children: [
-          Icon(LucideIcons.pencil, size: 14, color: AppColors.accentInk),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.t('comments.editingComment'),
-              style: TextStyle(
-                fontSize: AppType.label,
-                fontWeight: FontWeight.w600,
-                color: AppColors.inkSoft,
-              ),
-            ),
+    return AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      width: visible ? _kBar + _gap : 0,
+      height: _kBar,
+      child: OverflowBox(
+        alignment: AlignmentDirectional.centerStart,
+        minWidth: _kBar,
+        maxWidth: _kBar,
+        // Gone for the keyboard and for screen readers as well.
+        child: ExcludeFocus(
+          excluding: !visible,
+          child: ExcludeSemantics(
+            excluding: !visible,
+            child: GlassMaterialize(visible: visible, child: child),
           ),
-          Semantics(
-            button: true,
-            child: InkWell(
-              onTap: onCancel,
-              borderRadius: BorderRadius.circular(6),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: Text(
-                  context.t('common.cancel'),
-                  style: TextStyle(
-                    fontSize: AppType.label,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.accentInk,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// WhatsApp-style "replying to …" quote bar shown above the composer field: an
-/// accent rule, the replied-to author and a one-line preview, plus a dismiss.
-class _ReplyBanner extends StatelessWidget {
-  const _ReplyBanner({
-    required this.name,
-    required this.preview,
-    required this.onCancel,
+/// Crossfades one glyph or button into the next, growing it slightly.
+class _Swap extends StatelessWidget {
+  const _Swap({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = _still(context);
+    return AnimatedSwitcher(
+      duration: Duration(milliseconds: still ? 0 : 200),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.7, end: 1.0).animate(animation),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// A button inside the capsule. It brings no glass of its own: glass does not
+/// sit on glass. The target is the full [_kBar], the circle smaller.
+class _InsetButton extends StatelessWidget {
+  const _InsetButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.accent = false,
+    this.filled = false,
+    this.busy = false,
+    this.iconSize = 20,
+    this.width = _kBar,
+    this.glyph,
   });
 
-  final String name;
-  final String preview;
-  final VoidCallback onCancel;
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  /// The honey of the primary action: sending, and only that.
+  final bool accent;
+
+  /// A quiet circle behind the glyph.
+  final bool filled;
+  final bool busy;
+  final double iconSize;
+  final double width;
+
+  /// Drawn in place of [icon].
+  final Widget? glyph;
 
   @override
   Widget build(BuildContext context) {
     final dark = AppColors.brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 4, right: 4),
-      child: Container(
-        decoration: BoxDecoration(
-          color: dark ? Colors.white10 : Colors.black.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(9),
-          border: Border(left: BorderSide(color: AppColors.accent, width: 3)),
+    final enabled = onTap != null && !busy;
+    final ink = accent
+        ? AppColors.onAccent
+        : enabled
+        ? AppColors.ink
+        : AppColors.inkFaint;
+    // The name sits on the glyph and not in the tooltip, which some screen
+    // readers leave out.
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: IconButton(
+        onPressed: enabled ? onTap : null,
+        padding: EdgeInsets.zero,
+        constraints: BoxConstraints.tightFor(width: width, height: _kBar),
+        style: IconButton.styleFrom(
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          splashFactory: NoSplash.splashFactory,
         ),
-        padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
+        icon: Semantics(
+          label: label,
+          child: Container(
+            width: _kInset,
+            height: _kInset,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: accent ? AppColors.accentGround(dark) : null,
+              color: filled && !accent
+                  ? AppColors.ink.withValues(alpha: 0.1)
+                  : null,
+            ),
+            child: busy
+                ? SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: ink,
+                    ),
+                  )
+                : glyph ?? Icon(icon, size: iconSize, color: ink),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The line above the field, inside the same glass.
+class _CapsuleHeader extends StatelessWidget {
+  const _CapsuleHeader({
+    required this.icon,
+    required this.title,
+    this.iconColor,
+    this.subtitle,
+    this.closeLabel,
+    this.onClose,
+    this.live = false,
+  });
+
+  final IconData icon;
+  final Color? iconColor;
+  final String title;
+  final String? subtitle;
+  final String? closeLabel;
+  final VoidCallback? onClose;
+
+  /// Announced when it appears.
+  final bool live;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = this.subtitle;
+    return Semantics(
+      liveRegion: live,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 16, top: 2),
         child: Row(
           children: [
-            Icon(LucideIcons.reply, size: 14, color: AppColors.accentInk),
-            const SizedBox(width: 8),
+            Icon(icon, size: 16, color: iconColor ?? AppColors.accentInk),
+            const SizedBox(width: 10),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    context.t('comments.replyingTo', variables: {'name': name}),
-                    style: TextStyle(
-                      fontSize: AppType.caption,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.accentInk,
-                    ),
-                  ),
-                  if (preview.isNotEmpty) ...[
-                    const SizedBox(height: 1),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: onClose == null ? 8 : 4,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      preview,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      title,
                       style: TextStyle(
-                        fontSize: AppType.caption,
-                        color: AppColors.inkSoft,
+                        fontSize: AppType.label,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink,
                       ),
                     ),
+                    if (subtitle != null && subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: AppType.label,
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
                   ],
-                ],
+                ),
               ),
             ),
-            IconButton(
-              onPressed: onCancel,
-              tooltip: context.t('common.cancel'),
-              visualDensity: VisualDensity.compact,
-              icon: Icon(LucideIcons.x, size: 16, color: AppColors.inkSoft),
-            ),
+            if (onClose != null)
+              _InsetButton(
+                icon: LucideIcons.x,
+                iconSize: 17,
+                label: closeLabel ?? '',
+                onTap: onClose,
+              )
+            else
+              const SizedBox(width: 16),
           ],
         ),
       ),
@@ -208,9 +241,7 @@ class _ReplyBanner extends StatelessWidget {
   }
 }
 
-// ── drag handle (format mode only) ──────────────────────────────────────────
-/// Grip shown above the editor while formatting: drag up to grow the text area,
-/// down to shrink it.
+/// The grip of the format editor: up grows the text, down shrinks it.
 class _DragHandle extends StatelessWidget {
   const _DragHandle({required this.onDrag});
 
@@ -223,14 +254,15 @@ class _DragHandle extends StatelessWidget {
       onVerticalDragUpdate: (d) => onDrag(d.delta.dy),
       child: MouseRegion(
         cursor: SystemMouseCursors.resizeUpDown,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 8, top: 2),
+        child: SizedBox(
+          height: 24,
+          width: double.infinity,
           child: Center(
             child: Container(
-              width: 40,
+              width: 36,
               height: 5,
               decoration: BoxDecoration(
-                color: AppColors.inkFaint.withValues(alpha: 0.6),
+                color: AppColors.ink.withValues(alpha: 0.22),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -241,337 +273,87 @@ class _DragHandle extends StatelessWidget {
   }
 }
 
-// ── "+" action popup ────────────────────────────────────────────────────────
-class _ActionPopup extends StatelessWidget {
-  const _ActionPopup({required this.onPick, required this.onFormat});
-
-  final void Function(ComposerAttach kind) onPick;
-  final VoidCallback onFormat;
-
-  @override
-  Widget build(BuildContext context) {
-    // No glass here: this content is rendered directly inside the
-    // [GlassPopover]'s morphing glass container, which supplies the tint, blur
-    // and the metaball shape. Wrapping it in our own [_composerSurface] would
-    // double-stack the glass. mainAxisSize.min so the popover can measure the
-    // intrinsic height and morph to exactly the right size.
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Material(
-        color: Colors.transparent,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Ask the active image_picker implementation instead of testing the
-            // platform: on desktop the camera works only once a
-            // cameraDelegate is installed (see desktop_camera_delegate.dart),
-            // and `supportsImageSource` reports exactly that. Offering the row
-            // unconditionally used to throw a StateError on Windows/Linux and
-            // on any desktop build without the delegate.
-            if (ImagePickerPlatform.instance.supportsImageSource(
-              ImageSource.camera,
-            ))
-              _row(
-                context,
-                LucideIcons.camera,
-                context.t('comments.actionCamera'),
-                () => onPick(ComposerAttach.camera),
-              ),
-            _row(
-              context,
-              LucideIcons.image,
-              context.t('comments.actionGallery'),
-              () => onPick(ComposerAttach.gallery),
-            ),
-            _row(
-              context,
-              LucideIcons.paperclip,
-              context.t('comments.actionFile'),
-              () => onPick(ComposerAttach.file),
-            ),
-            _row(
-              context,
-              LucideIcons.baseline,
-              context.t('comments.actionFormat'),
-              onFormat,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(
-    BuildContext context,
-    IconData icon,
-    String label,
-    VoidCallback onTap,
-  ) {
-    return Semantics(
-      button: true,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(15),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(15),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 26,
-                  child: Icon(icon, size: 22, color: AppColors.inkSoft),
-                ),
-                const SizedBox(width: 14),
-                // Flexible, because the label is a translation: the popover is a
-                // fixed 268 wide and a longer language than German would push the
-                // row past it.
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: AppType.body,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Markdown format toolbar ─────────────────────────────────────────────────
+/// Close, the tools, send. The tools scroll sideways, so each keeps a full
+/// target however narrow the phone is; the cut-off one says there are more.
 class _FormatToolbar extends StatelessWidget {
   const _FormatToolbar({
     required this.tools,
-    required this.canSend,
+    required this.doc,
+    required this.sending,
     required this.onClose,
     required this.onSend,
   });
 
-  /// The formatting buttons, left to right.
-  ///
-  /// Supplied by the composer rather than built here, which is what freed this
-  /// row from the markdown editing actions it used to be wired to. Underline is
-  /// deliberately absent: it is not one of the shapes a comment can carry.
   final List<(IconData, String, VoidCallback)> tools;
-  final bool canSend;
+  final HinataEditorController doc;
+  final bool sending;
   final VoidCallback onClose;
   final VoidCallback onSend;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _CircleButton(
-          icon: LucideIcons.x,
-          label: context.t('comments.composer.closeFormat'),
-          size: 46,
-          onTap: onClose,
-        ),
-        const SizedBox(width: 5),
-        Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // 44 dp tall to sit level with the 46 dp circles at either end;
-              // the width shares the row, so each target stays wide enough.
-              for (final (icon, label, run) in tools)
-                Expanded(
-                  child: Tooltip(
-                    message: label,
-                    excludeFromSemantics: true,
-                    child: Semantics(
-                      button: true,
-                      label: label,
-                      child: Material(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(11),
-                        child: InkWell(
-                          onTap: run,
-                          borderRadius: BorderRadius.circular(11),
-                          child: SizedBox(
-                            height: 44,
-                            child: Icon(
-                              icon,
-                              size: 19,
-                              color: AppColors.inkSoft,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+    return SizedBox(
+      height: _kBar,
+      child: Row(
+        children: [
+          _InsetButton(
+            icon: LucideIcons.x,
+            filled: true,
+            iconSize: 18,
+            label: context.t('comments.composer.closeFormat'),
+            onTap: onClose,
           ),
-        ),
-        const SizedBox(width: 5),
-        _CircleButton(
-          icon: LucideIcons.send,
-          label: context.t('comments.composer.send'),
-          size: 46,
-          send: true,
-          onTap: canSend ? onSend : null,
-        ),
-      ],
-    );
-  }
-}
-
-// ── recording bar ───────────────────────────────────────────────────────────
-
-/// The live-waveform strip shown while a voice message is being recorded.
-class _RecordingBar extends StatelessWidget {
-  const _RecordingBar({
-    required this.elapsed,
-    required this.amplitude,
-    required this.buttonSize,
-    required this.onCancel,
-    required this.onSend,
-  });
-
-  final Duration elapsed;
-  final Stream<double> amplitude;
-  final double buttonSize;
-  final VoidCallback onCancel;
-  final VoidCallback onSend;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = AppColors.brightness == Brightness.dark;
-    final s = elapsed.inMilliseconds ~/ 1000;
-    final tenths = (elapsed.inMilliseconds % 1000) ~/ 100;
-    final time = '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')},$tenths';
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        _CircleButton(
-          icon: LucideIcons.trash2,
-          label: context.t('comments.composer.discardRecording'),
-          size: buttonSize,
-          danger: true,
-          onTap: onCancel,
-        ),
-        const SizedBox(width: 11),
-        Expanded(
-          child: _composerSurface(
-            dark: dark,
-            radius: 26,
-            height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                const _PulsingDot(),
-                const SizedBox(width: 12),
-                Text(
-                  time,
-                  style: TextStyle(
-                    fontFamily: AppTheme.fontMono,
-                    fontSize: AppType.body,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: _LiveWave(amplitude: amplitude)),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 11),
-        _CircleButton(
-          icon: LucideIcons.send,
-          label: context.t('comments.composer.sendVoice'),
-          size: buttonSize,
-          send: true,
-          onTap: onSend,
-        ),
-      ],
-    );
-  }
-}
-
-/// A voice message that did not go out (HIN-173): how long it is, that it was
-/// not sent, and the ways on, sending again or letting it go.
-class _UnsentVoiceBar extends StatelessWidget {
-  const _UnsentVoiceBar({
-    required this.duration,
-    required this.buttonSize,
-    required this.sending,
-    required this.onDiscard,
-    required this.onRetry,
-  });
-
-  final Duration duration;
-  final double buttonSize;
-  final bool sending;
-  final VoidCallback onDiscard;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = AppColors.brightness == Brightness.dark;
-    final s = duration.inSeconds;
-    final time = '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        _CircleButton(
-          icon: LucideIcons.trash2,
-          label: context.t('comments.composer.discardRecording'),
-          size: buttonSize,
-          danger: true,
-          onTap: sending ? null : onDiscard,
-        ),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: _composerSurface(
-              dark: dark,
-              radius: 26,
-              height: 52,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
+          Expanded(
+            // The last tool in view fades out: there is more to the side.
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (box) => const LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: [
+                  Color(0x00000000),
+                  Color(0xFF000000),
+                  Color(0xFF000000),
+                  Color(0x00000000),
+                ],
+                stops: [0, 0.04, 0.86, 1],
+              ).createShader(box, textDirection: Directionality.of(context)),
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 children: [
-                  Icon(LucideIcons.micOff, size: 18, color: AppColors.inkSoft),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      context.t(
-                        'comments.composer.voiceNotSent',
-                        variables: {'time': time},
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: AppType.label,
-                        color: AppColors.ink,
-                      ),
+                  for (final (icon, label, run) in tools)
+                    _InsetButton(
+                      icon: icon,
+                      iconSize: 19,
+                      width: 44,
+                      label: label,
+                      onTap: run,
                     ),
-                  ),
                 ],
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 11),
-        _CircleButton(
-          icon: LucideIcons.refreshCw,
-          label: context.t('comments.composer.retryVoice'),
-          size: buttonSize,
-          send: true,
-          onTap: sending ? null : onRetry,
-        ),
-      ],
+          // The only part that follows the typing.
+          ListenableBuilder(
+            listenable: doc,
+            builder: (context, _) {
+              final canSend = doc.hasContent;
+              return AnimatedOpacity(
+                opacity: canSend ? 1 : 0.45,
+                duration: const Duration(milliseconds: 160),
+                child: _InsetButton(
+                  icon: LucideIcons.arrowUp,
+                  label: context.t('comments.composer.send'),
+                  accent: true,
+                  busy: sending,
+                  onTap: canSend ? onSend : null,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -594,8 +376,10 @@ class _PulsingDotState extends State<_PulsingDot>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Reduced motion: a steady dot still says "recording" without the pulse.
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _c.value = 0;
+    if (_still(context)) {
+      _c
+        ..stop()
+        ..value = 0;
     } else if (!_c.isAnimating) {
       _c.repeat(reverse: true);
     }
@@ -610,12 +394,12 @@ class _PulsingDotState extends State<_PulsingDot>
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: Tween(begin: 1.0, end: 0.25).animate(_c),
+      opacity: Tween(begin: 1.0, end: 0.3).animate(_c),
       child: Container(
-        width: 11,
-        height: 11,
+        width: 10,
+        height: 10,
         decoration: const BoxDecoration(
-          color: Color(0xFFE5675C),
+          color: AppColors.danger,
           shape: BoxShape.circle,
         ),
       ),
@@ -623,8 +407,7 @@ class _PulsingDotState extends State<_PulsingDot>
   }
 }
 
-/// Scrolling live waveform driven by the recorder's amplitude stream (newest
-/// bars on the right, WhatsApp-style).
+/// The live waveform: the newest level on the right, older ones move left.
 class _LiveWave extends StatefulWidget {
   const _LiveWave({required this.amplitude});
 
@@ -635,65 +418,165 @@ class _LiveWave extends StatefulWidget {
 }
 
 class _LiveWaveState extends State<_LiveWave> {
-  final List<double> _bars = [];
+  final ValueNotifier<List<double>> _levels = ValueNotifier(const []);
   StreamSubscription<double>? _sub;
 
-  /// Each bar is 3px wide + 1px margin either side (see [_barSlot]). Capped so a
-  /// long recording doesn't grow an unbounded backing list.
-  static const double _barSlot = 5;
-  static const int _hardCap = 60;
+  /// More than the widest phone shows, so the list stays bounded.
+  static const int _cap = 80;
 
   @override
   void initState() {
     super.initState();
     _sub = widget.amplitude.listen((v) {
-      if (!mounted) return;
-      setState(() {
-        _bars.add(v);
-        if (_bars.length > _hardCap) _bars.removeAt(0);
-      });
+      final all = [..._levels.value, v];
+      _levels.value = all.length > _cap ? all.sublist(all.length - _cap) : all;
     });
   }
 
   @override
   void dispose() {
     _sub?.cancel();
+    _levels.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Fit the bar count to the space the Expanded actually hands us, so the
-    // waveform never overruns the pill (the timer/dot leave little room on a
-    // narrow phone). Newest bars stay on the right; older ones scroll off.
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final capacity = constraints.maxWidth.isFinite
-            ? (constraints.maxWidth ~/ _barSlot).clamp(0, _hardCap)
-            : _hardCap;
-        final visible = _bars.length > capacity
-            ? _bars.sublist(_bars.length - capacity)
-            : _bars;
-        return SizedBox(
-          height: 30,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              for (final v in visible)
-                Container(
-                  width: 3,
-                  margin: const EdgeInsets.symmetric(horizontal: 1),
-                  height: (4 + v * 24).clamp(4, 28).toDouble(),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: const Size(double.infinity, 28),
+        painter: _LiveWavePainter(levels: _levels, color: AppColors.inkSoft),
+      ),
     );
   }
+}
+
+class _LiveWavePainter extends CustomPainter {
+  _LiveWavePainter({required this.levels, required this.color})
+    : super(repaint: levels);
+
+  final ValueNotifier<List<double>> levels;
+  final Color color;
+
+  static const double _bar = 3;
+  static const double _slot = 5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = levels.value;
+    final paint = Paint();
+    final slots = size.width ~/ _slot;
+    for (var i = 0; i < slots; i++) {
+      final at = all.length - 1 - i;
+      // What has not been recorded yet is a row of dots, so the capsule is
+      // never empty in the first second.
+      final h = at < 0 ? _bar : (_bar + all[at] * 24).clamp(_bar, size.height);
+      final x = size.width - (i + 1) * _slot + (_slot - _bar) / 2;
+      paint.color = at < 0 ? color.withValues(alpha: 0.35) : color;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, (size.height - h) / 2, _bar, h),
+          const Radius.circular(_bar / 2),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LiveWavePainter old) =>
+      old.color != color || old.levels != levels;
+}
+
+/// The finished recording's waveform: tap or drag to move the playhead.
+class _VoiceScrubber extends StatelessWidget {
+  const _VoiceScrubber({
+    required this.peaks,
+    required this.progress,
+    required this.onSeek,
+  });
+
+  final List<int> peaks;
+  final double progress;
+  final ValueChanged<double> onSeek;
+
+  @override
+  Widget build(BuildContext context) {
+    String pct(double v) => '${(v.clamp(0.0, 1.0) * 100).round()}%';
+    return Semantics(
+      slider: true,
+      label: context.t('comments.voice.position'),
+      value: pct(progress),
+      increasedValue: pct(progress + 0.1),
+      decreasedValue: pct(progress - 0.1),
+      onIncrease: () => onSeek((progress + 0.1).clamp(0.0, 1.0)),
+      onDecrease: () => onSeek((progress - 0.1).clamp(0.0, 1.0)),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          void seek(double dx) => onSeek((dx / box.maxWidth).clamp(0.0, 1.0));
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (d) => seek(d.localPosition.dx),
+            onHorizontalDragUpdate: (d) => seek(d.localPosition.dx),
+            child: CustomPaint(
+              size: const Size(double.infinity, _kBar),
+              painter: _ScrubberPainter(
+                peaks: peaks,
+                progress: progress,
+                played: AppColors.accentInk,
+                idle: AppColors.ink.withValues(alpha: 0.3),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ScrubberPainter extends CustomPainter {
+  _ScrubberPainter({
+    required this.peaks,
+    required this.progress,
+    required this.played,
+    required this.idle,
+  });
+
+  final List<int> peaks;
+  final double progress;
+  final Color played;
+  final Color idle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (peaks.isEmpty) return;
+    const bar = 3.0;
+    final n = (size.width ~/ 5).clamp(1, peaks.length);
+    final slot = size.width / n;
+    final paint = Paint();
+    for (var i = 0; i < n; i++) {
+      final level = peaks[i * peaks.length ~/ n] / 100;
+      final h = (bar + level * 24).clamp(bar, 28.0);
+      paint.color = (i + 0.5) / n <= progress ? played : idle;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            i * slot + (slot - bar) / 2,
+            (size.height - h) / 2,
+            bar,
+            h,
+          ),
+          const Radius.circular(bar / 2),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScrubberPainter old) =>
+      old.progress != progress ||
+      old.played != played ||
+      old.idle != idle ||
+      !identical(old.peaks, peaks);
 }

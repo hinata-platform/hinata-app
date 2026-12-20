@@ -589,7 +589,9 @@
       "discardRecording": "Aufnahme verwerfen",
       "sendVoice": "Sprachnachricht senden",
       "retryVoice": "Erneut senden",
-      "voiceNotSent": "Sprachnachricht ({{time}}) nicht gesendet"
+      "voiceNotSent": "Sprachnachricht ({{time}}) nicht gesendet",
+      "recording": "Aufnahme läuft, {{time}}",
+      "stopRecording": "Aufnahme beenden"
     },
     "moreReactions": "Weitere Reaktionen",
     "voice": {

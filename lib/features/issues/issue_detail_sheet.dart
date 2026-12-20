@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/util/server_link.dart' show appWebLink;
+import '../../core/widgets/edge_blur.dart';
 import '../../core/widgets/hex_mark.dart';
 import '../../core/widgets/hive_loader.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
@@ -62,6 +63,7 @@ import 'package:image_picker/image_picker.dart' show ImageSource;
 import 'comments/comment_attach.dart';
 import 'comments/comment_copy.dart';
 import 'comments/comment_thread.dart';
+import 'comments/composer_dock_blur.dart';
 import 'comments/composer_keyboard_gate.dart';
 import 'comments/glass_comment_composer.dart';
 import 'comments/inline_comment_composer.dart';

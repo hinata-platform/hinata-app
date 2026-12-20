@@ -16,7 +16,9 @@ import 'package:hinata/core/blocs/timer_cubit.dart';
 import 'package:hinata/core/blocs/tint_cubit.dart';
 import 'package:hinata/core/repositories/notification_repository.dart';
 import 'package:hinata/core/repositories/time_repository.dart';
+import 'package:hinata/core/widgets/edge_blur.dart';
 import 'package:hinata/features/shell/app_shell.dart';
+import 'package:hinata/features/shell/floating_nav.dart';
 import 'package:hinata/features/shell/page_chrome.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -94,7 +96,13 @@ void main() {
     (w) => w.runtimeType.toString() == 'GlassBackdropGroupOptOut',
   );
 
-  final blur = find.byType(ProgressiveBlur);
+  // The bar's blur is the one strongest at the top; the floating nav has its
+  // own, strongest at the bottom.
+  Finder blurFrom(ProgressiveBlurDirection direction) => find.byWidgetPredicate(
+    (w) => w is ProgressiveBlur && w.direction == direction,
+  );
+  final blur = blurFrom(ProgressiveBlurDirection.topToBottom);
+  final navBlur = blurFrom(ProgressiveBlurDirection.bottomToTop);
 
   testWidgets('the bar\'s blur is painted before the floating glass', (
     tester,
@@ -115,21 +123,50 @@ void main() {
     expect(tester.getSize(blur).height, 47 + 52 + 44);
   });
 
-  // Every extra blurred strip adds three render passes per frame, one of them
-  // over the whole screen. The nav keeps to a plain gradient.
-  testWidgets('the shell draws a single progressive blur', (tester) async {
+  testWidgets('the nav\'s blur rises from the bottom edge to mid-pill', (
+    tester,
+  ) async {
     await pumpShell(tester, location: '/issues');
 
+    expect(find.descendant(of: backdrop, matching: navBlur), findsOneWidget);
+    expect(tester.getBottomLeft(navBlur).dy, 844);
     expect(
-      tester.widget<ProgressiveBlur>(blur).direction,
-      ProgressiveBlurDirection.topToBottom,
+      tester.getTopLeft(navBlur).dy,
+      844 - floatingNavTopEdge(0) + kFloatingNavBarHeight / 2,
     );
+    expect(
+      tester.getTopLeft(navBlur).dy,
+      moreOrLessEquals(
+        tester.getCenter(find.byType(GlassTabBar)).dy,
+        epsilon: 0.5,
+      ),
+    );
+  });
+
+  testWidgets('the bar and the nav blur are equally strong', (tester) async {
+    await pumpShell(tester, location: '/issues');
+
+    final bar = tester.widget<ProgressiveBlur>(blur);
+    final nav = tester.widget<ProgressiveBlur>(navBlur);
+    expect(bar.maxSigma, edgeBlurSigma(dark: false));
+    expect(nav.maxSigma, bar.maxSigma);
+  });
+
+  testWidgets('the bar and the nav blur share one copy of the screen', (
+    tester,
+  ) async {
+    await pumpShell(tester, location: '/issues');
+
+    final top = tester.widget<ProgressiveBlur>(blur);
+    final bottom = tester.widget<ProgressiveBlur>(navBlur);
+    expect(top.backdropKey, isNotNull);
+    expect(bottom.backdropKey, same(top.backdropKey));
   });
 
   testWidgets('an immersive route draws no bar blur', (tester) async {
     await pumpShell(tester, location: '/issues/7');
 
-    expect(blur, findsNothing);
+    expect(find.byType(ProgressiveBlur), findsNothing);
   });
 }
 

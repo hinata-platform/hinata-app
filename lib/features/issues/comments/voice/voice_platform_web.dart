@@ -21,14 +21,19 @@ Future<({Uint8List bytes, String mime})> readRecordedAudio(
   String path,
   String fallbackMime,
 ) async {
-  final response = await web.window.fetch(path.toJS).toDart;
-  final buffer = await response.arrayBuffer().toDart;
-  final bytes = buffer.toDart.asUint8List();
-  final contentType = response.headers.get('content-type');
-  final mime = (contentType != null && contentType.isNotEmpty)
-      ? contentType
-      : fallbackMime;
-  return (bytes: bytes, mime: mime);
+  try {
+    final response = await web.window.fetch(path.toJS).toDart;
+    final buffer = await response.arrayBuffer().toDart;
+    final bytes = buffer.toDart.asUint8List();
+    final contentType = response.headers.get('content-type');
+    final mime = (contentType != null && contentType.isNotEmpty)
+        ? contentType
+        : fallbackMime;
+    return (bytes: bytes, mime: mime);
+  } finally {
+    // The bytes are ours now; the browser would keep the blob until reload.
+    web.URL.revokeObjectURL(path);
+  }
 }
 
 /// Web: wrap the downloaded audio bytes in a Blob object URL `just_audio` (which

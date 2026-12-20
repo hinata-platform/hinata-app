@@ -15,19 +15,23 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hinata/core/lexical/hinata_editor.dart';
 import 'package:hinata/features/issues/comments/composer_keyboard_gate.dart';
 import 'package:hinata/features/issues/comments/glass_comment_composer.dart';
+import 'package:hinata/features/issues/comments/voice/voice_recorder.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   late TextEditingController controller;
   late FocusNode fieldFocus;
   late FocusNode strangerFocus;
+  late bool voiceActive;
 
   setUp(() {
     controller = TextEditingController();
     fieldFocus = FocusNode();
     strangerFocus = FocusNode();
+    voiceActive = false;
   });
 
   tearDown(() {
@@ -45,7 +49,7 @@ void main() {
   }
 
   /// The sheet: some other field, and the composer in its bottom dock.
-  Widget host() => MaterialApp(
+  Widget host({VoiceRecorder Function()? recorder}) => MaterialApp(
     debugShowCheckedModeBanner: false,
     home: Scaffold(
       body: Column(
@@ -53,13 +57,18 @@ void main() {
           // Stands in for the sub-task / linked-issue / title inputs.
           TextField(focusNode: strangerFocus),
           const Spacer(),
-          ComposerKeyboardGate(
-            child: GlassCommentComposer(
-              controller: controller,
-              focusNode: fieldFocus,
-              onSubmitText: (_) {},
-              onSendVoice: (_) async => true,
-              onAttach: (_) {},
+          StatefulBuilder(
+            builder: (context, setState) => ComposerKeyboardGate(
+              keep: voiceActive,
+              child: GlassCommentComposer(
+                controller: controller,
+                focusNode: fieldFocus,
+                onSubmitText: (_) async => true,
+                onSendVoice: (_) async => true,
+                onVoiceActive: (active) => setState(() => voiceActive = active),
+                onAttach: (_) {},
+                recorder: recorder ?? VoiceRecorder.new,
+              ),
             ),
           ),
         ],
@@ -182,4 +191,75 @@ void main() {
 
     expect(composer, findsOneWidget);
   });
+
+  // Tapping the microphone takes the field away, and the keyboard closes over
+  // several frames. The dock used to read those as somebody else's keyboard
+  // and went away with the recording.
+  testWidgets('a recording started with the keyboard up survives it closing', (
+    tester,
+  ) async {
+    phone(tester);
+    final recorder = _FakeRecorder();
+    await tester.pumpWidget(host(recorder: () => recorder));
+    fieldFocus.requestFocus();
+    keyboard(tester, up: true);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(LucideIcons.mic));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pump();
+    expect(composer, findsOneWidget);
+    expect(recorder.disposed, isFalse);
+
+    keyboard(tester, up: false);
+    await tester.pump();
+    expect(find.byIcon(LucideIcons.trash2), findsOneWidget);
+    expect(recorder.disposed, isFalse);
+  });
+
+  testWidgets('a formatted draft survives a visit to another field', (
+    tester,
+  ) async {
+    phone(tester);
+    controller.text = 'Draft';
+    await tester.pumpWidget(host());
+    await openFormatting(tester);
+
+    strangerFocus.requestFocus();
+    keyboard(tester, up: true);
+    await tester.pumpAndSettle();
+    expect(composer, findsNothing);
+
+    strangerFocus.unfocus();
+    keyboard(tester, up: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(HinataEditor), findsOneWidget);
+  });
+}
+
+class _FakeRecorder implements VoiceRecorder {
+  bool disposed = false;
+
+  @override
+  bool get isRecording => !disposed;
+
+  @override
+  Stream<double> get liveAmplitude => const Stream.empty();
+
+  @override
+  Future<bool> hasPermission() async => true;
+
+  @override
+  Future<bool> start() async => true;
+
+  @override
+  Future<VoiceRecording?> stop() async => null;
+
+  @override
+  Future<void> cancel() async {}
+
+  @override
+  Future<void> dispose() async => disposed = true;
 }

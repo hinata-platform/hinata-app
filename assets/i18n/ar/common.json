@@ -589,7 +589,9 @@
       "discardRecording": "تجاهل التسجيل",
       "sendVoice": "إرسال الرسالة الصوتية",
       "retryVoice": "إرسال مرة أخرى",
-      "voiceNotSent": "لم تُرسل الرسالة الصوتية ({{time}})"
+      "voiceNotSent": "لم تُرسل الرسالة الصوتية ({{time}})",
+      "recording": "جارٍ التسجيل، {{time}}",
+      "stopRecording": "إيقاف التسجيل"
     },
     "moreReactions": "مزيد من التفاعلات",
     "voice": {

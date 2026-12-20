@@ -39,7 +39,7 @@ part 'comment_thread.voice.dart';
 const List<String> kQuickReactions = ['❤️', '👍', '😂', '😮', '😢', '🙏'];
 
 /// Glass for the reaction and message popovers: they float over the feed, so
-/// they take the near-solid [solidGlass] the composer wears.
+/// they take the near-solid [solidGlass].
 ///
 /// The call sites pin [GlassQuality.standard], as the composer does: the
 /// premium pipeline's captured texture corrupts on rotation.

@@ -589,7 +589,9 @@
       "discardRecording": "Удалить запись",
       "sendVoice": "Отправить голосовое сообщение",
       "retryVoice": "Отправить снова",
-      "voiceNotSent": "Голосовое сообщение ({{time}}) не отправлено"
+      "voiceNotSent": "Голосовое сообщение ({{time}}) не отправлено",
+      "recording": "Идёт запись, {{time}}",
+      "stopRecording": "Остановить запись"
     },
     "moreReactions": "Другие реакции",
     "voice": {

@@ -589,7 +589,9 @@
       "discardRecording": "録音を破棄",
       "sendVoice": "ボイスメッセージを送信",
       "retryVoice": "もう一度送信",
-      "voiceNotSent": "ボイスメッセージ（{{time}}）は送信されていません"
+      "voiceNotSent": "ボイスメッセージ（{{time}}）は送信されていません",
+      "recording": "録音中、{{time}}",
+      "stopRecording": "録音を停止"
     },
     "moreReactions": "その他のリアクション",
     "voice": {
