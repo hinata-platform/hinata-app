@@ -612,7 +612,7 @@ class _TopBarBackdrop extends StatelessWidget {
           children: [
             Positioned.fill(
               child: ProgressiveBlur(
-                maxSigma: dark ? 14 : 12,
+                maxSigma: edgeBlurSigma(dark: dark),
                 direction: ProgressiveBlurDirection.topToBottom,
                 backdropKey: blurKey,
               ),
@@ -1018,7 +1018,7 @@ class _BottomNavBackdrop extends StatelessWidget {
             bottom: 0,
             height: pillTop - kFloatingNavBarHeight / 2,
             child: ProgressiveBlur(
-              maxSigma: bottomEdgeBlurSigma(dark: dark),
+              maxSigma: edgeBlurSigma(dark: dark),
               direction: ProgressiveBlurDirection.bottomToTop,
               backdropKey: blurKey,
             ),

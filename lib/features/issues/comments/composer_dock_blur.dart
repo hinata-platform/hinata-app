@@ -35,7 +35,7 @@ class ComposerDockBlur extends StatelessWidget {
               width: double.infinity,
               height: padding.bottom + glass / 2,
               child: ProgressiveBlur(
-                maxSigma: bottomEdgeBlurSigma(dark: dark),
+                maxSigma: edgeBlurSigma(dark: dark),
                 direction: ProgressiveBlurDirection.bottomToTop,
               ),
             ),

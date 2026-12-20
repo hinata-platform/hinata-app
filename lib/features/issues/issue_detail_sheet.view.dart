@@ -3504,7 +3504,7 @@ class IssueDetailBodyState extends State<IssueDetailBody>
           Positioned.fill(
             child: IgnorePointer(
               child: ProgressiveBlur(
-                maxSigma: (dark ? 14.0 : 12.0) * g,
+                maxSigma: edgeBlurSigma(dark: dark) * g,
                 direction: ProgressiveBlurDirection.topToBottom,
               ),
             ),

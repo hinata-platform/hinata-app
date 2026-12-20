@@ -143,15 +143,13 @@ void main() {
     );
   });
 
-  testWidgets('the short nav strip blurs less than the tall bar', (
-    tester,
-  ) async {
+  testWidgets('the bar and the nav blur are equally strong', (tester) async {
     await pumpShell(tester, location: '/issues');
 
     final bar = tester.widget<ProgressiveBlur>(blur);
     final nav = tester.widget<ProgressiveBlur>(navBlur);
-    expect(nav.maxSigma, bottomEdgeBlurSigma(dark: false));
-    expect(nav.maxSigma, lessThan(bar.maxSigma));
+    expect(bar.maxSigma, edgeBlurSigma(dark: false));
+    expect(nav.maxSigma, bar.maxSigma);
   });
 
   testWidgets('the bar and the nav blur share one copy of the screen', (
