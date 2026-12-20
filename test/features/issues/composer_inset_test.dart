@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/features/issues/comments/glass_comment_composer.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The comment field sits close to the edges of its pill: 16 on each side,
-/// not the 28 it once had, which left the text floating in empty glass.
+/// The comment text starts 16 inside its pill, not the 28 it once had, which
+/// left it floating in empty glass.
 void main() {
   for (final width in [390.0, 1280.0]) {
     testWidgets('the comment text starts 16 inside its pill at $width wide', (
@@ -45,7 +46,15 @@ void main() {
       );
 
       expect(text.left - pill.left, 16);
-      expect(pill.right - text.right, 16);
+      // The microphone sits in the pill; the text runs up to it.
+      final mic = tester.getRect(
+        find.ancestor(
+          of: find.byIcon(LucideIcons.mic),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(pill.right, mic.right);
+      expect(text.right, lessThanOrEqualTo(mic.left));
     });
   }
 }

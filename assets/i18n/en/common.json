@@ -589,7 +589,9 @@
       "discardRecording": "Discard recording",
       "sendVoice": "Send voice message",
       "retryVoice": "Send again",
-      "voiceNotSent": "Voice message ({{time}}) not sent"
+      "voiceNotSent": "Voice message ({{time}}) not sent",
+      "recording": "Recording, {{time}}",
+      "stopRecording": "Stop recording"
     },
     "moreReactions": "More reactions",
     "voice": {

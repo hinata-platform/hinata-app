@@ -589,7 +589,9 @@
       "discardRecording": "रिकॉर्डिंग हटाएँ",
       "sendVoice": "वॉइस संदेश भेजें",
       "retryVoice": "फिर से भेजें",
-      "voiceNotSent": "वॉइस संदेश ({{time}}) नहीं भेजा गया"
+      "voiceNotSent": "वॉइस संदेश ({{time}}) नहीं भेजा गया",
+      "recording": "रिकॉर्डिंग जारी है, {{time}}",
+      "stopRecording": "रिकॉर्डिंग रोकें"
     },
     "moreReactions": "और प्रतिक्रियाएँ",
     "voice": {

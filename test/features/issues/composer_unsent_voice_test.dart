@@ -40,11 +40,14 @@ void main() {
       ),
     );
 
+    // Each state fades in, and a screen reader meets it once it has.
+    const fade = Duration(milliseconds: 600);
     await tester.tap(find.bySemanticsLabel('comments.composer.record'));
     await tester.pump();
+    await tester.pump(fade);
     await tester.tap(find.bySemanticsLabel('comments.composer.sendVoice'));
     await tester.pump();
-    await tester.pump();
+    await tester.pump(fade);
 
     expect(sent, hasLength(1));
     expect(find.text('comments.composer.voiceNotSent'), findsOneWidget);
@@ -52,7 +55,7 @@ void main() {
     answer = true;
     await tester.tap(find.bySemanticsLabel('comments.composer.retryVoice'));
     await tester.pump();
-    await tester.pump();
+    await tester.pump(fade);
 
     expect(sent, hasLength(2));
     expect(identical(sent.first, sent.last), isTrue);

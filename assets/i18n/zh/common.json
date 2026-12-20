@@ -589,7 +589,9 @@
       "discardRecording": "放弃录音",
       "sendVoice": "发送语音消息",
       "retryVoice": "重新发送",
-      "voiceNotSent": "语音消息（{{time}}）未发送"
+      "voiceNotSent": "语音消息（{{time}}）未发送",
+      "recording": "正在录音，{{time}}",
+      "stopRecording": "停止录音"
     },
     "moreReactions": "更多表情回应",
     "voice": {

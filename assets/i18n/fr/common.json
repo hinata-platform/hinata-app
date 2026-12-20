@@ -589,7 +589,9 @@
       "discardRecording": "Supprimer l’enregistrement",
       "sendVoice": "Envoyer le message vocal",
       "retryVoice": "Renvoyer",
-      "voiceNotSent": "Message vocal ({{time}}) non envoyé"
+      "voiceNotSent": "Message vocal ({{time}}) non envoyé",
+      "recording": "Enregistrement en cours, {{time}}",
+      "stopRecording": "Arrêter l’enregistrement"
     },
     "moreReactions": "Plus de réactions",
     "voice": {
