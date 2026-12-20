@@ -1018,7 +1018,7 @@ class _BottomNavBackdrop extends StatelessWidget {
             bottom: 0,
             height: pillTop - kFloatingNavBarHeight / 2,
             child: ProgressiveBlur(
-              maxSigma: dark ? 14 : 12,
+              maxSigma: bottomEdgeBlurSigma(dark: dark),
               direction: ProgressiveBlurDirection.bottomToTop,
               backdropKey: blurKey,
             ),

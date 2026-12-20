@@ -16,6 +16,7 @@ import 'package:hinata/core/blocs/timer_cubit.dart';
 import 'package:hinata/core/blocs/tint_cubit.dart';
 import 'package:hinata/core/repositories/notification_repository.dart';
 import 'package:hinata/core/repositories/time_repository.dart';
+import 'package:hinata/core/widgets/edge_blur.dart';
 import 'package:hinata/features/shell/app_shell.dart';
 import 'package:hinata/features/shell/floating_nav.dart';
 import 'package:hinata/features/shell/page_chrome.dart';
@@ -140,6 +141,17 @@ void main() {
         epsilon: 0.5,
       ),
     );
+  });
+
+  testWidgets('the short nav strip blurs less than the tall bar', (
+    tester,
+  ) async {
+    await pumpShell(tester, location: '/issues');
+
+    final bar = tester.widget<ProgressiveBlur>(blur);
+    final nav = tester.widget<ProgressiveBlur>(navBlur);
+    expect(nav.maxSigma, bottomEdgeBlurSigma(dark: false));
+    expect(nav.maxSigma, lessThan(bar.maxSigma));
   });
 
   testWidgets('the bar and the nav blur share one copy of the screen', (

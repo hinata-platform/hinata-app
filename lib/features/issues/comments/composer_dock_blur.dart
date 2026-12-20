@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show ProgressiveBlur, ProgressiveBlurDirection;
 
+import '../../../core/widgets/edge_blur.dart';
+
 /// The blur behind the docked comment composer: from the dock's bottom edge up
 /// to the middle of the glass, heaviest at the bottom and sharp at the glass's
 /// centre line.
@@ -33,7 +35,7 @@ class ComposerDockBlur extends StatelessWidget {
               width: double.infinity,
               height: padding.bottom + glass / 2,
               child: ProgressiveBlur(
-                maxSigma: dark ? 14 : 12,
+                maxSigma: bottomEdgeBlurSigma(dark: dark),
                 direction: ProgressiveBlurDirection.bottomToTop,
               ),
             ),
