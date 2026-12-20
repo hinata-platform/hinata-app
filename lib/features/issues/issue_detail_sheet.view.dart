@@ -3649,11 +3649,12 @@ class IssueDetailBodyState extends State<IssueDetailBody>
   /// The docked composer chrome wrapping the glass composer, bottom-anchored
   /// at the modal edge, so the inline format editor grows *upward* in place.
   ///
-  /// Full width ([column] false), the glass floats straight over the feed, with
-  /// neither a blur nor a fade behind it. In the left column of the 2-column
-  /// view ([column] true), where only the selection toolbar docks, a bottom-up
-  /// fade into the translucent modal surface sits behind it, whose tapered
-  /// sides hide the column's edges.
+  /// Full width ([column] false), the feed dissolves behind it through a
+  /// progressive blur from the dock's bottom edge up to the middle of [child]:
+  /// heaviest at the bottom, sharp at the glass's centre line. In the left
+  /// column of the 2-column view ([column] true), where only the selection
+  /// toolbar docks, a bottom-up fade into the translucent modal surface sits
+  /// behind it, whose tapered sides hide the column's edges.
   Widget _composerDock({
     required bool deviceSafeArea,
     required Widget child,
@@ -3670,13 +3671,21 @@ class IssueDetailBodyState extends State<IssueDetailBody>
                 : MediaQuery.viewPaddingOf(context).bottom)
           : 12,
     );
-    if (!column) return Padding(padding: padding, child: child);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    if (!column) {
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: ComposerDockBlur(padding: padding, dark: dark),
+          ),
+          Padding(padding: padding, child: child),
+        ],
+      );
+    }
     // Fade INTO the *translucent* modal surface (glassWoltSurface floats content
     // on `canvas @ 0.88/0.84`), not full-opacity canvas — else it reads as a
     // lighter, hard-edged box instead of a seamless dissolve.
-    final wash = _panelWashAlpha(
-      Theme.of(context).brightness == Brightness.dark,
-    );
+    final wash = _panelWashAlpha(dark);
     return Stack(
       children: [
         Positioned.fill(
