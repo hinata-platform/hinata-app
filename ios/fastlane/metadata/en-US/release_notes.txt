@@ -1,6 +1,6 @@
-• On wider screens the comment field sits right above the comments, and M starts a new comment
-• The history shows who changed what and when, with the old and the new value
-• On wider screens, Settings open from your profile picture
-• Without a password, confirm a new email address by signing in again with your social account
-• Lighter scrolling on small screens, and even glass edges on every display
+• New comment bar: one clear glass capsule for text, voice messages and formatting
+• Listen to a voice message before you send it, or discard it
+• Open tickets scroll and type more smoothly on small screens
+• Content fades softly under the navigation and the comment bar
+• Better with large text, screen readers and reduced motion
 • Smaller fixes and improvements

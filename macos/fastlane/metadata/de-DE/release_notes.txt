@@ -1,6 +1,6 @@
-• Auf breiten Bildschirmen steht das Kommentarfeld direkt über den Kommentaren, M startet einen neuen
-• Der Verlauf zeigt, wer was wann geändert hat, mit altem und neuem Wert
-• Auf breiten Bildschirmen öffnen die Einstellungen über dein Profilbild
-• Ohne Passwort bestätigst du eine neue E-Mail-Adresse mit erneuter Social-Anmeldung
-• Sparsameres Scrollen auf kleinen Bildschirmen, gleichmäßige Glaskanten
+• Neue Kommentarleiste: eine klare Glaskapsel für Text, Sprachnachrichten und Formatierung
+• Sprachnachrichten vor dem Senden anhören oder verwerfen
+• Offene Tickets scrollen und tippen sich flüssiger auf kleinen Bildschirmen
+• Inhalte laufen weich unter Navigation und Kommentarleiste aus
+• Besser mit großer Schrift, Screenreadern und reduzierter Bewegung
 • Kleinere Korrekturen und Verbesserungen
