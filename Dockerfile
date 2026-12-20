@@ -30,6 +30,26 @@ RUN flutter pub get
 # class of canvas/UI rendering glitches vs. the CanvasKit JS build.
 RUN flutter build web --wasm --release
 
+# ---- busybox, built from Alpine's own recipe ----
+# aports 3.24-stable, its test suite included. Alpine has published 1.37.0-r35
+# for x86_64 only so far, the ARM64 package is still r32. Drop this stage and
+# the mount below once Alpine 3.24 ships r35 or later for aarch64.
+FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS busybox
+RUN apk update && apk upgrade && apk add alpine-sdk && adduser -D -G abuild build
+USER build
+WORKDIR /home/build
+RUN abuild-keygen -a -n -q \
+ && mkdir keys && find . -path ./keys -prune -o -name '*.rsa.pub' -exec cp {} keys/ \;
+USER root
+RUN cp keys/*.rsa.pub /etc/apk/keys/
+USER build
+RUN git init -q aports && cd aports \
+ && git remote add origin https://github.com/alpinelinux/aports.git \
+ && git sparse-checkout set main/busybox \
+ && git fetch -q --depth 1 --filter=blob:none origin 6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c \
+ && git checkout -q FETCH_HEAD \
+ && cd main/busybox && REPODEST=/home/build/packages abuild -r
+
 # ---- Platform runtime (k3s on the Mac mini): build with `--target platform` ----
 # Unprivileged nginx on port 8080 with a read-only root filesystem. The two
 # files written at start (config.js and the Connect-challenge include) live in
@@ -37,11 +57,12 @@ RUN flutter build web --wasm --release
 # below stays the default target, so existing Compose deployments are unaffected.
 FROM docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS platform
 USER root
-# busybox comes from edge until Alpine 3.24 ships the fixed busybox
-# (3.24 is at 1.37.0-r32, the fix is r33). Drop that line once 3.24 has it.
-RUN apk upgrade --no-cache \
- && apk add --no-cache --upgrade --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
-    busybox busybox-binsh ssl_client
+# apk takes the highest version on offer, so a newer package from Alpine wins
+# over the one built above.
+RUN --mount=type=bind,from=busybox,source=/home/build,target=/mnt/busybox \
+    cp /mnt/busybox/keys/*.rsa.pub /etc/apk/keys/ \
+ && apk upgrade --no-cache --repository /mnt/busybox/packages/main \
+ && (cd /mnt/busybox/keys && for key in *.rsa.pub; do rm "/etc/apk/keys/$key"; done)
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 RUN sed -i -e 's/listen       80;/listen       8080;/' -e '/listen       \[::\]:80;/d' /etc/nginx/conf.d/default.conf \
  && grep -q 'listen       8080;' /etc/nginx/conf.d/default.conf
@@ -56,6 +77,12 @@ EXPOSE 8080
 
 # ---- Runtime stage: serve the static build via nginx ----
 FROM nginx:1.30-alpine
+# apk takes the highest version on offer, so a newer package from Alpine wins
+# over the one built above.
+RUN --mount=type=bind,from=busybox,source=/home/build,target=/mnt/busybox \
+    cp /mnt/busybox/keys/*.rsa.pub /etc/apk/keys/ \
+ && apk upgrade --no-cache --repository /mnt/busybox/packages/main \
+ && (cd /mnt/busybox/keys && for key in *.rsa.pub; do rm "/etc/apk/keys/$key"; done)
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build/web /usr/share/nginx/html
 # Deep-link association files (Option B). Served from the web root so
