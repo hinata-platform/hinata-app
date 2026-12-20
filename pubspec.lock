@@ -1311,8 +1311,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v1.31.0-hinata.1"
-      resolved-ref: c9c67b564a6b4fdc510ab263a11a2ccacb0a3901
+      ref: "v1.31.0-hinata.2"
+      resolved-ref: "742c1dd0bfbd4a44c12955a84a1573aacd04783b"
       url: "https://github.com/hinata-platform/liquid_glass_widgets.git"
     source: git
     version: "1.31.0"
