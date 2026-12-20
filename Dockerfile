@@ -28,7 +28,13 @@ COPY . .
 RUN flutter pub get
 # WasmGC build (ships a JS fallback bundle for browsers without WasmGC). Fixes a
 # class of canvas/UI rendering glitches vs. the CanvasKit JS build.
-RUN flutter build web --wasm --release
+#
+# Nothing on the page may load from a third party: --no-web-resources-cdn ships
+# the engine (CanvasKit/skwasm) with the build instead of from www.gstatic.com,
+# and the engine's fallback fonts are mirrored next to it, where
+# web/flutter_bootstrap.js points the engine.
+RUN flutter build web --wasm --release --no-web-resources-cdn \
+ && deploy/mirror-font-fallbacks.sh /sdks/flutter build/web
 
 # ---- busybox, built from Alpine's own recipe ----
 # aports 3.24-stable, its test suite included. Alpine has published 1.37.0-r35

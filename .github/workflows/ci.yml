@@ -107,7 +107,9 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build web --release
+      # Same self-hosted engine and fallback fonts as the image (Dockerfile).
+      - run: flutter build web --release --no-web-resources-cdn
+      - run: deploy/mirror-font-fallbacks.sh "$FLUTTER_ROOT" build/web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hinata-web
