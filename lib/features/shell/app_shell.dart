@@ -29,6 +29,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/edge_blur.dart';
 import '../../core/widgets/ambient_background.dart';
 import '../../core/widgets/progress_ring_glyph.dart';
+import '../../core/widgets/sheet_backdrop.dart';
 import '../../core/branding/org_logo.dart';
 import '../../core/widgets/hex_mark.dart';
 import '../../core/widgets/honeycomb_background.dart';
@@ -179,12 +180,14 @@ class _AppShellState extends State<AppShell> {
                 final immersive =
                     size == LayoutSize.compact && _isImmersive(location);
                 return size == LayoutSize.compact
-                    ? _CompactShell(
-                        location: location,
-                        immersive: immersive,
-                        advancedTime: advancedTime,
-                        shiftPlanning: shiftPlanning,
-                        child: content,
+                    ? SheetBackdrop(
+                        child: _CompactShell(
+                          location: location,
+                          immersive: immersive,
+                          advancedTime: advancedTime,
+                          shiftPlanning: shiftPlanning,
+                          child: content,
+                        ),
                       )
                     : _WideShell(
                         location: location,

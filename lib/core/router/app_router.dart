@@ -66,6 +66,7 @@ import '../blocs/auth_bloc.dart';
 import '../models/core_models.dart' show AuthUser;
 import '../models/time_share_models.dart' show TimeShareBox;
 import '../storage/app_storage.dart';
+import '../widgets/sheet_backdrop.dart';
 import 'board_routes.dart';
 import 'linked_target.dart';
 import 'shift_routes.dart';
@@ -296,6 +297,7 @@ GoRouter buildRouter({
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
+    observers: [sheetBackdrop],
     initialLocation: storage.screenshotRoute ?? '/dashboard',
     refreshListenable: _MergedRefresh([appConfig.stream, auth.stream]),
     redirect: (context, routerState) => bootGate.redirect(
