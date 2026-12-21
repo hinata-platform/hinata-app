@@ -145,31 +145,6 @@ class _NotificationBellState extends State<_NotificationBellBody> {
               ? const Positioned(top: 7, right: 8, child: _UnreadDot())
               : null,
         );
-        Widget buildNativeButton(VoidCallback toggle) => GlassButton(
-          icon: const Icon(LucideIcons.bell),
-          label: context.t('nav.notifications'),
-          onTap: toggle,
-          width: 42,
-          height: 42,
-          iconSize: 18,
-          useOwnLayer: true,
-          settings: navGlass(widget.dark),
-          iconColor: widget.dark ? AppColors.inkDark : AppColors.ink,
-          glowColor: AppColors.accent,
-
-          // Keep the tactile press-scale but damp the liquid drag-follow so the
-          // isolated button doesn't over-stretch on tap.
-          stretch: 0.15,
-        );
-        Widget buildMobileTrigger(VoidCallback toggle) => Tooltip(
-          message: context.t('nav.notifications'),
-          child: Badge(
-            backgroundColor: AppColors.accent,
-            smallSize: 10.5,
-            isLabelVisible: showDot,
-            child: buildNativeButton(toggle),
-          ),
-        );
         // Bell + settings as one capsule. The whole capsule is the popover's
         // trigger shape, so the panel grows out of the group (as a grouped
         // bar button's menu does on iOS 26); only the bell slot opens it.
@@ -266,8 +241,6 @@ class _NotificationBellState extends State<_NotificationBellBody> {
           // wide shell's plain icon button is what belongs there.
           triggerBuilder: (context, toggle) => onSettings != null
               ? buildGroupedTrigger(toggle)
-              : isNativeApp && context.isCompact
-              ? buildMobileTrigger(toggle)
               : buildTrigger(toggle),
           contentBuilder: (context, close) => _NotifPopoverCard(
             items: items,
