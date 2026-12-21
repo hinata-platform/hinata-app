@@ -768,7 +768,6 @@ class ShellTopActions extends StatelessWidget {
         ],
         _NotificationBell(
           active: location.startsWith('/notifications'),
-          frosted: true,
           dark: dark,
           onSettings: () => context.go('/settings'),
           settingsActive: location.startsWith('/settings'),
@@ -907,18 +906,15 @@ class _FrostedSurface extends StatelessWidget {
 }
 
 /// 40×40 frosted circular button — the iOS-26 standalone glass control used for
-/// the top-bar back affordance and each trailing action (notifications ·
-/// settings). Same no-own-blur frosted treatment as [_FrostedSurface]. When
-/// [active] it fills with a translucent honey-amber tint and the glyph adopts
-/// the accent colour; [overlay] paints an extra badge (e.g. the unread dot)
-/// above the icon.
+/// the top-bar back affordance and the page actions. Same no-own-blur frosted
+/// treatment as [_FrostedSurface]. When [active] it fills with a translucent
+/// honey-amber tint and the glyph adopts the accent colour.
 class _FrostedCircleButton extends StatelessWidget {
   const _FrostedCircleButton({
     required this.icon,
     required this.onTap,
     this.tooltip,
     this.active = false,
-    this.overlay,
     this.glyph,
   });
 
@@ -929,9 +925,6 @@ class _FrostedCircleButton extends StatelessWidget {
   final VoidCallback onTap;
   final String? tooltip;
   final bool active;
-
-  /// Optional badge (e.g. the unread dot) painted above the icon.
-  final Widget? overlay;
 
   @override
   Widget build(BuildContext context) {
@@ -972,7 +965,6 @@ class _FrostedCircleButton extends StatelessWidget {
                   ),
                   child: glyph ?? Icon(icon),
                 ),
-                ?overlay,
               ],
             ),
           ),

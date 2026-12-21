@@ -147,96 +147,101 @@ class _RepoItem extends StatelessWidget {
         color: selected ? AppColors.accentSoft : Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-            child: Row(
-              children: [
-                ExcludeSemantics(
-                  child: Icon(
-                    connected
-                        ? LucideIcons.link
-                        : selected
-                        ? LucideIcons.circleCheck
-                        : LucideIcons.circle,
-                    size: 20,
-                    color: connected
-                        ? AppColors.inkFaint
-                        : selected
-                        ? AppColors.accentInk
-                        : AppColors.hairline,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 50),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Icon(
+                      connected
+                          ? LucideIcons.link
+                          : selected
+                          ? LucideIcons.circleCheck
+                          : LucideIcons.circle,
+                      size: 20,
+                      color: connected
+                          ? AppColors.inkFaint
+                          : selected
+                          ? AppColors.accentInk
+                          : AppColors.hairline,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${owner.name}/',
-                              style: TextStyle(
-                                color: AppColors.inkFaint,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            TextSpan(text: repo.name),
-                          ],
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: AppType.label,
-                          fontWeight: FontWeight.w600,
-                          color: connected ? AppColors.inkSoft : AppColors.ink,
-                        ),
-                      ),
-                      if (meta.isNotEmpty)
-                        Row(
-                          children: [
-                            if (repo.langColor != null) ...[
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: _hexColor(repo.langColor!),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                            ],
-                            Flexible(
-                              child: Text(
-                                meta,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${owner.name}/',
                                 style: TextStyle(
-                                  fontSize: AppType.caption,
                                   color: AppColors.inkFaint,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                            ),
-                          ],
+                              TextSpan(text: repo.name),
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppType.label,
+                            fontWeight: FontWeight.w600,
+                            color: connected
+                                ? AppColors.inkSoft
+                                : AppColors.ink,
+                          ),
                         ),
-                    ],
+                        if (meta.isNotEmpty)
+                          Row(
+                            children: [
+                              if (repo.langColor != null) ...[
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: _hexColor(repo.langColor!),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  meta,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: AppType.caption,
+                                    color: AppColors.inkFaint,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  connected
-                      ? context.t('git.connect.alreadyConnected')
-                      : repo.isPrivate
-                      ? context.t('git.connect.private')
-                      : context.t('git.connect.public'),
-                  style: TextStyle(
-                    fontSize: AppType.caption,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.inkFaint,
+                  const SizedBox(width: 8),
+                  Text(
+                    connected
+                        ? context.t('git.connect.alreadyConnected')
+                        : repo.isPrivate
+                        ? context.t('git.connect.private')
+                        : context.t('git.connect.public'),
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.inkFaint,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

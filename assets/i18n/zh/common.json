@@ -5107,7 +5107,6 @@
       "searchHint": "搜索{{unit}}…",
       "noMatches": "没有与“{{query}}”匹配的{{unit}}。",
       "tokenIntro": "适用于自建的 GitLab / GitHub Enterprise / Bitbucket Data Center。请创建一个带 api / repo 权限的个人访问令牌并粘贴到下方。令牌会加密存储，且仅在服务端使用。",
-      "repoUrlLabel": "仓库 URL",
       "accessTokenLabel": "访问令牌",
       "useOauthInstead": "改用 OAuth",
       "useUrlToken": "使用 URL 与令牌",

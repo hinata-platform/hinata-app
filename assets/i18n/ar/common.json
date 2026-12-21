@@ -5107,7 +5107,6 @@
       "searchHint": "ابحث في {{unit}}…",
       "noMatches": "لا يطابق أي {{unit}} «{{query}}».",
       "tokenIntro": "لـ GitLab المُدار ذاتيًا وGitHub Enterprise وBitbucket Data Center. ولّد رمز وصول شخصيًا بنطاق api أو repo والصقه أدناه. يُخزَّن الرمز مشفّرًا ويُستخدم على الخادم فقط.",
-      "repoUrlLabel": "عنوان المستودع",
       "accessTokenLabel": "رمز الوصول",
       "useOauthInstead": "استخدم OAuth بدلًا من ذلك",
       "useUrlToken": "استخدم العنوان والرمز",

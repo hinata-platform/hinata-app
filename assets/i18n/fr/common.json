@@ -5107,7 +5107,6 @@
       "searchHint": "Rechercher {{unit}}…",
       "noMatches": "Aucun {{unit}} ne correspond à « {{query}} ».",
       "tokenIntro": "Pour GitLab autogéré, GitHub Enterprise ou Bitbucket Data Center. Générez un jeton d'accès personnel avec la portée api / repo et collez-le ci-dessous. Le jeton est stocké chiffré et n'est utilisé que côté serveur.",
-      "repoUrlLabel": "URL du dépôt",
       "accessTokenLabel": "Jeton d'accès",
       "useOauthInstead": "Utiliser OAuth à la place",
       "useUrlToken": "Utiliser une URL et un jeton",

@@ -5107,7 +5107,6 @@
       "searchHint": "Поиск: {{unit}}…",
       "noMatches": "{{unit}}: ничего не найдено по запросу «{{query}}».",
       "tokenIntro": "Для GitLab / GitHub Enterprise / Bitbucket Data Center на своём сервере. Создайте персональный токен доступа с областью api или repo и вставьте его ниже. Токен хранится в зашифрованном виде и используется только на сервере.",
-      "repoUrlLabel": "Адрес репозитория",
       "accessTokenLabel": "Токен доступа",
       "useOauthInstead": "Использовать OAuth",
       "useUrlToken": "Использовать адрес и токен",

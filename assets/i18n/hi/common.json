@@ -5107,7 +5107,6 @@
       "searchHint": "{{unit}} खोजें…",
       "noMatches": "“{{query}}” से मेल खाने वाला कोई {{unit}} नहीं मिला।",
       "tokenIntro": "स्वयं-होस्ट किए गए GitLab / GitHub Enterprise / Bitbucket Data Center के लिए। api / repo स्कोप वाला एक व्यक्तिगत एक्सेस टोकन बनाएँ और उसे नीचे पेस्ट करें। टोकन एन्क्रिप्टेड रूप में सहेजा जाता है और केवल सर्वर पर ही उपयोग होता है।",
-      "repoUrlLabel": "रिपॉज़िटरी URL",
       "accessTokenLabel": "एक्सेस टोकन",
       "useOauthInstead": "इसके बजाय OAuth उपयोग करें",
       "useUrlToken": "URL और टोकन उपयोग करें",

@@ -8,12 +8,10 @@ class _NotificationBell extends StatelessWidget {
   const _NotificationBell({
     required this.active,
     this.dark = false,
-    this.frosted = false,
     this.onSettings,
     this.settingsActive = false,
   });
 
-  final bool frosted;
   final bool active;
 
   /// When set, the bell shares one glass capsule with a settings button that
@@ -24,8 +22,7 @@ class _NotificationBell extends StatelessWidget {
   /// Whether the settings page is the current one (tints its glyph).
   final bool settingsActive;
 
-  /// When true the trigger is a standalone iOS-26 [_FrostedCircleButton]
-  /// (mobile top bar); otherwise the desktop ghost [_TopIconButton].
+  /// Whether the bar behind the trigger is dark (tints the glass and glyphs).
   final bool dark;
 
   /// The bell preview is capped at 5 entries — full history lives on the
@@ -41,7 +38,6 @@ class _NotificationBell extends StatelessWidget {
     child: _NotificationBellBody(
       active: active,
       dark: dark,
-      frosted: frosted,
       onSettings: onSettings,
       settingsActive: settingsActive,
     ),
@@ -52,12 +48,10 @@ class _NotificationBellBody extends StatefulWidget {
   const _NotificationBellBody({
     required this.active,
     required this.dark,
-    required this.frosted,
     required this.onSettings,
     required this.settingsActive,
   });
 
-  final bool frosted;
   final bool active;
   final bool dark;
   final VoidCallback? onSettings;
@@ -142,25 +136,15 @@ class _NotificationBellState extends State<_NotificationBellBody> {
         final glassFill = tokens.glassFill.withValues(
           alpha: (tokens.glassFill.a + 0.22).clamp(0.0, 0.92),
         );
-        Widget buildTrigger(VoidCallback toggle) => widget.frosted
-            ? _FrostedCircleButton(
-                icon: LucideIcons.bell,
-                tooltip: context.t('nav.notifications'),
-                active: widget.active || _open,
-                onTap: toggle,
-                overlay: showDot
-                    ? const Positioned(top: 8, right: 9, child: _UnreadDot())
-                    : null,
-              )
-            : _TopIconButton(
-                icon: LucideIcons.bell,
-                tooltip: context.t('nav.notifications'),
-                active: widget.active || _open,
-                onTap: toggle,
-                child: showDot
-                    ? const Positioned(top: 7, right: 8, child: _UnreadDot())
-                    : null,
-              );
+        Widget buildTrigger(VoidCallback toggle) => _TopIconButton(
+          icon: LucideIcons.bell,
+          tooltip: context.t('nav.notifications'),
+          active: widget.active || _open,
+          onTap: toggle,
+          child: showDot
+              ? const Positioned(top: 7, right: 8, child: _UnreadDot())
+              : null,
+        );
         Widget buildNativeButton(VoidCallback toggle) => GlassButton(
           icon: const Icon(LucideIcons.bell),
           label: context.t('nav.notifications'),

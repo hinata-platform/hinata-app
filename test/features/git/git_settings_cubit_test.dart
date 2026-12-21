@@ -101,7 +101,10 @@ void main() {
       #repos: ['r1', 'r2'],
       #state: 's1',
     });
-    expect(git.calls[1].namedArguments, {#repoUrls: ['u'], #token: 't'});
+    expect(git.calls[1].namedArguments, {
+      #repoUrls: ['u'],
+      #token: 't',
+    });
     expect(git.calls[2].namedArguments, {#repoId: 'r1'});
     expect(git.calls[3].namedArguments, {#repoId: 'r1'});
     expect(git.calls[4].positionalArguments, ['p1', same(automation)]);
