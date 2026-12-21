@@ -1143,138 +1143,138 @@ packages:
     dependency: transitive
     description:
       name: lexical_code
-      sha256: "06d320cce16232c1999e375e80668a4917ac2eb408a17c2ed8b0ba71aa856e31"
+      sha256: f90de7b43a7da51d486d8c7e798df571e5a05e9bca9b84100da1c8c645a598c1
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lexical_core:
     dependency: transitive
     description:
       name: lexical_core
-      sha256: "495102eca02e10cfe017b575f5f7017b4e86686d1e4c6908191ca7a0e7c54849"
+      sha256: "94f6e5ee991667ec5687921827e3044762decc22579dd92d2e60377d5abb3288"
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.0"
+    version: "1.12.0"
   lexical_editor_flutter:
     dependency: "direct main"
     description:
       name: lexical_editor_flutter
-      sha256: "1df5f09676970f6ebbe7c25895fbffe0c48998072f8271c58fe322aeeecc17c7"
+      sha256: b4d13083cb14d91c61f2ae92d33b4aa11094966a61e5c633c943d1f52987e48d
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.2"
+    version: "1.12.0"
   lexical_embed:
     dependency: transitive
     description:
       name: lexical_embed
-      sha256: a9c51a7346a4735013e85aa438780c9e5a687506f6125497e633544b4c8922eb
+      sha256: "8433dbf4ac4c8a863281d621bebb62fd96436a7549b1cefb9124dc51ef1d730b"
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lexical_flutter:
     dependency: transitive
     description:
       name: lexical_flutter
-      sha256: cb2e724ec3679b4f9811904d1455691ca043497c6ee3ac4f24b0f9a39a625bc1
+      sha256: b27ff78af9112e09c8b33915526557cc5f1cb1facd41340e3e93d48420598fa9
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.2"
+    version: "1.12.1"
   lexical_hashtag:
     dependency: transitive
     description:
       name: lexical_hashtag
-      sha256: "600e371d0feaa5db66baa0c2f8a9c5f328966e504929074e808051cee2b82b79"
+      sha256: "2763a629f0e84ce8402ec63b4d1177fbfe891312cbf8c420de26bea078aff389"
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lexical_history:
     dependency: transitive
     description:
       name: lexical_history
-      sha256: f6563063523533879bd1aca420ed42fc55ee9d884510b84f79803d0d4b90959a
+      sha256: "59b88bdd5aeb10b088c7dccc109e49b77c8dcad228829d294b6fc5fa0bed693f"
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.5"
+    version: "1.12.0"
   lexical_image:
     dependency: transitive
     description:
       name: lexical_image
-      sha256: "115951e87c1d8d1ff6188d855fdabce4c4201a37567de94db698b6254bbdb07a"
+      sha256: "6d021abaa7d06ebbbc553fec999c35b27a557cf39ee9ebe34e63bf0e3c58aa61"
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.0"
+    version: "1.12.0"
   lexical_layout:
     dependency: transitive
     description:
       name: lexical_layout
-      sha256: "2fa5de87da8bbf4834cea1737433adbb9b68c182312f789e38c15b14a164ad22"
+      sha256: "609095dfec0753e7521b355b7003f4166aa9d3213251b02cf2b9c8588dd6ced5"
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.0"
+    version: "1.12.0"
   lexical_link:
     dependency: transitive
     description:
       name: lexical_link
-      sha256: cfa82fe626a7c05aea7e8ab8d319663a173dc8f982c1c01ff2488174b204e456
+      sha256: "935d19ef5431df93b5f468e04b206d046785758da3925ccf0ab37deb1f45d803"
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.7"
+    version: "1.12.0"
   lexical_list:
     dependency: transitive
     description:
       name: lexical_list
-      sha256: "29745feb5eb32aa72693cc74b9d25903995a08f27b6e8555a704fcd4aca0bddf"
+      sha256: "81a004321c6bf95e9d46778bef23520ba1d360ff42665b1d519dac6263805246"
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lexical_mark:
     dependency: transitive
     description:
       name: lexical_mark
-      sha256: "735e6e6f6ff77aab2213aee004dafb9993bf21a78434280c707baa4cc339044c"
+      sha256: be2a04b04c6555823b97670897a7b1f9fb77bcfe9a405f3e4d7a0380a442aec1
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lexical_markdown:
     dependency: "direct main"
     description:
       name: lexical_markdown
-      sha256: aa037b81f0a8dedb62ba501d39f062db3ecd8a597276d892c01ab943dd888578
+      sha256: "74c34ba6956c147a77a52be184ebea42b6d71f5a60bcce1758bd6a5b6f82f45d"
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.0"
+    version: "1.12.0"
   lexical_mention:
     dependency: transitive
     description:
       name: lexical_mention
-      sha256: "07e6e1d365e96b037055ecf6c8dfa16cf1fffed9bb4f1a57ea9d5191ed225423"
+      sha256: b16f2a565d10e50ab55d9d32c911ac89cf0f6826d3676965f4a62b92846e3326
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lexical_mention_flutter:
     dependency: transitive
     description:
       name: lexical_mention_flutter
-      sha256: b46bbf71e0594942fa2c894d18e633a86ace02eb5d780a25bfcb48c368cb719f
+      sha256: "4294a4bdb560a22591b6a9369d54f04cb30b6a230ea59159673699892942db81"
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lexical_rich_text:
     dependency: transitive
     description:
       name: lexical_rich_text
-      sha256: c9f4e704a9c28a409ba9ffcfa3d18b261f8f991555da20fbb95a93178477c5a4
+      sha256: "2bbed4f1ad01abfe5199af9b2091495fa279184ff688307e84f96d3229dc3be0"
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lexical_table:
     dependency: transitive
     description:
       name: lexical_table
-      sha256: d50ac39720f1c654bdde0bd16557a5a3dca0eafc0c57c42626b1a85b03c37a26
+      sha256: "36ec3132a12da14f8a79613f32d2a67f1e87f87fd9bf509ab1b4d2c61a8959cb"
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.4"
+    version: "1.12.0"
   lints:
     dependency: transitive
     description:
