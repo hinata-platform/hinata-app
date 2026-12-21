@@ -43,7 +43,9 @@ const double _kShortcutBar = 110;
 ///
 /// Left out on purpose: a finger that rested before it moved (a long press
 /// moves the cursor or picks something up) and one that is at work on the text,
-/// dragging the cursor or a selection handle.
+/// dragging the cursor or a selection handle. A finger that lands elsewhere in
+/// the field swipes like any other, even where the platform lets the cursor
+/// jump after it.
 class KeyboardSwipeDismiss extends StatefulWidget {
   const KeyboardSwipeDismiss({super.key, required this.child});
 
@@ -66,8 +68,8 @@ class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
   /// turn around; what counts is the way down from there.
   Offset _peak = Offset.zero;
 
-  /// The [_selectionNow] the swipe began with.
-  Object? _selection;
+  /// The [_selectionNow] the swipe began with, if it began on the cursor.
+  Object? _grabbed;
 
   void _onDown(PointerDownEvent event) {
     _pointer = null;
@@ -82,7 +84,7 @@ class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
     _start = _peak = event.position;
     _downAt = event.timeStamp;
     _moved = false;
-    _selection = _selectionNow;
+    _grabbed = _isOnCursor(event.position) ? _selectionNow : null;
   }
 
   void _onMove(PointerMoveEvent event) {
@@ -108,9 +110,8 @@ class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
       return;
     }
     _pointer = null;
-    if (_isSame(_selection, _selectionNow)) {
-      FocusManager.instance.primaryFocus?.unfocus();
-    }
+    if (_grabbed != null && !_isSame(_grabbed, _selectionNow)) return;
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   void _onEnd(PointerEvent event) {
@@ -121,17 +122,45 @@ class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
   LexicalEditableState? get _rich =>
       _fieldContext?.findAncestorStateOfType<LexicalEditableState>();
 
+  EditableTextState? get _plain =>
+      _fieldContext?.findAncestorStateOfType<EditableTextState>();
+
   /// Where the cursor is, or what is selected, in the focused field: a
   /// [TextSelection] in a plain one, a [BaseSelection] in the rich editor.
   Object? get _selectionNow =>
-      _fieldContext
-          ?.findAncestorStateOfType<EditableTextState>()
-          ?.textEditingValue
-          .selection ??
+      _plain?.textEditingValue.selection ??
       _rich?.widget.editor.editorState.selection;
 
-  static bool _isSame(Object? a, Object? b) =>
-      a is BaseSelection && b is BaseSelection ? a.isSameAs(b) : a == b;
+  static bool _isSame(Object? a, Object? b) => switch ((a, b)) {
+    (final TextSelection a, final TextSelection b) =>
+      a.baseOffset == b.baseOffset && a.extentOffset == b.extentOffset,
+    (final BaseSelection a, final BaseSelection b) => a.isSameAs(b),
+    _ => a == b,
+  };
+
+  /// Whether [position] is on the cursor or on the handle under it.
+  bool _isOnCursor(Offset position) {
+    Rect? cursor;
+    if (_plain case final field?) {
+      final selection = field.textEditingValue.selection;
+      if (selection.isValid) {
+        final render = field.renderEditable;
+        cursor = MatrixUtils.transformRect(
+          render.getTransformTo(null),
+          render.getLocalRectForCaret(selection.extent),
+        );
+      }
+    } else {
+      cursor = _rich?.caretRect;
+    }
+    if (cursor == null) return false;
+    return Rect.fromLTRB(
+      cursor.left - 24,
+      cursor.top,
+      cursor.right + 24,
+      cursor.bottom + 36,
+    ).contains(position);
+  }
 
   /// Whether some text is selected.
   bool get _hasRange => switch (_selectionNow) {

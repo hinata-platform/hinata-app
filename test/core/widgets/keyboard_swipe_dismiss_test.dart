@@ -123,6 +123,24 @@ void main() {
       expect(focus.hasFocus, isFalse);
     });
 
+    // Android lets the cursor follow a finger that drags in a focused field.
+    testWidgets(
+      'from beside the cursor closes it, wherever the cursor goes',
+      (tester) async {
+        await pumpThread(tester);
+        await tester.enterText(find.byType(TextField), 'Entwurf mit mehr Text');
+        await tester.pump();
+        final field = tester.getRect(find.byType(TextField));
+        final start = Offset(field.left + 60, field.center.dy);
+        await swipe(tester, [start, start + const Offset(4, 90)]);
+        expect(focus.hasFocus, isFalse);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+
     testWidgets('that keeps what was typed', (tester) async {
       await pumpThread(tester);
       await tester.enterText(find.byType(TextField), 'Entwurf');
