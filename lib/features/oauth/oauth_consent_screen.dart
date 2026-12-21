@@ -145,20 +145,31 @@ class _OAuthConsentScreenState extends State<_OAuthConsentScreenBody> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
+        child: LayoutBuilder(
+          builder: (context, viewport) {
+            // Tall enough: the card fits the window and only the permission
+            // list scrolls, so the decision stays in view. On a very short
+            // window (a phone in landscape) the whole card scrolls instead.
+            final fits = viewport.maxHeight >= _ConsentCard.minFittingHeight;
+            final card = ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 460),
-              child: _body(context),
-            ),
-          ),
+              child: _body(context, scrollList: fits),
+            );
+            return Center(
+              child: fits
+                  ? Padding(padding: const EdgeInsets.all(24), child: card)
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: card,
+                    ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _body(BuildContext context) {
+  Widget _body(BuildContext context, {required bool scrollList}) {
     if (_loading) {
       return const SoftCard(
         padding: EdgeInsets.symmetric(vertical: 56),
@@ -176,6 +187,7 @@ class _OAuthConsentScreenState extends State<_OAuthConsentScreenBody> {
     }
     return _ConsentCard(
       info: _info!,
+      scrollList: scrollList,
       busy: _deciding,
       onAllow: () => _decide(true),
       onDeny: () => _decide(false),
@@ -186,15 +198,26 @@ class _OAuthConsentScreenState extends State<_OAuthConsentScreenBody> {
 /// The consent card itself: brand mark, "`<client>` wants to access your
 /// Hinata account", the requested scopes and the redirect target, and
 /// Allow/Deny.
+///
+/// The scopes sit in one inset list, reads first and changes second, so the
+/// riskier half is easy to find. When [scrollList] is set the list is the only
+/// part that scrolls: the card keeps to the window and Allow/Deny stay in view
+/// however many scopes a client asks for.
 class _ConsentCard extends StatelessWidget {
   const _ConsentCard({
     required this.info,
+    required this.scrollList,
     required this.busy,
     required this.onAllow,
     required this.onDeny,
   });
 
+  /// Below this window height the whole card scrolls instead of the list:
+  /// the fixed parts alone take about 420 points.
+  static const double minFittingHeight = 560;
+
   final OAuthConsentInfo info;
+  final bool scrollList;
   final bool busy;
   final VoidCallback onAllow;
   final VoidCallback onDeny;
@@ -205,8 +228,17 @@ class _ConsentCard extends StatelessWidget {
       (AppConfigBloc bloc) => bloc.state.meta?.organizationName,
     );
     final product = organization ?? 'Hinata';
+    final reads = [
+      for (final scope in info.scopes)
+        if (_isRead(scope)) scope,
+    ];
+    final changes = [
+      for (final scope in info.scopes)
+        if (!_isRead(scope)) scope,
+    ];
+    final list = _ScopeList(reads: reads, changes: changes, scroll: scrollList);
     return SoftCard(
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.fromLTRB(28, 28, 28, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -217,13 +249,13 @@ class _ConsentCard extends StatelessWidget {
           // is what lets someone recognize a page that is not theirs.
           const Center(
             child: OrgLogo(
-              height: 40,
+              height: 36,
               maxWidth: 220,
               alignment: Alignment.center,
-              fallback: HexMark(size: 40),
+              fallback: HexMark(size: 36),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Text(
             context.t(
               'oauthConsent.title',
@@ -235,7 +267,7 @@ class _ConsentCard extends StatelessWidget {
               color: AppColors.ink,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             context.t(
               'oauthConsent.subtitle',
@@ -244,7 +276,7 @@ class _ConsentCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.inkSoft, fontSize: AppType.label),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Text(
             context.t('oauthConsent.scopesHeader'),
             style: TextStyle(
@@ -254,7 +286,7 @@ class _ConsentCard extends StatelessWidget {
               letterSpacing: 0.2,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           if (info.scopes.isEmpty)
             Text(
               context.t('oauthConsent.noScopes'),
@@ -263,25 +295,13 @@ class _ConsentCard extends StatelessWidget {
                 color: AppColors.inkFaint,
               ),
             )
+          else if (scrollList)
+            Flexible(child: list)
           else
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.surfaceMuted,
-                borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-                border: Border.all(color: AppColors.hairline2),
-              ),
-              child: Column(
-                children: [
-                  for (var i = 0; i < info.scopes.length; i++) ...[
-                    if (i > 0) Divider(height: 1, color: AppColors.hairline2),
-                    _ScopeRow(scope: info.scopes[i]),
-                  ],
-                ],
-              ),
-            ),
-          const SizedBox(height: 16),
+            list,
+          const SizedBox(height: 14),
           _RedirectNote(host: info.redirectHost),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
           FilledButton(
             onPressed: busy ? null : onAllow,
             style: FilledButton.styleFrom(
@@ -307,7 +327,7 @@ class _ConsentCard extends StatelessWidget {
                     ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           TextButton(
             onPressed: busy ? null : onDeny,
             style: TextButton.styleFrom(
@@ -320,10 +340,104 @@ class _ConsentCard extends StatelessWidget {
       ),
     );
   }
+
+  static bool _isRead(String scope) => scope.endsWith(':read');
 }
 
-/// One requested scope: a friendly label (from the shared `pat.scope.*` keys,
-/// falling back to the raw id) above the mono scope id.
+/// The requested scopes as one inset list with a "read" and a "change"
+/// section. Scrolls on its own (with a visible bar) when [scroll] is set.
+class _ScopeList extends StatefulWidget {
+  const _ScopeList({
+    required this.reads,
+    required this.changes,
+    required this.scroll,
+  });
+
+  final List<String> reads;
+  final List<String> changes;
+  final bool scroll;
+
+  @override
+  State<_ScopeList> createState() => _ScopeListState();
+}
+
+class _ScopeListState extends State<_ScopeList> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[
+      if (widget.reads.isNotEmpty) ...[
+        _ScopeSection(label: context.t('oauthConsent.groupRead')),
+        for (final scope in widget.reads) _ScopeRow(scope: scope),
+      ],
+      if (widget.changes.isNotEmpty) ...[
+        _ScopeSection(label: context.t('oauthConsent.groupChange')),
+        for (final scope in widget.changes) _ScopeRow(scope: scope),
+      ],
+    ];
+    final column = Column(mainAxisSize: MainAxisSize.min, children: rows);
+    return Container(
+      key: const ValueKey('oauthConsent.scopeList'),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+        border: Border.all(color: AppColors.hairline2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: widget.scroll
+          ? Scrollbar(
+              controller: _controller,
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                controller: _controller,
+                padding: const EdgeInsets.only(bottom: 4),
+                child: column,
+              ),
+            )
+          : Padding(padding: const EdgeInsets.only(bottom: 4), child: column),
+    );
+  }
+}
+
+/// A small section label inside the scope list.
+class _ScopeSection extends StatelessWidget {
+  const _ScopeSection({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: AppType.caption,
+              fontWeight: FontWeight.w700,
+              color: AppColors.inkFaint,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One requested scope on one line: a friendly label (from the shared
+/// `pat.scope.*` keys, falling back to the raw id) with the mono scope id at
+/// the end. Wraps instead of clipping at large text sizes.
 class _ScopeRow extends StatelessWidget {
   const _ScopeRow({required this.scope});
 
@@ -333,37 +447,52 @@ class _ScopeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final key = patScopeKey(scope);
     final label = context.t(key);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      child: Row(
-        children: [
-          const Icon(LucideIcons.check, size: 16, color: AppColors.success),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label == key ? scope : label,
-                  style: TextStyle(
-                    fontSize: AppType.label,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
-                  ),
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Icon(
+                LucideIcons.check,
+                size: 15,
+                color: AppColors.success,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 3,
+              child: Text(
+                label == key ? scope : label,
+                style: TextStyle(
+                  fontSize: AppType.label,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink,
                 ),
-                const SizedBox(height: 1),
-                Text(
+              ),
+            ),
+            const SizedBox(width: 10),
+            // Flexible, at most two fifths of the row: at a large text size
+            // the id wraps at its end instead of squeezing the label.
+            Flexible(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
                   scope,
+                  textAlign: TextAlign.end,
                   style: TextStyle(
                     fontFamily: AppTheme.fontMono,
                     fontSize: AppType.caption,
                     color: AppColors.inkFaint,
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
