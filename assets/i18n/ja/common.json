@@ -5106,7 +5106,7 @@
       "chooseOwner": "hinata をインストールした{{owner}}を選択してください。",
       "searchHint": "{{unit}}を検索…",
       "noMatches": "「{{query}}」に一致する{{unit}}はありません。",
-      "tokenIntro": "セルフマネージドの GitLab / GitHub Enterprise / Bitbucket Data Center 向けです。api または repo スコープを持つ個人用アクセストークンを作成し、下に貼り付けてください。トークンは暗号化して保存され、サーバー側でのみ使用されます。",
+      "tokenIntro": "GitHub、GitLab、Bitbucket と、セルフマネージドの GitLab または GitHub Enterprise 向けです。セルフマネージドのサーバーは、事前に管理者の承認が必要です。api または repo スコープを持つ個人用アクセストークンを作成し、下に貼り付けてください。トークンは暗号化して保存され、サーバー側でのみ使用されます。",
       "accessTokenLabel": "アクセストークン",
       "useOauthInstead": "OAuth を使う",
       "useUrlToken": "URL とトークンを使う",

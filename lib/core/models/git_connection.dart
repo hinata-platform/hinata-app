@@ -22,6 +22,7 @@ class GitConnection extends Equatable {
     this.method = 'oauth',
     this.branchTemplate = '{key}-{summary}',
     this.automation = const GitAutomation(),
+    this.apiHost,
   });
 
   /// Stable per-connection id (multi-repo); null on legacy pre-id connections.
@@ -40,6 +41,10 @@ class GitConnection extends Equatable {
   /// Suggested branch name; `{key}` / `{summary}` are filled in per issue.
   final String branchTemplate;
   final GitAutomation automation;
+
+  /// Host of a self-hosted server (`git.example.org[:port]`) the repo lives on;
+  /// null for github.com, gitlab.com and bitbucket.org.
+  final String? apiHost;
 
   bool get isOAuth => method != 'token';
 
@@ -63,6 +68,7 @@ class GitConnection extends Equatable {
       automation: GitAutomation.fromJson(
         json['automation'] as Map<String, dynamic>?,
       ),
+      apiHost: json['apiHost'] as String?,
     );
   }
 
@@ -82,6 +88,7 @@ class GitConnection extends Equatable {
     method: method,
     branchTemplate: branchTemplate ?? this.branchTemplate,
     automation: automation ?? this.automation,
+    apiHost: apiHost,
   );
 
   @override
@@ -97,6 +104,7 @@ class GitConnection extends Equatable {
     method,
     branchTemplate,
     automation,
+    apiHost,
   ];
 }
 

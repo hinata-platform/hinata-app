@@ -5106,7 +5106,7 @@
       "chooseOwner": "Choisissez le {{owner}} sur lequel hinata a été installé.",
       "searchHint": "Rechercher {{unit}}…",
       "noMatches": "Aucun {{unit}} ne correspond à « {{query}} ».",
-      "tokenIntro": "Pour GitLab autogéré, GitHub Enterprise ou Bitbucket Data Center. Générez un jeton d'accès personnel avec la portée api / repo et collez-le ci-dessous. Le jeton est stocké chiffré et n'est utilisé que côté serveur.",
+      "tokenIntro": "Pour GitHub, GitLab et Bitbucket, ainsi que pour GitLab autogéré ou GitHub Enterprise. Votre administrateur doit d'abord autoriser un serveur autogéré. Générez un jeton d'accès personnel avec la portée api / repo et collez-le ci-dessous. Le jeton est stocké chiffré et n'est utilisé que côté serveur.",
       "accessTokenLabel": "Jeton d'accès",
       "useOauthInstead": "Utiliser OAuth à la place",
       "useUrlToken": "Utiliser une URL et un jeton",

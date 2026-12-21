@@ -5106,7 +5106,7 @@
       "chooseOwner": "Choose the {{owner}} hinata was installed on.",
       "searchHint": "Search {{unit}}…",
       "noMatches": "No {{unit}} match “{{query}}”.",
-      "tokenIntro": "For self-managed GitLab / GitHub Enterprise / Bitbucket Data Center. Generate a personal access token with api / repo scope and paste it below. The token is stored encrypted and used server-side only.",
+      "tokenIntro": "For GitHub, GitLab and Bitbucket, and for self-managed GitLab or GitHub Enterprise. Your administrator must approve a self-managed server first. Generate a personal access token with api / repo scope and paste it below. The token is stored encrypted and used server-side only.",
       "accessTokenLabel": "Access token",
       "useOauthInstead": "Use OAuth instead",
       "useUrlToken": "Use URL & token",
