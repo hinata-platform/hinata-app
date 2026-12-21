@@ -972,42 +972,67 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _stepRail(),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-            border: Border.all(color: AppColors.hairline),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
-          child: Row(
-            children: [
-              Icon(LucideIcons.search, size: 16, color: AppColors.inkFaint),
-              const SizedBox(width: 9),
-              Expanded(
-                // The hint is the only caption; the label keeps the field
-                // named once the user has typed.
-                child: Semantics(
-                  label: context.t(
-                    'git.connect.searchHint',
-                    variables: {'unit': '${p.unit}s'},
-                  ),
-                  textField: true,
-                  child: TextField(
-                    autofocus: true,
-                    onChanged: (v) => setState(() => _query = v),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      hintText: context.t(
+        // The pill itself shows focus, since the field inside is borderless.
+        Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          child: Builder(
+            builder: (context) => AnimatedContainer(
+              key: const ValueKey('git.connect.search'),
+              duration: const Duration(milliseconds: 150),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                border: Border.all(
+                  color: Focus.of(context).hasFocus
+                      ? AppColors.accent
+                      : AppColors.hairline,
+                  width: Focus.of(context).hasFocus ? 1.5 : 1,
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.search, size: 16, color: AppColors.inkFaint),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    // The hint is the only caption; the label keeps the field
+                    // named once the user has typed.
+                    child: Semantics(
+                      label: context.t(
                         'git.connect.searchHint',
                         variables: {'unit': '${p.unit}s'},
                       ),
-                      hintStyle: TextStyle(color: AppColors.inkFaint),
+                      textField: true,
+                      child: TextField(
+                        autofocus: true,
+                        onChanged: (v) => setState(() => _query = v),
+                        // Borderless: the surrounding pill is the field. The
+                        // theme's own outline and fill would draw a second box.
+                        decoration: InputDecoration(
+                          isDense: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 11,
+                          ),
+                          hintText: context.t(
+                            'git.connect.searchHint',
+                            variables: {'unit': '${p.unit}s'},
+                          ),
+                          hintStyle: TextStyle(color: AppColors.inkFaint),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         Padding(

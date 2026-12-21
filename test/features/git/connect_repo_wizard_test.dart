@@ -126,6 +126,26 @@ void main() {
     expect(position.maxScrollExtent, greaterThan(0));
   });
 
+  testWidgets('the search field has no box of its own; the pill shows focus', (
+    tester,
+  ) async {
+    await reachRepoStep(tester);
+
+    final pill = find.byKey(const ValueKey('git.connect.search'));
+    final decorator = tester.widget<InputDecorator>(
+      find.descendant(of: pill, matching: find.byType(InputDecorator)),
+    );
+    final d = decorator.decoration;
+    expect(d.filled, isFalse);
+    for (final border in [d.border, d.enabledBorder, d.focusedBorder]) {
+      expect(border, InputBorder.none);
+    }
+    // The field is autofocused: the pill carries the focus ring.
+    final box =
+        tester.widget<AnimatedContainer>(pill).decoration! as BoxDecoration;
+    expect((box.border! as Border).top.width, 1.5);
+  });
+
   testWidgets('several repos are connected in one call, in list order', (
     tester,
   ) async {
