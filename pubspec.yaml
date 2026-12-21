@@ -2,7 +2,7 @@ name: hinata
 description: "Hinata - open source, self-hosted project management."
 publish_to: 'none'
 
-version: 11.5.0+108
+version: 11.5.1+109
 
 environment:
   sdk: ^3.11.3

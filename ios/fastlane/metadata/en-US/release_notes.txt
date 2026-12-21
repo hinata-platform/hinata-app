@@ -1,6 +1,6 @@
-• New comment bar: one clear glass capsule for text, voice messages and formatting
-• Listen to a voice message before you send it, or discard it
-• Open tickets scroll and type more smoothly on small screens
-• Content fades softly under the navigation and the comment bar
+• Try hinata without a server of your own, with a link to its privacy policy
+• Sign-in and registration feel calmer: only the card moves, the background stays
+• New comment bar for text, voice messages and formatting
+• Open tickets scroll and type more smoothly
 • Better with large text, screen readers and reduced motion
 • Smaller fixes and improvements

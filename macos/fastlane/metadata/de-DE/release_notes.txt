@@ -1,6 +1,6 @@
-• Neue Kommentarleiste: eine klare Glaskapsel für Text, Sprachnachrichten und Formatierung
-• Sprachnachrichten vor dem Senden anhören oder verwerfen
-• Offene Tickets scrollen und tippen sich flüssiger auf kleinen Bildschirmen
-• Inhalte laufen weich unter Navigation und Kommentarleiste aus
+• hinata ohne eigenen Server ausprobieren, mit Link zur Datenschutzerklärung
+• Anmeldung und Registrierung wirken ruhiger: nur die Karte wechselt, der Hintergrund bleibt
+• Neue Kommentarleiste für Text, Sprachnachrichten und Formatierung
+• Offene Tickets scrollen und tippen sich flüssiger
 • Besser mit großer Schrift, Screenreadern und reduzierter Bewegung
 • Kleinere Korrekturen und Verbesserungen
