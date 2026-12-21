@@ -123,7 +123,8 @@ void main() {
       expect(focus.hasFocus, isFalse);
     });
 
-    // Android lets the cursor follow a finger that drags in a focused field.
+    // Android lets the cursor follow a finger that drags in a focused field,
+    // and a cursor that moves asks for the keyboard again.
     testWidgets(
       'from beside the cursor closes it, wherever the cursor goes',
       (tester) async {
@@ -132,7 +133,11 @@ void main() {
         await tester.pump();
         final field = tester.getRect(find.byType(TextField));
         final start = Offset(field.left + 60, field.center.dy);
-        await swipe(tester, [start, start + const Offset(4, 90)]);
+        await swipe(tester, [
+          start,
+          start + const Offset(4, 90),
+          start + const Offset(120, 180),
+        ]);
         expect(focus.hasFocus, isFalse);
       },
       variant: const TargetPlatformVariant({
@@ -140,6 +145,38 @@ void main() {
         TargetPlatform.iOS,
       }),
     );
+
+    // On Android a field that goes on following the finger moves its cursor
+    // and with that raises the keyboard again, the moment it is gone.
+    testWidgets('ends the touch for everything under the finger', (
+      tester,
+    ) async {
+      phone(tester);
+      keyboard(tester, up: true);
+      var cancelled = 0;
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: Listener(
+              onPointerCancel: (_) => cancelled++,
+              child: Column(
+                children: [
+                  const Spacer(),
+                  TextField(controller: text, focusNode: focus),
+                  const SizedBox(height: 12),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      focus.requestFocus();
+      await tester.pump();
+      final field = tester.getCenter(find.byType(TextField));
+      await swipe(tester, [field, field + const Offset(0, 120)]);
+      expect(cancelled, 1);
+      expect(focus.hasFocus, isFalse);
+    });
 
     testWidgets('that keeps what was typed', (tester) async {
       await pumpThread(tester);
@@ -468,13 +505,19 @@ void main() {
       expect(find.text('Row 0'), findsNothing);
     });
 
-    testWidgets('an unguarded sheet would close with the draft in it', (
-      tester,
-    ) async {
+    testWidgets('an unguarded sheet would be dragged along', (tester) async {
       // What [KeyboardHoldsSheet] is for: without it this is the outcome.
       await open(tester, const WoltBottomSheetType());
-      await swipe(tester, long);
-      expect(find.text('Row 0'), findsNothing);
+      final row = find.text('Row 0');
+      final top = tester.getTopLeft(row).dy;
+      final finger = await tester.startGesture(long.first);
+      for (var y = long.first.dy; y < _edge - 20; y += 12) {
+        await finger.moveTo(Offset(long.first.dx, y));
+        await tester.pump(const Duration(milliseconds: 8));
+      }
+      expect(tester.getTopLeft(row).dy, greaterThan(top + 100));
+      await finger.up();
+      await tester.pumpAndSettle();
     });
   });
 }

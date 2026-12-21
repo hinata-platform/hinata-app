@@ -36,8 +36,8 @@ const double _kShortcutBar = 110;
 /// the way message apps do on a phone.
 ///
 /// Sits once above the whole app, so it covers every text field on every page
-/// and in every sheet. It only listens: it joins no gesture arena, so lists
-/// still scroll and buttons still press. Scrolling a page leaves the keyboard
+/// and in every sheet. It only listens until a swipe counts: it joins no gesture
+/// arena, so lists still scroll and buttons still press. Scrolling a page leaves the keyboard
 /// alone as long as the finger stays above it, because reading the thread while
 /// writing an answer is what the keyboard is up for.
 ///
@@ -112,6 +112,9 @@ class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
     _pointer = null;
     if (_grabbed != null && !_isSame(_grabbed, _selectionNow)) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    // The touch ends here for everything else that follows it. A field that
+    // keeps moving its cursor after the finger would raise the keyboard again.
+    GestureBinding.instance.cancelPointer(event.pointer);
   }
 
   void _onEnd(PointerEvent event) {
