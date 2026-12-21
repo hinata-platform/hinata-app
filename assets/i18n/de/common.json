@@ -226,7 +226,10 @@
     "invalidUrl": "Bitte eine gültige http(s)-URL eingeben",
     "action": "Verbinden",
     "connecting": "Verbinde …",
-    "failed": "Verbindung zu diesem Server fehlgeschlagen. Bitte URL prüfen."
+    "failed": "Verbindung zu diesem Server fehlgeschlagen. Bitte URL prüfen.",
+    "tryAction": "hinata ausprobieren",
+    "tryHint": "Testinstanz hinata Cloud zum Kennenlernen. Bitte keine echten Daten eingeben.",
+    "tryPrivacy": "Datenschutz"
   },
   "server": {
     "current": "Server",

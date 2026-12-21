@@ -226,7 +226,10 @@
     "invalidUrl": "有効な http(s) の URL を入力してください",
     "action": "接続",
     "connecting": "接続しています…",
-    "failed": "このサーバーに接続できませんでした。URL を確認してください。"
+    "failed": "このサーバーに接続できませんでした。URL を確認してください。",
+    "tryAction": "hinata を試す",
+    "tryHint": "hinata Cloud は hinata を知るためのテスト環境です。実際のデータは入力しないでください。",
+    "tryPrivacy": "プライバシー"
   },
   "server": {
     "current": "サーバー",
