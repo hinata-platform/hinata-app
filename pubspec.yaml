@@ -94,14 +94,10 @@ dependencies:
   # Pinned exactly: a glass release changes how every screen looks.
   # 1.31 the even hairline outline (#659, #664: no dashed outline on macOS,
   # no dotted one on 1x and 2x displays).
-  # Fork tag: upstream main after 1.31.0 with the cheaper ProgressiveBlur
-  # (#678, #679, #680: half resolution for the strong part, no sharp lines at
-  # the screen edge) and #688 (no blur beyond a strip's own edge) until they
-  # are released; then back to the pub.dev version.
-  liquid_glass_widgets:
-    git:
-      url: https://github.com/hinata-platform/liquid_glass_widgets.git
-      ref: v1.31.0-hinata.2
+  # 1.32 the cheaper ProgressiveBlur (#678, #679, #680: half resolution for
+  # the strong part, no sharp lines at the screen edge; #688: no blur beyond a
+  # strip's own edge).
+  liquid_glass_widgets: 1.32.0
 
   # Rich text. Documents are stored as Lexical JSON, so this is both the editor
   # and the renderer; there is no second markdown path any more. The bundle
