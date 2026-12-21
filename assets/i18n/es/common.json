@@ -5106,7 +5106,7 @@
       "chooseOwner": "Elige el {{owner}} en el que se instaló hinata.",
       "searchHint": "Buscar {{unit}}…",
       "noMatches": "No hay {{unit}} que coincidan con «{{query}}».",
-      "tokenIntro": "Para GitLab autogestionado / GitHub Enterprise / Bitbucket Data Center. Genera un token de acceso personal con permiso api / repo y pégalo abajo. El token se guarda cifrado y solo se usa en el servidor.",
+      "tokenIntro": "Para GitHub, GitLab y Bitbucket, y para GitLab autogestionado o GitHub Enterprise. Tu administrador debe aprobar antes un servidor autogestionado. Genera un token de acceso personal con permiso api / repo y pégalo abajo. El token se guarda cifrado y solo se usa en el servidor.",
       "accessTokenLabel": "Token de acceso",
       "useOauthInstead": "Usar OAuth en su lugar",
       "useUrlToken": "Usar URL y token",

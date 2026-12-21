@@ -5106,7 +5106,7 @@
       "chooseOwner": "Wähle den {{owner}}, auf dem hinata installiert wurde.",
       "searchHint": "{{unit}} durchsuchen…",
       "noMatches": "Keine {{unit}} passen zu „{{query}}“.",
-      "tokenIntro": "Für selbstgehostetes GitLab / GitHub Enterprise / Bitbucket Data Center. Erstelle einen Personal Access Token mit api-/repo-Scope und füge ihn unten ein. Der Token wird verschlüsselt gespeichert und nur serverseitig verwendet.",
+      "tokenIntro": "Für GitHub, GitLab und Bitbucket sowie für selbstgehostetes GitLab oder GitHub Enterprise. Einen selbstgehosteten Server muss deine Administration vorher freigeben. Erstelle einen Personal Access Token mit api-/repo-Scope und füge ihn unten ein. Der Token wird verschlüsselt gespeichert und nur serverseitig verwendet.",
       "accessTokenLabel": "Access-Token",
       "useOauthInstead": "Stattdessen OAuth verwenden",
       "useUrlToken": "URL & Token verwenden",
