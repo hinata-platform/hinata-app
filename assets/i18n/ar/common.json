@@ -226,7 +226,10 @@
     "invalidUrl": "أدخل عنوان http أو https صالحًا",
     "action": "اتصال",
     "connecting": "جارٍ الاتصال…",
-    "failed": "تعذر الاتصال بهذا الخادم. تحقق من العنوان."
+    "failed": "تعذر الاتصال بهذا الخادم. تحقق من العنوان.",
+    "tryAction": "جرّب hinata",
+    "tryHint": "hinata Cloud نسخة تجريبية للتعرّف على hinata. يُرجى عدم إدخال بيانات حقيقية.",
+    "tryPrivacy": "الخصوصية"
   },
   "server": {
     "current": "الخادم",

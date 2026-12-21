@@ -226,7 +226,10 @@
     "invalidUrl": "Please enter a valid http(s) URL",
     "action": "Connect",
     "connecting": "Connecting…",
-    "failed": "Could not connect to this server. Please verify the URL."
+    "failed": "Could not connect to this server. Please verify the URL.",
+    "tryAction": "Try hinata",
+    "tryHint": "hinata Cloud is a test instance for getting to know hinata. Please don't enter real data.",
+    "tryPrivacy": "Privacy"
   },
   "server": {
     "current": "Server",

@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:go_router/go_router.dart' show CustomTransitionPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
-    show GlassContainer, LiquidRoundedSuperellipse;
+    show GlassAccessibilityData, GlassContainer, LiquidRoundedSuperellipse;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/i18n/i18n.dart';
@@ -84,6 +85,39 @@ class AuthShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Inside an [AuthStage] the backdrop and the hero are already up and stay
+    // put; this screen is only the input pane that slides in and out.
+    final stage = _AuthStageScope.maybeOf(context);
+    if (stage != null) {
+      return _InputPane(
+        maxContentWidth: maxContentWidth,
+        veil: stage.wide,
+        paintVeil: false,
+        child: child,
+      );
+    }
+    return _AuthFrame(
+      heroImages: heroImages,
+      pane: (wide) => _InputPane(
+        maxContentWidth: maxContentWidth,
+        veil: wide,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// The backdrop and the hero around an input pane: the golden split on wide
+/// windows, the full-bleed backdrop on compact ones. [pane] builds what goes in
+/// the input pane, told whether the layout is the wide split.
+class _AuthFrame extends StatelessWidget {
+  const _AuthFrame({required this.heroImages, required this.pane});
+
+  final AuthHeroImages? heroImages;
+  final Widget Function(bool wide) pane;
+
+  @override
+  Widget build(BuildContext context) {
     final hero = heroImages;
     return Scaffold(
       body: LayoutBuilder(
@@ -101,13 +135,7 @@ class AuthShell extends StatelessWidget {
                     // The form side rides on the procedural Aurora Hive so the
                     // glass card refracts real structure and the honeycomb
                     // lattice echoes the hero.
-                    child: _AuroraBackground(
-                      child: _InputPane(
-                        maxContentWidth: maxContentWidth,
-                        veil: true,
-                        child: child,
-                      ),
-                    ),
+                    child: _AuroraBackground(child: pane(true)),
                   ),
                   Expanded(
                     flex: 648,
@@ -121,11 +149,7 @@ class AuthShell extends StatelessWidget {
             }
             return _ImageBackdrop(
               image: dark ? hero.mobileDark : hero.mobileLight,
-              child: _InputPane(
-                maxContentWidth: maxContentWidth,
-                veil: false,
-                child: child,
-              ),
+              child: pane(false),
             );
           }
 
@@ -134,22 +158,11 @@ class AuthShell extends StatelessWidget {
             child: wide
                 ? Row(
                     children: [
-                      Expanded(
-                        flex: 352,
-                        child: _InputPane(
-                          maxContentWidth: maxContentWidth,
-                          veil: true,
-                          child: child,
-                        ),
-                      ),
+                      Expanded(flex: 352, child: pane(true)),
                       const Expanded(flex: 648, child: _AuthHero()),
                     ],
                   )
-                : _InputPane(
-                    maxContentWidth: maxContentWidth,
-                    veil: false,
-                    child: child,
-                  ),
+                : pane(false),
           );
         },
       ),
@@ -272,11 +285,19 @@ class _InputPane extends StatelessWidget {
     required this.child,
     required this.maxContentWidth,
     required this.veil,
+    this.paintVeil = true,
   });
 
   final Widget child;
   final double maxContentWidth;
+
+  /// Whether this is the pane of the wide split: roomier padding and, unless
+  /// [paintVeil] is off, the soft veil behind the form.
   final bool veil;
+
+  /// Off when an [AuthStage] paints the veil once behind every pane, so it
+  /// does not slide along with the form.
+  final bool paintVeil;
 
   @override
   Widget build(BuildContext context) {
@@ -314,8 +335,20 @@ class _InputPane extends StatelessWidget {
         ),
       ),
     );
-    if (!veil) return content;
+    if (!veil || !paintVeil) return content;
+    return _Veil(child: content);
+  }
+}
 
+/// The soft veil the wide split lays over the aurora behind the form, so the
+/// form text keeps its contrast.
+class _Veil extends StatelessWidget {
+  const _Veil({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
     final dark = _isDark(context);
     final veilColor = dark ? const Color(0xFF0E0C18) : AppColors.canvas;
     return Stack(
@@ -336,7 +369,7 @@ class _InputPane extends StatelessWidget {
             ),
           ),
         ),
-        content,
+        child,
       ],
     );
   }
@@ -860,3 +893,162 @@ class _HexGridPainter extends CustomPainter {
   @override
   bool shouldRepaint(_HexGridPainter oldDelegate) => oldDelegate.color != color;
 }
+
+/// The screens on the way in, in the order somebody meets them: the app's
+/// terms, the server, signing in, the ways on from there, and the house rules
+/// once signed in. A move to a later step goes forward, to an earlier one back.
+const _authSteps = {
+  '/terms': 0,
+  '/connect': 1,
+  '/login': 2,
+  '/register': 3,
+  '/forgot-password': 3,
+  '/verify-email': 4,
+  '/reset-password': 4,
+  '/invite': 4,
+  '/auth-callback': 4,
+  '/rules': 5,
+};
+
+/// Where the system back (Android's back, the browser's history aside) takes
+/// somebody from a screen that has an obvious step before it.
+const _authBack = {'/register': '/login', '/forgot-password': '/login'};
+
+/// Which way the last move between the screens of an [AuthStage] went: 1 for
+/// forward, -1 for back. Read by [authPage] while the move plays.
+int _authDirection = 1;
+
+/// The backdrop and the hero for every screen on the way in, built once.
+///
+/// The screens themselves ([AuthShell] inside this) are only the input pane,
+/// so moving between them slides the pane while the backdrop and the hero
+/// stand still, the way a sheet's content moves and its frame does not.
+class AuthStage extends StatefulWidget {
+  const AuthStage({
+    super.key,
+    required this.location,
+    required this.onBack,
+    required this.child,
+  });
+
+  /// The path shown now, to tell a step forward from a step back.
+  final String location;
+
+  /// Goes to a path; used by the system back on a screen with a step before.
+  final ValueChanged<String> onBack;
+
+  /// The navigator holding the screens.
+  final Widget child;
+
+  @override
+  State<AuthStage> createState() => _AuthStageState();
+}
+
+class _AuthStageState extends State<AuthStage> {
+  @override
+  void didUpdateWidget(AuthStage old) {
+    super.didUpdateWidget(old);
+    if (old.location == widget.location) return;
+    final from = _authSteps[old.location];
+    final to = _authSteps[widget.location];
+    _authDirection = (from != null && to != null && to < from) ? -1 : 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final back = _authBack[widget.location];
+    return PopScope(
+      canPop: back == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && back != null) widget.onBack(back);
+      },
+      child: _AuthFrame(
+        heroImages: kAppAuthHero,
+        pane: (wide) {
+          // Clipped, so a pane sliding out never passes over the hero.
+          final pane = _AuthStageScope(
+            wide: wide,
+            child: ClipRect(child: widget.child),
+          );
+          return wide ? _Veil(child: pane) : pane;
+        },
+      ),
+    );
+  }
+}
+
+class _AuthStageScope extends InheritedWidget {
+  const _AuthStageScope({required this.wide, required super.child});
+
+  final bool wide;
+
+  static _AuthStageScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AuthStageScope>();
+
+  @override
+  bool updateShouldNotify(_AuthStageScope old) => old.wide != wide;
+}
+
+/// A screen inside an [AuthStage]: the pane eases in from the side it is
+/// heading to and the one before eases out the other way, over a short
+/// distance. The one before has faded nearly out by the time the next fades
+/// in, so two forms never read on top of each other. A step back mirrors it, and so does a right-to-left
+/// language. Under Reduce Motion the panes only cross-fade.
+Page<void> authPage(LocalKey key, Widget child) => CustomTransitionPage<void>(
+  key: key,
+  transitionDuration: const Duration(milliseconds: 380),
+  reverseTransitionDuration: const Duration(milliseconds: 320),
+  child: child,
+  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+    // A route popped off plays its entrance backwards, which already reads as
+    // a step back: only a move by replacement needs the direction turned.
+    double sign(Animation<double> a) =>
+        a.status == AnimationStatus.reverse ? 1 : _authDirection.toDouble();
+    final still = GlassAccessibilityData.of(context).reduceMotion;
+    final textDirection = Directionality.of(context);
+    const distance = 0.08;
+
+    final incoming = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    final outgoing = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    Widget pane = FadeTransition(
+      opacity: CurvedAnimation(
+        parent: animation,
+        curve: const Interval(0.3, 1, curve: Curves.easeOut),
+      ),
+      child: FadeTransition(
+        opacity: ReverseAnimation(
+          CurvedAnimation(
+            parent: secondaryAnimation,
+            curve: const Interval(0, 0.35, curve: Curves.easeIn),
+          ),
+        ),
+        child: child,
+      ),
+    );
+    if (still) return pane;
+    pane = SlideTransition(
+      textDirection: textDirection,
+      position: Tween<Offset>(
+        begin: Offset.zero,
+        end: Offset(-distance * sign(secondaryAnimation), 0),
+      ).animate(outgoing),
+      child: pane,
+    );
+    return SlideTransition(
+      textDirection: textDirection,
+      position: Tween<Offset>(
+        begin: Offset(distance * sign(animation), 0),
+        end: Offset.zero,
+      ).animate(incoming),
+      child: pane,
+    );
+  },
+);

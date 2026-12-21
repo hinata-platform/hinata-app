@@ -12,6 +12,7 @@ import '../../features/absences/absence_types_screen.dart';
 import '../../features/organization/audit/org_audit_screen.dart';
 import '../../features/organization/holidays/holidays_screen.dart';
 import '../../features/auth/accept_invite_screen.dart';
+import '../../features/auth/auth_shell.dart' show AuthStage, authPage;
 import '../../features/auth/forgot_password_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
@@ -315,7 +316,112 @@ GoRouter buildRouter({
     // mark, which reads as a broken app rather than a bad link.
     errorBuilder: (_, _) => const NotFoundScreen(),
     routes: [
-      GoRoute(path: '/connect', builder: (_, _) => const ConnectScreen()),
+      // The way in: one stage holds the backdrop and the hero, and only the
+      // input pane moves between these screens, forward or back.
+      ShellRoute(
+        pageBuilder: (context, state, child) => CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: const Duration(milliseconds: 260),
+          child: AuthStage(
+            location: state.matchedLocation,
+            onBack: GoRouter.of(context).go,
+            child: child,
+          ),
+          transitionsBuilder: (context, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+        ),
+        routes: [
+          GoRoute(
+            path: '/connect',
+            pageBuilder: (_, state) =>
+                authPage(state.pageKey, const ConnectScreen()),
+          ),
+          GoRoute(
+            path: '/terms',
+            pageBuilder: (context, state) => authPage(
+              state.pageKey,
+              AppTermsScreen(
+                storage: storage,
+                // Wherever the boot goes next: connecting, signing in, the house
+                // rules, or the link that waited.
+                onDone: () => GoRouter.of(context).go('/dashboard'),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/rules',
+            pageBuilder: (_, state) =>
+                authPage(state.pageKey, const HouseRulesGateScreen()),
+          ),
+          GoRoute(
+            path: '/login',
+            pageBuilder: (_, state) =>
+                authPage(state.pageKey, const LoginScreen()),
+          ),
+          GoRoute(
+            path: '/register',
+            pageBuilder: (_, state) =>
+                authPage(state.pageKey, const RegisterScreen()),
+          ),
+          GoRoute(
+            path: '/forgot-password',
+            pageBuilder: (_, state) =>
+                authPage(state.pageKey, const ForgotPasswordScreen()),
+          ),
+          GoRoute(
+            path: '/verify-email',
+            pageBuilder: (_, state) => authPage(
+              state.pageKey,
+              VerifyEmailScreen(
+                token: state.uri.queryParameters['token'] ?? '',
+                server: state.uri.queryParameters['server'],
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/invite',
+            pageBuilder: (_, state) => authPage(
+              state.pageKey,
+              AcceptInviteScreen(
+                token: state.uri.queryParameters['token'] ?? '',
+                server: state.uri.queryParameters['server'],
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/reset-password',
+            pageBuilder: (_, state) => authPage(
+              state.pageKey,
+              ResetPasswordScreen(
+                token: state.uri.queryParameters['token'] ?? '',
+                server: state.uri.queryParameters['server'],
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/auth-callback',
+            pageBuilder: (_, state) => authPage(
+              state.pageKey,
+              SsoCallbackScreen(
+                // A single-use handoff code, redeemed for tokens via a POST — the
+                // bearer tokens are never carried in the URL.
+                code: state.uri.queryParameters['code'],
+                error: state.uri.queryParameters['error'],
+                iss: state.uri.queryParameters['iss'],
+                link: state.uri.queryParameters['link'] == '1',
+                linkDetails: {
+                  for (final key in const [
+                    'linkPledge',
+                    'linkProvider',
+                    'linkBlocked',
+                  ])
+                    key: ?state.uri.queryParameters[key],
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/connecting',
         pageBuilder: (_, state) => gatePage(state, const ConnectingScreen()),
@@ -341,65 +447,9 @@ GoRouter buildRouter({
         ),
       ),
       GoRoute(
-        path: '/terms',
-        builder: (context, _) => AppTermsScreen(
-          storage: storage,
-          // Wherever the boot goes next: connecting, signing in, the house
-          // rules, or the link that waited.
-          onDone: () => GoRouter.of(context).go('/dashboard'),
-        ),
-      ),
-      GoRoute(path: '/rules', builder: (_, _) => const HouseRulesGateScreen()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
-      GoRoute(
-        path: '/forgot-password',
-        builder: (_, _) => const ForgotPasswordScreen(),
-      ),
-      GoRoute(
-        path: '/verify-email',
-        builder: (_, state) => VerifyEmailScreen(
-          token: state.uri.queryParameters['token'] ?? '',
-          server: state.uri.queryParameters['server'],
-        ),
-      ),
-      GoRoute(
-        path: '/invite',
-        builder: (_, state) => AcceptInviteScreen(
-          token: state.uri.queryParameters['token'] ?? '',
-          server: state.uri.queryParameters['server'],
-        ),
-      ),
-      GoRoute(
-        path: '/reset-password',
-        builder: (_, state) => ResetPasswordScreen(
-          token: state.uri.queryParameters['token'] ?? '',
-          server: state.uri.queryParameters['server'],
-        ),
-      ),
-      GoRoute(
         path: '/oauth-consent',
         builder: (_, state) => OAuthConsentScreen(
           requestId: state.uri.queryParameters['request_id'] ?? '',
-        ),
-      ),
-      GoRoute(
-        path: '/auth-callback',
-        builder: (_, state) => SsoCallbackScreen(
-          // A single-use handoff code, redeemed for tokens via a POST — the
-          // bearer tokens are never carried in the URL.
-          code: state.uri.queryParameters['code'],
-          error: state.uri.queryParameters['error'],
-          iss: state.uri.queryParameters['iss'],
-          link: state.uri.queryParameters['link'] == '1',
-          linkDetails: {
-            for (final key in const [
-              'linkPledge',
-              'linkProvider',
-              'linkBlocked',
-            ])
-              key: ?state.uri.queryParameters[key],
-          },
         ),
       ),
       // The focus view. A top-level route on purpose, outside the ShellRoute:

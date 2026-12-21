@@ -226,7 +226,10 @@
     "invalidUrl": "请输入有效的 http(s) URL",
     "action": "连接",
     "connecting": "正在连接…",
-    "failed": "无法连接到该服务器。请核对 URL。"
+    "failed": "无法连接到该服务器。请核对 URL。",
+    "tryAction": "试用 hinata",
+    "tryHint": "hinata Cloud 是用于了解 hinata 的测试实例。请勿输入真实数据。",
+    "tryPrivacy": "隐私"
   },
   "server": {
     "current": "服务器",
