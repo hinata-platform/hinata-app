@@ -557,7 +557,7 @@ class _GlassTopBar extends StatelessWidget {
                   leading: titleLeading,
                   onTap: onTitleTap,
                 ),
-                actions: [_GlassTopActions(location: location, dark: dark)],
+                actions: [ShellTopActions(location: location, dark: dark)],
               ),
               if (bottom != null)
                 SizedBox(
@@ -735,14 +735,20 @@ class _BarTitle extends StatelessWidget {
   }
 }
 
-/// Persistent top-bar actions — notifications and settings, each its own
-/// separate round iOS-26 liquid-glass button (no more grouped capsule; global
-/// search moved to the floating bottom nav). Each button is a [_FrostedSurface]
-/// circle that relies on the bar's single [ProgressiveBlur] showing through its
-/// translucent fill (no nested [BackdropFilter], which would re-sample the
-/// already-blurred backdrop and pixelate).
-class _GlassTopActions extends StatelessWidget {
-  const _GlassTopActions({required this.location, required this.dark});
+/// Persistent top-bar actions — notifications and settings share one round
+/// iOS-26 liquid-glass capsule (two related bar actions in one group, as iOS 26
+/// groups bar buttons; global search lives in the floating bottom nav). On
+/// native the capsule is a [GlassButtonGroup] with its own glass layer; on the
+/// web it is a [_FrostedCapsule] that relies on the bar's single
+/// [ProgressiveBlur] showing through its translucent fill (no nested
+/// [BackdropFilter], which would re-sample the already-blurred backdrop and
+/// pixelate). A page's own actions stay separate circles ahead of it.
+class ShellTopActions extends StatelessWidget {
+  const ShellTopActions({
+    super.key,
+    required this.location,
+    required this.dark,
+  });
 
   final String location;
   final bool dark;
@@ -751,7 +757,7 @@ class _GlassTopActions extends StatelessWidget {
   Widget build(BuildContext context) {
     // Trailing actions the visible sub-page published into the bar (Save,
     // Invite, …), rendered as icon-only frosted circles ahead of the persistent
-    // notification + settings controls.
+    // notification + settings capsule.
     final pageActions = PageChromeScope.of(context).actionsFor(location);
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -764,35 +770,97 @@ class _GlassTopActions extends StatelessWidget {
           active: location.startsWith('/notifications'),
           frosted: true,
           dark: dark,
+          onSettings: () => context.go('/settings'),
+          settingsActive: location.startsWith('/settings'),
         ),
-        const SizedBox(width: 8),
-        !isNativeApp
-            ? _FrostedCircleButton(
-                icon: LucideIcons.settings2,
-                tooltip: context.t('nav.settings'),
-                active: location.startsWith('/settings'),
-                onTap: () => context.go('/settings'),
-              )
-            : Tooltip(
-                message: context.t('nav.settings'),
-                child: GlassButton(
-                  icon: const Icon(LucideIcons.settings2),
-                  label: context.t('nav.settings'),
-                  onTap: () => context.go('/settings'),
-                  width: 42,
-                  height: 42,
-                  iconSize: 18,
-                  useOwnLayer: true,
-                  settings: navGlass(dark),
-                  iconColor: dark ? AppColors.inkDark : AppColors.ink,
-                  glowColor: AppColors.accent,
-
-                  // Keep the tactile press-scale but damp the liquid drag-follow so the
-                  // isolated button doesn't over-stretch on tap.
-                  stretch: 0.15,
-                ),
-              ),
       ],
+    );
+  }
+}
+
+/// The web form of the grouped top-bar actions: one frosted capsule with a
+/// round slot per action. Each slot keeps the 40-point hit area of the single
+/// circle it replaces.
+class _FrostedCapsule extends StatelessWidget {
+  const _FrostedCapsule({super.key, required this.slots});
+
+  final List<_FrostedCapsuleSlot> slots;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return _FrostedSurface(
+      borderRadius: BorderRadius.circular(20),
+      dark: dark,
+      child: Row(mainAxisSize: MainAxisSize.min, children: slots),
+    );
+  }
+}
+
+/// One action inside a [_FrostedCapsule]: icon, tooltip, the accent wash when
+/// its page is open, and an optional badge.
+class _FrostedCapsuleSlot extends StatelessWidget {
+  const _FrostedCapsuleSlot({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.active = false,
+    this.overlay,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool active;
+  final Widget? overlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  if (active)
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.accent.withValues(
+                            alpha: dark ? 0.30 : 0.20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: active
+                        ? (dark ? AppColors.accent : AppColors.accentStrong)
+                        : AppColors.ink,
+                  ),
+                  ?overlay,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
