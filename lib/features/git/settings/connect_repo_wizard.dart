@@ -886,9 +886,11 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      // Flexible: a long translation wraps instead of
+                      // Capped, not flexible: the title keeps the room it
+                      // needs and a long translation wraps here instead of
                       // pushing the row past the sheet on a phone.
-                      Flexible(
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 120),
                         child: Text(
                           context.t('git.connect.scope.${perms[i].scopeKey}'),
                           textAlign: TextAlign.end,
