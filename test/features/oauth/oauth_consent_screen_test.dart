@@ -68,6 +68,15 @@ void main() {
     final position = tester.state<ScrollableState>(scrollable).position;
     expect(position.maxScrollExtent, greaterThan(0));
     expect(tester.takeException(), isNull);
+
+    // The scope id sits under its label, so it never breaks mid-word.
+    // (Untranslated in tests, the label shows the id as well.)
+    final texts = find.text('issues:read');
+    expect(texts, findsNWidgets(2));
+    final label = tester.getRect(texts.at(0));
+    final id = tester.getRect(texts.at(1));
+    expect(id.left, closeTo(label.left, 1));
+    expect(id.top, greaterThanOrEqualTo(label.bottom));
   });
 
   testWidgets('reads and changes are listed in their own sections', (

@@ -447,55 +447,74 @@ class _ScopeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final key = patScopeKey(scope);
     final label = context.t(key);
+    final title = Text(
+      label == key ? scope : label,
+      style: TextStyle(
+        fontSize: AppType.label,
+        fontWeight: FontWeight.w600,
+        color: AppColors.ink,
+      ),
+    );
+    final id = TextStyle(
+      fontFamily: AppTheme.fontMono,
+      fontSize: AppType.caption,
+      color: AppColors.inkFaint,
+    );
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Icon(
-                LucideIcons.check,
-                size: 15,
-                color: AppColors.success,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 3,
-              child: Text(
-                label == key ? scope : label,
-                style: TextStyle(
-                  fontSize: AppType.label,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.ink,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            // Flexible, at most two fifths of the row: at a large text size
-            // the id wraps at its end instead of squeezing the label.
-            Flexible(
-              flex: 2,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  scope,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    fontFamily: AppTheme.fontMono,
-                    fontSize: AppType.caption,
-                    color: AppColors.inkFaint,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // On a phone the id goes under the label: next to it, it would
+            // break in the middle of the word.
+            final stacked = constraints.maxWidth < _sideBySideMinWidth;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Icon(
+                    LucideIcons.check,
+                    size: 15,
+                    color: AppColors.success,
                   ),
                 ),
-              ),
-            ),
-          ],
+                const SizedBox(width: 10),
+                if (stacked)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        title,
+                        const SizedBox(height: 1),
+                        Text(scope, style: id),
+                      ],
+                    ),
+                  )
+                else ...[
+                  Expanded(flex: 3, child: title),
+                  const SizedBox(width: 10),
+                  // Flexible, at most two fifths of the row: at a large text
+                  // size the id wraps at its end instead of squeezing the
+                  // label.
+                  Flexible(
+                    flex: 2,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(scope, textAlign: TextAlign.end, style: id),
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ),
     );
   }
+
+  /// Below this row width the scope id sits under its label.
+  static const double _sideBySideMinWidth = 380;
 }
 
 /// The "you'll be sent back to `<host>`" reassurance line.
