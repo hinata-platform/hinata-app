@@ -5167,6 +5167,7 @@
     "title": "Integración con Git",
     "repoConnected": "Repositorio conectado",
     "connected": "{{repo}} conectado",
+    "connectedMany": "{{count}} repositorios conectados",
     "disconnectTitle": "¿Desconectar {{repo}}?",
     "disconnectMessage": "La información de desarrollo y la automatización de este repositorio dejarán de actualizarse. Puedes volver a conectarlo cuando quieras.",
     "disconnect": "Desconectar",

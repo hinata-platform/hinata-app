@@ -5167,6 +5167,7 @@
     "title": "تكامل Git",
     "repoConnected": "تم ربط المستودع",
     "connected": "تم ربط {{repo}}",
+    "connectedMany": "تم ربط المستودعات: {{count}}",
     "disconnectTitle": "قطع الاتصال بـ {{repo}}؟",
     "disconnectMessage": "ستتوقف معلومات التطوير والأتمتة من هذا المستودع عن التحديث. ويمكنك إعادة الربط في أي وقت.",
     "disconnect": "قطع الاتصال",

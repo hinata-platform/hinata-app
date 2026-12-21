@@ -5167,6 +5167,7 @@
     "title": "Git 集成",
     "repoConnected": "仓库已连接",
     "connected": "已连接 {{repo}}",
+    "connectedMany": "已连接 {{count}} 个仓库",
     "disconnectTitle": "断开 {{repo}}？",
     "disconnectMessage": "来自该仓库的开发信息和自动化将停止更新。你随时可以重新连接。",
     "disconnect": "断开连接",

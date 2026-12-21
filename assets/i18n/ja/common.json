@@ -5167,6 +5167,7 @@
     "title": "Git 連携",
     "repoConnected": "リポジトリを接続しました",
     "connected": "{{repo}} を接続しました",
+    "connectedMany": "{{count}} 個のリポジトリを接続しました",
     "disconnectTitle": "{{repo}} の接続を解除しますか?",
     "disconnectMessage": "このリポジトリからの開発情報と自動化は更新されなくなります。いつでも接続し直せます。",
     "disconnect": "接続を解除",
