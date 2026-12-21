@@ -1076,9 +1076,6 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
       child: PageChrome(
         title: _title(),
         onTitleTap: compact ? _openModuleMenu : null,
-        // On the leading edge, because the title is a month name that changes as
-        // the calendar scrolls and a centred one on a phone reads "Septem…".
-        titleLeading: true,
         // Compact only, and that is not a style choice: the module's pages are
         // nav destinations, so a wide window builds no sub-page bar and would
         // drop these on the floor. A wide window has room for both ways of
@@ -1919,11 +1916,9 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
   /// under the finger; in a week it is where the day you are reading lives, and
   /// the day itself is written out in full under the strip.
   ///
-  /// The month alone, because the bar centres its title in what the leading and
-  /// trailing items leave it — about a hundred points on a phone — and
-  /// "September 2026" came out as "Septem…". The year is only written when it
-  /// is not the current one, which is the only time it tells the reader
-  /// anything.
+  /// The month alone, because a phone's bar has little room beside its buttons.
+  /// The year is only written when it is not the current one, which is the only
+  /// time it tells the reader anything.
   String _title() {
     final month = _span == _Span.month ? _visibleMonth : _focused;
     final locale = Localizations.localeOf(context).toLanguageTag();

@@ -586,7 +586,6 @@ class _KanbanViewState extends State<_KanbanView>
     // carries the name, so its bar names the section instead.
     return PageChrome(
       title: compact ? widget.board.name : context.t('nav.board'),
-      titleLeading: true,
       contentMax: widget.fullWidth ? double.infinity : Breakpoints.readingWidth,
       bottom: compact ? _dock(headState) : null,
       bottomHeight: compact ? kBoardDockHeight : 0,

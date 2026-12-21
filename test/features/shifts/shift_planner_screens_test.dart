@@ -177,7 +177,6 @@ void main() {
         // day written out above them.
         final chrome = tester.widget<PageChrome>(find.byType(PageChrome).first);
         expect(chrome.title, 'Oktober');
-        expect(chrome.titleLeading, isTrue);
         expect(chrome.onTitleTap, isNotNull);
         final strip = (chrome.bottom! as Padding).child! as TimeWeekStrip;
         expect(strip.dotsOn, isNotNull);

@@ -712,7 +712,6 @@ class _TimeReportsViewState extends State<_TimeReportsView> {
               ),
             )
           : null,
-      titleLeading: true,
       actions: compact && !ownControls
           ? [
               PageAction(

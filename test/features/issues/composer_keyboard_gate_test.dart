@@ -140,6 +140,54 @@ void main() {
     expect(composer, findsOneWidget);
   });
 
+  testWidgets('the dock rides down with its own keyboard', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(host());
+    fieldFocus.requestFocus();
+    keyboard(tester, up: true);
+    await tester.pumpAndSettle();
+
+    // Put away: the focus goes first, the keyboard slides down after it.
+    fieldFocus.unfocus();
+    for (final inset in [336.0, 200.0, 40.0, 0.0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.pump();
+      expect(composer, findsOneWidget, reason: 'keyboard at $inset');
+    }
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('and stays away while a stranger\'s keyboard goes down', (
+    tester,
+  ) async {
+    phone(tester);
+    await tester.pumpWidget(host());
+    strangerFocus.requestFocus();
+    keyboard(tester, up: true);
+    await tester.pumpAndSettle();
+
+    strangerFocus.unfocus();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pump();
+    expect(composer, findsNothing);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('another field taking over the keyboard takes the dock away', (
+    tester,
+  ) async {
+    phone(tester);
+    await tester.pumpWidget(host());
+    fieldFocus.requestFocus();
+    keyboard(tester, up: true);
+    await tester.pumpAndSettle();
+    expect(composer, findsOneWidget);
+
+    strangerFocus.requestFocus();
+    await tester.pumpAndSettle();
+    expect(composer, findsNothing);
+  });
+
   testWidgets('the composer keeps the keyboard its own field raised', (
     tester,
   ) async {

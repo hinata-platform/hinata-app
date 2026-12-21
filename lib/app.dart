@@ -55,6 +55,7 @@ import 'core/timer_surfaces/adapters/global_hotkeys_surface.dart';
 import 'core/timer_surfaces/time_deep_link.dart';
 import 'core/timer_surfaces/timer_surface_clear_signal.dart';
 import 'core/timer_surfaces/timer_surface_prefs.dart';
+import 'core/widgets/keyboard_swipe_dismiss.dart';
 import 'features/sprint/modals/glass_modal.dart'
     show GlassToastKind, showGlassToastIn;
 
@@ -1068,7 +1069,11 @@ class _HinataAppState extends State<HinataApp> with WidgetsBindingObserver {
                                   hotkeys: _hotkeys,
                                   liveActivityRegistry: _liveActivityRegistry,
                                   child: TimerSignals(
-                                    child: child ?? const SizedBox.shrink(),
+                                    // Above the navigator, so it covers pages,
+                                    // sheets and dialogs alike.
+                                    child: KeyboardSwipeDismiss(
+                                      child: child ?? const SizedBox.shrink(),
+                                    ),
                                   ),
                                 ),
                               ),

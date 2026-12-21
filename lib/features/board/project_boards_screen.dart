@@ -20,7 +20,7 @@ import '../shell/page_chrome.dart';
 import '../sprint/modals/glass_modal.dart'
     show
         glassWoltDialogShape,
-        glassWoltSheetShape,
+        GlassSheetType,
         glassWoltSurface,
         kGlassPopoverBreakpoint;
 import 'board_edit_cubit.dart';
@@ -94,7 +94,7 @@ class _ProjectBoardsState extends State<_ProjectBoards>
       modalTypeBuilder: (context) =>
           MediaQuery.sizeOf(context).width >= kGlassPopoverBreakpoint
           ? const WoltDialogType(shapeBorder: glassWoltDialogShape)
-          : const WoltBottomSheetType(shapeBorder: glassWoltSheetShape),
+          : const GlassSheetType(),
       pageListBuilder: (modalContext) => [
         WoltModalSheetPage(
           backgroundColor: Colors.transparent,

@@ -11,8 +11,12 @@ import '../../core/repositories/issue_repository.dart';
 import '../../core/i18n/i18n.dart';
 import '../../core/theme/app_colors.dart';
 import '../sprint/modals/glass_modal.dart'
-    show glassWoltSurface, showGlassDatePicker;
+    show GlassSheetType, glassWoltSurface, showGlassDatePicker;
 import 'work_log_cubit.dart';
+
+/// From here on the work log is a dialog; Wolt's own default, spelled out
+/// because naming the sheet's type means naming both.
+const double _kWorkLogDialogWidth = 524;
 
 /// Log work on an issue: duration, date and a note.
 ///
@@ -31,6 +35,9 @@ Future<Object?> showWorkLogSheet(
   return WoltModalSheet.show<Object?>(
     context: context,
     pageContentDecorator: glassWoltSurface,
+    modalTypeBuilder: (ctx) => MediaQuery.widthOf(ctx) < _kWorkLogDialogWidth
+        ? const GlassSheetType()
+        : WoltModalType.dialog(),
     pageListBuilder: (modalContext) => [
       WoltModalSheetPage(
         backgroundColor: Colors.transparent,

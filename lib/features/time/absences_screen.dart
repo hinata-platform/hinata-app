@@ -513,7 +513,6 @@ class _TimeAbsencesViewState extends State<_TimeAbsencesView> {
                 ),
               )
             : null,
-        titleLeading: true,
         actions: compact
             ? [
                 PageAction(

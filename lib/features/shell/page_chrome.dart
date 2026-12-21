@@ -73,7 +73,6 @@ class PageChromeData {
     this.location,
     this.title,
     this.onTitleTap,
-    this.titleLeading = false,
     this.onBack,
     this.bottom,
     this.bottomHeight = 0,
@@ -111,24 +110,13 @@ class PageChromeData {
   /// page answers by not opening anything — a popover pinned to the top-left
   /// corner of the display is not a better answer than none.
   ///
-  /// It exists because a phone's app bar has room for exactly one trailing
-  /// action. The bar centres its title in `width - 2 * max(leading, actions)`,
-  /// so a second 42-point circle beside the bell and the settings gear leaves
-  /// the title nothing at all — and a module whose pages are three views of one
+  /// It exists because a phone's app bar has room for few trailing actions:
+  /// every circle beside the bell and the settings gear shortens the title —
+  /// and a module whose pages are three views of one
   /// thing still has to offer the way between them. The title is already
   /// naming what you are looking at; tapping it to choose something else is the
   /// affordance that costs no width.
   final void Function(Rect? anchor)? onTitleTap;
-
-  /// Whether the title sits on the leading edge instead of centred.
-  ///
-  /// A centred title is laid out in `width - 2 * max(leading, actions)`, so on
-  /// a phone with a logo on one side and three round buttons on the other it
-  /// gets about a hundred points — enough for "Zeit", not for "September". On
-  /// the leading edge it gets everything the two sides do not use, which is
-  /// half as much again, and a title that changes as the page scrolls is worth
-  /// reading in full.
-  final bool titleLeading;
 
   final VoidCallback? onBack;
 
@@ -192,9 +180,6 @@ class PageChromeController extends ChangeNotifier {
   PageChromeData? _dataFor(String location) => _byLocation[location];
 
   String? titleFor(String location) => _dataFor(location)?.title;
-
-  bool titleLeadingFor(String location) =>
-      _dataFor(location)?.titleLeading ?? false;
 
   void Function(Rect? anchor)? onTitleTapFor(String location) =>
       _dataFor(location)?.onTitleTap;
@@ -270,7 +255,6 @@ class PageChromeController extends ChangeNotifier {
   static bool _sameChrome(PageChromeData a, PageChromeData b) =>
       a.title == b.title &&
       a.onTitleTap == b.onTitleTap &&
-      a.titleLeading == b.titleLeading &&
       a.onBack == b.onBack &&
       identical(a.bottom, b.bottom) &&
       a.bottomHeight == b.bottomHeight &&
@@ -340,7 +324,6 @@ class PageChrome extends StatefulWidget {
     super.key,
     this.title,
     this.onTitleTap,
-    this.titleLeading = false,
     this.onBack,
     this.bottom,
     this.bottomHeight = 0,
@@ -354,9 +337,6 @@ class PageChrome extends StatefulWidget {
 
   /// Makes the title a control. See [PageChromeData.onTitleTap].
   final void Function(Rect? anchor)? onTitleTap;
-
-  /// Puts the title on the leading edge. See [PageChromeData.titleLeading].
-  final bool titleLeading;
 
   final VoidCallback? onBack;
 
@@ -415,7 +395,6 @@ class _PageChromeState extends State<PageChrome> {
     // latest grouping/sort/filter selection.
     if (oldWidget.title != widget.title ||
         oldWidget.onTitleTap != widget.onTitleTap ||
-        oldWidget.titleLeading != widget.titleLeading ||
         oldWidget.onBack != widget.onBack ||
         !identical(oldWidget.bottom, widget.bottom) ||
         oldWidget.bottomHeight != widget.bottomHeight ||
@@ -439,7 +418,6 @@ class _PageChromeState extends State<PageChrome> {
           location: GoRouterState.of(context).matchedLocation,
           title: widget.title,
           onTitleTap: widget.onTitleTap,
-          titleLeading: widget.titleLeading,
           onBack: widget.onBack,
           bottom: widget.bottom,
           bottomHeight: widget.bottomHeight,

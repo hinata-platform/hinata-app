@@ -12,6 +12,10 @@ import 'package:material_ui/material_ui.dart';
 /// tree: a draft in the rich editor lives in the composer's state, and leaving
 /// for the title field must not cost it.
 ///
+/// Losing the focus is not enough to go: when the person puts the keyboard away,
+/// the focus goes first and the keyboard slides down after it. The dock rides
+/// down with it, and only another field taking over makes it leave.
+///
 /// A voice message is the exception ([keep]). Starting one closes the keyboard
 /// the field had raised, and a running recording must never be out of sight.
 ///
@@ -57,21 +61,25 @@ class _ComposerKeyboardGateState extends State<ComposerKeyboardGate>
   /// Wraps the dock so its descendants' focus reads as the composer's own.
   final _dockFocus = FocusNode(debugLabel: 'composer dock');
 
+  /// Whether the keyboard on screen was raised by another field. Kept while
+  /// nothing has the focus: whose keyboard it is does not change on its way
+  /// down.
+  bool _foreign = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // Focus can move without the keyboard moving — tapping a sub-task field
-    // while the comment field already has it open. Without this the gate would
-    // only re-decide when the keyboard animates, which is what let the old
-    // guard look like it worked from a warm start and fail from a cold one.
-    _dockFocus.addListener(_reconsider);
+    // while the comment field already has it open — so the gate follows every
+    // change of focus, not only its own.
+    FocusManager.instance.addListener(_reconsider);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _dockFocus.removeListener(_reconsider);
+    FocusManager.instance.removeListener(_reconsider);
     _dockFocus.dispose();
     super.dispose();
   }
@@ -81,13 +89,20 @@ class _ComposerKeyboardGateState extends State<ComposerKeyboardGate>
   void didChangeMetrics() => _reconsider();
 
   void _reconsider() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final focus = FocusManager.instance.primaryFocus;
+    var foreign = _foreign;
+    if (_dockFocus.hasFocus || View.of(context).viewInsets.bottom <= 0) {
+      foreign = false;
+    } else if (focus != null && focus is! FocusScopeNode) {
+      foreign = true;
+    }
+    if (foreign != _foreign) setState(() => _foreign = foreign);
   }
 
   @override
   Widget build(BuildContext context) {
-    final keyboardUp = View.of(context).viewInsets.bottom > 0;
-    final away = keyboardUp && !_dockFocus.hasFocus && !widget.keep;
+    final away = _foreign && !widget.keep;
     return Focus(
       focusNode: _dockFocus,
       canRequestFocus: false,

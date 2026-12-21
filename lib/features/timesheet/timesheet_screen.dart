@@ -786,11 +786,6 @@ class _TimesheetViewState extends State<_TimesheetView> {
       // spent on the week it is showing. Off the module (the plain
       // `/timesheet`) there is nothing to switch between.
       onTitleTap: compact && widget.moduleView ? _openModuleMenu : null,
-      // Left, like the module's other two pages. The week this sheet is showing
-      // is what the docked row below says; the title above it is the name of a
-      // place, and it belongs where the eye starts rather than wherever the
-      // wider of the two flanking slots leaves it.
-      titleLeading: true,
       // Compact only: the module's pages are nav destinations, so a wide
       // window builds no sub-page bar and would drop these on the floor. A
       // wide window reaches both ways of adding time without this button — a

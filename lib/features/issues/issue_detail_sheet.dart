@@ -93,7 +93,7 @@ import '../sprint/modals/glass_modal.dart'
         GlassToastKind,
         glassInputDecoration,
         glassWoltDialogShape,
-        glassWoltSheetShape,
+        GlassSheetType,
         glassWoltSurface,
         kGlassPopoverBreakpoint,
         showGlassAnchoredPopover,
@@ -226,7 +226,7 @@ Future<void> showIssueDetailSheet(
     pageContentDecorator: glassWoltSurface,
     modalTypeBuilder: (ctx) => MediaQuery.sizeOf(ctx).width >= 760
         ? const _WideDialogType()
-        : const WoltBottomSheetType(shapeBorder: glassWoltSheetShape),
+        : const GlassSheetType(),
     pageListBuilder: (modalContext) => [
       WoltModalSheetPage(
         backgroundColor: Colors.transparent,

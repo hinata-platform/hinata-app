@@ -988,7 +988,7 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
           a.plannable != b.plannable,
       builder: (context, state) => PageChrome(
         // On a phone the "+" sits in the bar's glass beside the bell, as on
-        // the events page; the bar then writes the title on the leading edge.
+        // the events page.
         actions: compact && state.canCreate
             ? [
                 PageAction(
@@ -1004,7 +1004,6 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
         // only the week strip docked under it. The rows of pills and arrows
         // that stood above the hours gave the canvas a third of the screen.
         title: compact ? _monthTitle(state) : null,
-        titleLeading: compact,
         onTitleTap: compact
             ? (anchor) => unawaited(_calendarMenu(anchor))
             : null,
