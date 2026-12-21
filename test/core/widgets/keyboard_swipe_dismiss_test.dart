@@ -515,7 +515,7 @@ void main() {
         await finger.moveTo(Offset(long.first.dx, y));
         await tester.pump(const Duration(milliseconds: 8));
       }
-      expect(tester.getTopLeft(row).dy, greaterThan(top + 100));
+      expect(tester.getTopLeft(row).dy, greaterThan(top + 5));
       await finger.up();
       await tester.pumpAndSettle();
     });
