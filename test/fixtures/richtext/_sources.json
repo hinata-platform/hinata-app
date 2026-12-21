@@ -15,5 +15,5 @@
   "callout-with-list" : ":::warn\n- eins\n- zwei\n:::",
   "inline-html" : "Wir brauchen List<String> statt List<Object>.\n\nDas <Widget> rendert nicht, und der <br> fehlt.\n\nXML: <note>Hallo</note> im Body.",
   "smart-links" : "Siehe {{issue:HIN-5}}, {{doc:507f1f77bcf86cd799439011}} und {{user:507f191e810c19729de860ea}}.",
-  "mixed" : "# Release-Checkliste\n\nVor jedem Deploy, siehe {{issue:HIN-1}}.\n\n:::info\nJede Änderung wird von **{{user:507f191e810c19729de860ea}}** geprüft.\n:::\n\n- [x] Tests grün\n- [ ] Changelog\n\n| Umgebung | Ziel |\n|---|---|\n| prod | `track.asta.hn` |\n\n> Im Zweifel: nicht deployen.\n"
+  "mixed" : "# Release-Checkliste\n\nVor jedem Deploy, siehe {{issue:HIN-1}}.\n\n:::info\nJede Änderung wird von **{{user:507f191e810c19729de860ea}}** geprüft.\n:::\n\n- [x] Tests grün\n- [ ] Changelog\n\n| Umgebung | Ziel |\n|---|---|\n| prod | `track.example.com` |\n\n> Im Zweifel: nicht deployen.\n"
 }
