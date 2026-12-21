@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -221,5 +222,10 @@ void main() {
     expect(cancel.center.dy, closeTo(primary.center.dy, 4));
     expect(cancel.right, lessThan(primary.left));
     expect(find.text('git.connect.stepProvider'), findsOneWidget);
+    // Cancel keeps its whole label next to back and the primary action.
+    final cancelLabel = tester.renderObject<RenderParagraph>(
+      find.text('common.cancel'),
+    );
+    expect(cancelLabel.didExceedMaxLines, isFalse);
   });
 }

@@ -1244,12 +1244,18 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
           return Row(
             children: [
               ?back,
-              const Spacer(),
-              // Flexible so a long translation shortens the labels instead of
-              // pushing the buttons out of the sheet.
-              Flexible(child: cancel),
-              const SizedBox(width: 8),
-              Flexible(flex: 3, child: primary),
+              // Cancel keeps its full label; only the primary label may
+              // shorten when a translation is long.
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    cancel,
+                    const SizedBox(width: 8),
+                    Flexible(child: primary),
+                  ],
+                ),
+              ),
             ],
           );
         },
