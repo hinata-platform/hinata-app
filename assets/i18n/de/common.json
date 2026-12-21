@@ -5147,7 +5147,13 @@
         "bbRepoDesc": "Branches, Commits & Pull Requests",
         "bbPrDesc": "Pull Requests verknüpfen und aktualisieren",
         "bbHookDesc": "Repository-Ereignisse empfangen"
-      }
+      },
+      "pickHint": "Wähle ein oder mehrere Repositories aus.",
+      "selectedCount": "{{count}} ausgewählt",
+      "connectCount": "Verbinden ({{count}})",
+      "alreadyConnected": "Verbunden",
+      "repoUrlsLabel": "Repository-URLs",
+      "repoUrlsHelp": "Eine URL pro Zeile. Alle URLs müssen auf demselben Host liegen, denn der Token gilt nur dort."
     },
     "recently": "kürzlich",
     "stateOpen": "Offen",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "Dieser Autorisierungslink ist abgelaufen",
       "message": "Zu deiner Sicherheit ist dieser Link nur kurz gültig. Bitte starte die Verbindung erneut über deinen KI-Client."
-    }
+    },
+    "groupRead": "Lesen",
+    "groupChange": "Anlegen und ändern"
   },
   "pat": {
     "createButton": "Neues Token",

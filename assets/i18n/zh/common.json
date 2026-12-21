@@ -5147,7 +5147,13 @@
         "bbRepoDesc": "分支、提交与拉取请求",
         "bbPrDesc": "关联并更新拉取请求",
         "bbHookDesc": "接收仓库事件"
-      }
+      },
+      "pickHint": "选择一个或多个仓库。",
+      "selectedCount": "已选 {{count}} 个",
+      "connectCount": "连接（{{count}}）",
+      "alreadyConnected": "已连接",
+      "repoUrlsLabel": "仓库 URL",
+      "repoUrlsHelp": "每行一个 URL。所有 URL 必须在同一主机上，因为令牌只在那里有效。"
     },
     "recently": "最近",
     "stateOpen": "开放",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "该授权链接已过期",
       "message": "出于安全考虑，该链接仅在短时间内有效。请在你的 AI 客户端中重新发起连接。"
-    }
+    },
+    "groupRead": "读取",
+    "groupChange": "创建和修改"
   },
   "pat": {
     "createButton": "新建令牌",

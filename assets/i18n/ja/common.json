@@ -5147,7 +5147,13 @@
         "bbRepoDesc": "ブランチ、コミット、プルリクエスト",
         "bbPrDesc": "プルリクエストの紐づけと更新",
         "bbHookDesc": "リポジトリのイベントを受信"
-      }
+      },
+      "pickHint": "リポジトリを 1 つ以上選んでください。",
+      "selectedCount": "{{count}} 件選択中",
+      "connectCount": "接続（{{count}}）",
+      "alreadyConnected": "接続済み",
+      "repoUrlsLabel": "リポジトリ URL",
+      "repoUrlsHelp": "1 行に 1 つの URL。トークンは 1 つのホストでのみ有効なため、すべて同じホストにしてください。"
     },
     "recently": "最近",
     "stateOpen": "オープン",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "この認可リンクは有効期限が切れています",
       "message": "安全のため、このリンクは短時間しか有効ではありません。AI クライアントから接続をやり直してください。"
-    }
+    },
+    "groupRead": "読み取り",
+    "groupChange": "作成と変更"
   },
   "pat": {
     "createButton": "トークンを作成",

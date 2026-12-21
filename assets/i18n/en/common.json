@@ -5147,7 +5147,13 @@
         "bbRepoDesc": "Branches, commits & pull requests",
         "bbPrDesc": "Link and update pull requests",
         "bbHookDesc": "Receive repository events"
-      }
+      },
+      "pickHint": "Pick one or more repositories.",
+      "selectedCount": "{{count}} selected",
+      "connectCount": "Connect ({{count}})",
+      "alreadyConnected": "Connected",
+      "repoUrlsLabel": "Repository URLs",
+      "repoUrlsHelp": "One URL per line. All URLs must be on the same host, since the token only works there."
     },
     "recently": "recently",
     "stateOpen": "Open",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "This authorization link has expired",
       "message": "For your security this link is only valid for a short time. Please start the connection again from your AI client."
-    }
+    },
+    "groupRead": "Read",
+    "groupChange": "Create and change"
   },
   "pat": {
     "createButton": "New token",

@@ -5147,7 +5147,13 @@
         "bbRepoDesc": "Ramas, commits y pull requests",
         "bbPrDesc": "Vincular y actualizar pull requests",
         "bbHookDesc": "Recibir eventos del repositorio"
-      }
+      },
+      "pickHint": "Elige uno o varios repositorios.",
+      "selectedCount": "Seleccionados: {{count}}",
+      "connectCount": "Conectar ({{count}})",
+      "alreadyConnected": "Conectado",
+      "repoUrlsLabel": "URL de repositorio",
+      "repoUrlsHelp": "Una URL por línea. Todas deben estar en el mismo host, porque el token solo funciona allí."
     },
     "recently": "hace poco",
     "stateOpen": "Abierto",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "Este enlace de autorización ha caducado",
       "message": "Por tu seguridad, este enlace solo es válido durante poco tiempo. Vuelve a iniciar la conexión desde tu cliente de IA."
-    }
+    },
+    "groupRead": "Leer",
+    "groupChange": "Crear y modificar"
   },
   "pat": {
     "createButton": "Nuevo token",
