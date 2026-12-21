@@ -79,7 +79,7 @@ class GitRepository {
     required List<String> repos,
     String? state,
   }) async => Project.fromJson(
-    await _api.post(
+    await _api.postSlow(
           '/api/v1/projects/$projectId/git/connect',
           body: {
             'provider': provider,
@@ -88,6 +88,7 @@ class GitRepository {
             'repos': repos,
             'state': ?state,
           },
+          receiveTimeout: _connectTimeout,
         )
         as Map<String, dynamic>,
   );
@@ -99,16 +100,21 @@ class GitRepository {
     required List<String> repoUrls,
     required String token,
   }) async => Project.fromJson(
-    await _api.post(
+    await _api.postSlow(
           '/api/v1/projects/$projectId/git/connect-token',
           body: {
             'repoUrl': repoUrls.first,
             'repoUrls': repoUrls,
             'token': token,
           },
+          receiveTimeout: _connectTimeout,
         )
         as Map<String, dynamic>,
   );
+
+  /// The server registers a webhook at the provider for every repo before it
+  /// answers, so a large selection needs more than the default window.
+  static const _connectTimeout = Duration(minutes: 2);
 
   Future<Project> gitDisconnect(String projectId, {String? repoId}) async {
     final q = repoId == null
