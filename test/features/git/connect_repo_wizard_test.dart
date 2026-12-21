@@ -193,6 +193,15 @@ void main() {
     expect(back.top, greaterThanOrEqualTo(primaryBox.bottom));
     expect(cancel.top, greaterThanOrEqualTo(primaryBox.bottom));
     expect(cancel.right, lessThanOrEqualTo(390));
+
+    // The step rail names only the current step; the others keep a label
+    // for screen readers.
+    expect(find.text('git.connect.stepAuthorize'), findsOneWidget);
+    expect(find.text('git.connect.stepProvider'), findsNothing);
+    expect(
+      find.bySemanticsLabel('1. git.connect.stepProvider'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('on a wide window the actions share one row', (tester) async {
@@ -211,5 +220,6 @@ void main() {
     );
     expect(cancel.center.dy, closeTo(primary.center.dy, 4));
     expect(cancel.right, lessThan(primary.left));
+    expect(find.text('git.connect.stepProvider'), findsOneWidget);
   });
 }

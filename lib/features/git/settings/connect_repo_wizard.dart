@@ -414,27 +414,45 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
     final currentIdx = steps.indexWhere((s) => s.$1 == _step);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Row(
-        children: [
-          for (var i = 0; i < steps.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 20,
-                height: 2,
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.hairline,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            Flexible(child: _stepChip(i, steps[i].$2, currentIdx)),
-          ],
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // On a phone four labels do not fit: only the current step keeps
+          // its name, the others show their number (and still announce it).
+          final compact = constraints.maxWidth < _railLabelsMinWidth;
+          return Row(
+            children: [
+              for (var i = 0; i < steps.length; i++) ...[
+                if (i > 0)
+                  Container(
+                    width: 20,
+                    height: 2,
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.hairline,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                if (compact && i != currentIdx)
+                  _stepChip(i, steps[i].$2, currentIdx, showLabel: false)
+                else
+                  Flexible(child: _stepChip(i, steps[i].$2, currentIdx)),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _stepChip(int index, String label, int currentIdx) {
+  /// Below this width the step rail names only the current step.
+  static const double _railLabelsMinWidth = 460;
+
+  Widget _stepChip(
+    int index,
+    String label,
+    int currentIdx, {
+    bool showLabel = true,
+  }) {
     final done = index < currentIdx;
     final on = index == currentIdx;
     final bg = done
@@ -443,7 +461,8 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
         ? AppColors.primary
         : AppColors.canvas2;
     final fg = (done || on) ? Colors.white : AppColors.inkSoft;
-    return Row(
+    final chip = Row(
+      key: ValueKey('git.connect.step.$index'),
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -462,21 +481,30 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
                   ),
                 ),
         ),
-        const SizedBox(width: 7),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: AppType.caption,
-              fontWeight: FontWeight.w600,
-              color: on ? AppColors.ink : AppColors.inkFaint,
+        if (showLabel) ...[
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: AppType.caption,
+                fontWeight: FontWeight.w600,
+                color: on ? AppColors.ink : AppColors.inkFaint,
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
+    return showLabel
+        ? chip
+        : Semantics(
+            label: '${index + 1}. $label',
+            excludeSemantics: true,
+            child: chip,
+          );
   }
 
   // ── provider step ──────────────────────────────────────────────────────
@@ -1200,9 +1228,11 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
                 primary,
                 const SizedBox(height: 6),
                 Row(
+                  mainAxisAlignment: back == null
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.spaceBetween,
                   children: [
                     ?back,
-                    const Spacer(),
                     Flexible(child: cancel),
                   ],
                 ),
