@@ -5107,7 +5107,6 @@
       "searchHint": "Rechercher {{unit}}…",
       "noMatches": "Aucun {{unit}} ne correspond à « {{query}} ».",
       "tokenIntro": "Pour GitLab autogéré, GitHub Enterprise ou Bitbucket Data Center. Générez un jeton d'accès personnel avec la portée api / repo et collez-le ci-dessous. Le jeton est stocké chiffré et n'est utilisé que côté serveur.",
-      "repoUrlLabel": "URL du dépôt",
       "accessTokenLabel": "Jeton d'accès",
       "useOauthInstead": "Utiliser OAuth à la place",
       "useUrlToken": "Utiliser une URL et un jeton",
@@ -5147,7 +5146,13 @@
         "bbRepoDesc": "Branches, commits et pull requests",
         "bbPrDesc": "Lier et mettre à jour les pull requests",
         "bbHookDesc": "Recevoir les événements du dépôt"
-      }
+      },
+      "pickHint": "Choisissez un ou plusieurs dépôts.",
+      "selectedCount": "Sélection : {{count}}",
+      "connectCount": "Connecter ({{count}})",
+      "alreadyConnected": "Connecté",
+      "repoUrlsLabel": "URL de dépôt",
+      "repoUrlsHelp": "Une URL par ligne. Toutes doivent être sur le même hôte, car le jeton ne fonctionne que là."
     },
     "recently": "récemment",
     "stateOpen": "Ouverte",
@@ -5161,6 +5166,7 @@
     "title": "Intégration Git",
     "repoConnected": "Dépôt connecté",
     "connected": "{{repo}} connecté",
+    "connectedMany": "{{count}} dépôts connectés",
     "disconnectTitle": "Déconnecter {{repo}} ?",
     "disconnectMessage": "Les informations de développement et l'automatisation issues de ce dépôt cesseront d'être mises à jour. Vous pouvez le reconnecter à tout moment.",
     "disconnect": "Déconnecter",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "Ce lien d'autorisation a expiré",
       "message": "Pour votre sécurité, ce lien n'est valable que peu de temps. Relancez la connexion depuis votre client IA."
-    }
+    },
+    "groupRead": "Lecture",
+    "groupChange": "Création et modification"
   },
   "pat": {
     "createButton": "Nouveau jeton",

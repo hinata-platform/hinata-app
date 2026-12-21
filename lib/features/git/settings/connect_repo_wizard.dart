@@ -69,8 +69,12 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
   List<GitOwner> _owners = const [];
   GitOwner? _owner;
   List<GitRepo> _repos = const [];
-  GitRepo? _repo;
+
+  /// Names of the repos picked in the repo step. Several can be connected in
+  /// one go; the server skips any that are connected already.
+  final Set<String> _selected = {};
   String _query = '';
+  final _repoScroll = ScrollController();
 
   final _urlCtrl = TextEditingController();
   final _tokenCtrl = TextEditingController();
@@ -82,6 +86,7 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
   void dispose() {
     _urlCtrl.dispose();
     _tokenCtrl.dispose();
+    _repoScroll.dispose();
     super.dispose();
   }
 
@@ -93,7 +98,7 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
     setState(() {
       _provider = p;
       _owner = null;
-      _repo = null;
+      _selected.clear();
       _owners = const [];
       _repos = const [];
       _unavailable = false;
@@ -198,6 +203,7 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
   Future<void> _pickOwner(GitOwner owner) async {
     setState(() {
       _owner = owner;
+      _selected.clear();
       _busy = true;
     });
     try {
@@ -224,15 +230,20 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
   Future<void> _connect() async {
     final provider = _provider;
     final owner = _owner;
-    final repo = _repo;
-    if (provider == null || owner == null || repo == null) return;
+    // In list order, so the first picked-from-the-top repo becomes the
+    // primary connection when the project has none yet.
+    final repos = [
+      for (final r in _repos)
+        if (_selected.contains(r.name)) r.name,
+    ];
+    if (provider == null || owner == null || repos.isEmpty) return;
     setState(() => _busy = true);
     try {
       final updated = await _git.connect(
         _pid,
         provider: provider.id,
         owner: owner.id,
-        repo: repo.name,
+        repos: repos,
         state: _state,
       );
       if (mounted) Navigator.of(context).pop(updated);
@@ -242,13 +253,25 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
     }
   }
 
+  /// The URLs typed into the URL field: one per line (commas and spaces
+  /// separate them too), blanks dropped.
+  List<String> get _repoUrls => _urlCtrl.text
+      .split(RegExp(r'[\s,]+'))
+      .map((u) => u.trim())
+      .where((u) => u.isNotEmpty)
+      .toList();
+
   Future<void> _connectToken() async {
-    final url = _urlCtrl.text.trim();
+    final urls = _repoUrls;
     final token = _tokenCtrl.text.trim();
-    if (url.isEmpty || token.isEmpty) return;
+    if (urls.isEmpty || token.isEmpty) return;
     setState(() => _busy = true);
     try {
-      final updated = await _git.connectToken(_pid, repoUrl: url, token: token);
+      final updated = await _git.connectToken(
+        _pid,
+        repoUrls: urls,
+        token: token,
+      );
       if (mounted) Navigator.of(context).pop(updated);
     } catch (e) {
       _toast(_message(e));
@@ -260,9 +283,8 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
       e is ApiFailure ? e.message : context.t('git.genericError');
 
   bool get _canFinish => switch (_step) {
-    _Step.token =>
-      _urlCtrl.text.trim().isNotEmpty && _tokenCtrl.text.trim().isNotEmpty,
-    _Step.repo => _repo != null,
+    _Step.token => _repoUrls.isNotEmpty && _tokenCtrl.text.trim().isNotEmpty,
+    _Step.repo => _selected.isNotEmpty,
     _ => false,
   };
 
@@ -392,27 +414,45 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
     final currentIdx = steps.indexWhere((s) => s.$1 == _step);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Row(
-        children: [
-          for (var i = 0; i < steps.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 20,
-                height: 2,
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.hairline,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            Flexible(child: _stepChip(i, steps[i].$2, currentIdx)),
-          ],
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // On a phone four labels do not fit: only the current step keeps
+          // its name, the others show their number (and still announce it).
+          final compact = constraints.maxWidth < _railLabelsMinWidth;
+          return Row(
+            children: [
+              for (var i = 0; i < steps.length; i++) ...[
+                if (i > 0)
+                  Container(
+                    width: 20,
+                    height: 2,
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.hairline,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                if (compact && i != currentIdx)
+                  _stepChip(i, steps[i].$2, currentIdx, showLabel: false)
+                else
+                  Flexible(child: _stepChip(i, steps[i].$2, currentIdx)),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _stepChip(int index, String label, int currentIdx) {
+  /// Below this width the step rail names only the current step.
+  static const double _railLabelsMinWidth = 460;
+
+  Widget _stepChip(
+    int index,
+    String label,
+    int currentIdx, {
+    bool showLabel = true,
+  }) {
     final done = index < currentIdx;
     final on = index == currentIdx;
     final bg = done
@@ -421,7 +461,8 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
         ? AppColors.primary
         : AppColors.canvas2;
     final fg = (done || on) ? Colors.white : AppColors.inkSoft;
-    return Row(
+    final chip = Row(
+      key: ValueKey('git.connect.step.$index'),
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -440,21 +481,30 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
                   ),
                 ),
         ),
-        const SizedBox(width: 7),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: AppType.caption,
-              fontWeight: FontWeight.w600,
-              color: on ? AppColors.ink : AppColors.inkFaint,
+        if (showLabel) ...[
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: AppType.caption,
+                fontWeight: FontWeight.w600,
+                color: on ? AppColors.ink : AppColors.inkFaint,
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
+    return showLabel
+        ? chip
+        : Semantics(
+            label: '${index + 1}. $label',
+            excludeSemantics: true,
+            child: chip,
+          );
   }
 
   // ── provider step ──────────────────────────────────────────────────────
@@ -836,12 +886,19 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        context.t('git.connect.scope.${perms[i].scopeKey}'),
-                        style: TextStyle(
-                          fontFamily: AppTheme.fontMono,
-                          fontSize: AppType.caption,
-                          color: AppColors.inkFaint,
+                      // Capped, not flexible: the title keeps the room it
+                      // needs and a long translation wraps here instead of
+                      // pushing the row past the sheet on a phone.
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 120),
+                        child: Text(
+                          context.t('git.connect.scope.${perms[i].scopeKey}'),
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontFamily: AppTheme.fontMono,
+                            fontSize: AppType.caption,
+                            color: AppColors.inkFaint,
+                          ),
                         ),
                       ),
                     ],
@@ -885,6 +942,26 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
   }
 
   // ── repo step ──────────────────────────────────────────────────────────
+
+  /// True when [r] of the current owner is linked to this project already.
+  bool _isConnected(GitRepo r) {
+    final provider = _provider;
+    final owner = _owner;
+    if (provider == null || owner == null) return false;
+    return widget.project.allRepos.any(
+      (g) =>
+          g.provider.toLowerCase() == provider.id.toLowerCase() &&
+          g.owner.toLowerCase() == owner.id.toLowerCase() &&
+          g.repo.toLowerCase() == r.name.toLowerCase(),
+    );
+  }
+
+  void _toggle(GitRepo r) {
+    setState(() {
+      if (!_selected.remove(r.name)) _selected.add(r.name);
+    });
+  }
+
   Widget _repoStep() {
     final p = _provider!;
     final needle = _query.toLowerCase();
@@ -895,45 +972,84 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _stepRail(),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppTheme.radiusControl),
-            border: Border.all(color: AppColors.hairline),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
-          child: Row(
-            children: [
-              Icon(LucideIcons.search, size: 16, color: AppColors.inkFaint),
-              const SizedBox(width: 9),
-              Expanded(
-                // The hint is the only caption; the label keeps the field
-                // named once the user has typed.
-                child: Semantics(
-                  label: context.t(
-                    'git.connect.searchHint',
-                    variables: {'unit': '${p.unit}s'},
-                  ),
-                  textField: true,
-                  child: TextField(
-                    autofocus: true,
-                    onChanged: (v) => setState(() => _query = v),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      hintText: context.t(
+        // The pill itself shows focus, since the field inside is borderless.
+        Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          child: Builder(
+            builder: (context) => AnimatedContainer(
+              key: const ValueKey('git.connect.search'),
+              duration: const Duration(milliseconds: 150),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+                border: Border.all(
+                  color: Focus.of(context).hasFocus
+                      ? AppColors.accent
+                      : AppColors.hairline,
+                  width: Focus.of(context).hasFocus ? 1.5 : 1,
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.search, size: 16, color: AppColors.inkFaint),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    // The hint is the only caption; the label keeps the field
+                    // named once the user has typed.
+                    child: Semantics(
+                      label: context.t(
                         'git.connect.searchHint',
                         variables: {'unit': '${p.unit}s'},
                       ),
-                      hintStyle: TextStyle(color: AppColors.inkFaint),
+                      textField: true,
+                      child: TextField(
+                        autofocus: true,
+                        onChanged: (v) => setState(() => _query = v),
+                        // Borderless: the surrounding pill is the field. The
+                        // theme's own outline and fill would draw a second box.
+                        decoration: InputDecoration(
+                          isDense: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 11,
+                          ),
+                          hintText: context.t(
+                            'git.connect.searchHint',
+                            variables: {'unit': '${p.unit}s'},
+                          ),
+                          hintStyle: TextStyle(color: AppColors.inkFaint),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(2, 10, 2, 6),
+          child: Text(
+            _selected.isEmpty
+                ? context.t('git.connect.pickHint')
+                : context.t(
+                    'git.connect.selectedCount',
+                    variables: {'count': '${_selected.length}'},
+                  ),
+            style: TextStyle(
+              fontSize: AppType.caption,
+              color: AppColors.inkSoft,
+            ),
+          ),
+        ),
         if (filtered.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -948,18 +1064,52 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
             ),
           )
         else
-          for (final r in filtered) ...[
-            _RepoItem(
-              repo: r,
-              provider: p,
-              owner: _owner!,
-              selected: _repo?.name == r.name,
-              onTap: () => setState(() => _repo = r),
+          // One inset list with a fixed ceiling: about six rows show, the
+          // rest scroll inside it, so the sheet keeps its size however many
+          // repos the owner has.
+          Container(
+            key: const ValueKey('git.connect.repoList'),
+            constraints: BoxConstraints(maxHeight: _repoListMaxHeight(context)),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppTheme.radiusControl),
+              border: Border.all(color: AppColors.hairline),
             ),
-            const SizedBox(height: 6),
-          ],
+            clipBehavior: Clip.antiAlias,
+            child: Scrollbar(
+              controller: _repoScroll,
+              thumbVisibility: true,
+              child: ListView.separated(
+                controller: _repoScroll,
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: filtered.length,
+                separatorBuilder: (_, _) =>
+                    Divider(height: 1, color: AppColors.hairline2),
+                itemBuilder: (context, i) {
+                  final r = filtered[i];
+                  final connected = _isConnected(r);
+                  return _RepoItem(
+                    key: ValueKey('git.connect.repo.${r.name}'),
+                    repo: r,
+                    owner: _owner!,
+                    selected: _selected.contains(r.name),
+                    connected: connected,
+                    onTap: connected || _busy ? null : () => _toggle(r),
+                  );
+                },
+              ),
+            ),
+          ),
       ],
     );
+  }
+
+  /// Six compact rows, less on a short window so the sheet's own header and
+  /// footer stay in view.
+  double _repoListMaxHeight(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context).height;
+    return (screen * 0.42).clamp(180.0, 6 * 53.0);
   }
 
   // ── token fallback ─────────────────────────────────────────────────────
@@ -980,15 +1130,27 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
         ),
         const SizedBox(height: 14),
         GlassField(
-          label: context.t('git.connect.repoUrlLabel'),
+          label: context.t('git.connect.repoUrlsLabel'),
           child: TextField(
             controller: _urlCtrl,
             autofocus: true,
-            keyboardType: TextInputType.url,
+            keyboardType: TextInputType.multiline,
             autocorrect: false,
+            minLines: 1,
+            maxLines: 5,
             onChanged: (_) => setState(() {}),
             decoration: glassInputDecoration(
               hint: 'https://gitlab.example.com/hinata/hinata-app',
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(2, 6, 2, 0),
+          child: Text(
+            context.t('git.connect.repoUrlsHelp'),
+            style: TextStyle(
+              fontSize: AppType.caption,
+              color: AppColors.inkFaint,
             ),
           ),
         ),
@@ -1047,18 +1209,33 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
                   onPressed: _busy ? null : _authorize,
                 ))
         : _PrimaryAction(
-            label: _repo != null
-                ? context.t(
-                    'git.connect.connectNamed',
-                    variables: {'name': _repo!.name},
-                  )
-                : context.t('git.connect.connect'),
+            label: _connectLabel(),
             icon: LucideIcons.link,
             busy: _busy,
             onPressed: (_canFinish && !_busy)
                 ? (_step == _Step.token ? _connectToken : _connect)
                 : null,
           );
+    final back = showBack
+        ? TextButton.icon(
+            key: const ValueKey('git.connect.back'),
+            onPressed: _busy ? null : _back,
+            icon: Icon(backArrow(context), size: 14, color: AppColors.inkSoft),
+            label: Text(
+              context.t('common.back'),
+              style: TextStyle(color: AppColors.inkSoft),
+            ),
+          )
+        : null;
+    final cancel = TextButton(
+      key: const ValueKey('git.connect.cancel'),
+      onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
+      child: Text(
+        context.t('common.cancel'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 18),
       decoration: BoxDecoration(
@@ -1066,31 +1243,71 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
           top: BorderSide(color: AppColors.hairline.withValues(alpha: 0.6)),
         ),
       ),
-      child: Row(
-        children: [
-          if (showBack)
-            TextButton.icon(
-              onPressed: _busy ? null : _back,
-              icon: Icon(
-                backArrow(context),
-                size: 14,
-                color: AppColors.inkSoft,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // On a phone the three actions do not fit in one row: the primary
+          // action takes the full width, back and cancel sit below it.
+          if (constraints.maxWidth < _footerRowMinWidth) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                primary,
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: back == null
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.spaceBetween,
+                  children: [
+                    ?back,
+                    Flexible(child: cancel),
+                  ],
+                ),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              ?back,
+              // Cancel keeps its full label; only the primary label may
+              // shorten when a translation is long.
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    cancel,
+                    const SizedBox(width: 8),
+                    Flexible(child: primary),
+                  ],
+                ),
               ),
-              label: Text(
-                context.t('common.back'),
-                style: TextStyle(color: AppColors.inkSoft),
-              ),
-            ),
-          const Spacer(),
-          TextButton(
-            onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
-            child: Text(context.t('common.cancel')),
-          ),
-          const SizedBox(width: 8),
-          primary,
-        ],
+            ],
+          );
+        },
       ),
     );
+  }
+
+  /// Below this width the footer stacks its actions.
+  static const double _footerRowMinWidth = 520;
+
+  /// "Connect", "Connect web" for one pick, "Connect (3)" for several — in
+  /// the repo step by selection, in the token step by the URLs typed.
+  String _connectLabel() {
+    final count = _step == _Step.token ? _repoUrls.length : _selected.length;
+    if (count == 1 && _step == _Step.repo) {
+      return context.t(
+        'git.connect.connectNamed',
+        variables: {'name': _selected.single},
+      );
+    }
+    if (count > 1) {
+      return context.t(
+        'git.connect.connectCount',
+        variables: {'count': '$count'},
+      );
+    }
+    return context.t('git.connect.connect');
   }
 
   Widget _hint({required IconData icon, required Widget child}) {

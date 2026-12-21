@@ -101,9 +101,12 @@ class _GitIntegrationSectionState extends State<_GitIntegrationBody> {
     );
     if (updated != null && mounted) {
       widget.onProjectChanged(updated);
+      final count = updated.allRepos.length - widget.project.allRepos.length;
       final added = updated.allRepos.isNotEmpty ? updated.allRepos.last : null;
       _toast(
-        added == null
+        count > 1
+            ? context.t('git.connectedMany', variables: {'count': '$count'})
+            : added == null
             ? context.t('git.repoConnected')
             : context.t(
                 'git.connected',

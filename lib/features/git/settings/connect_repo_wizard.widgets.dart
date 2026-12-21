@@ -109,120 +109,142 @@ class _OwnerItem extends StatelessWidget {
   }
 }
 
+/// One repo in the repo step's inset list: a check circle for the
+/// multi-select, the name with its language and age underneath, and the
+/// visibility. A repo that is linked already reads "Connected" and cannot be
+/// picked again. At least 50 points tall, inside the 44-point minimum.
 class _RepoItem extends StatelessWidget {
   const _RepoItem({
+    super.key,
     required this.repo,
-    required this.provider,
     required this.owner,
     required this.selected,
+    required this.connected,
     required this.onTap,
   });
 
   final GitRepo repo;
-  final GitProvider provider;
   final GitOwner owner;
   final bool selected;
-  final VoidCallback onTap;
+  final bool connected;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return _ListItem(
-      selected: selected,
-      onTap: onTap,
-      child: Row(
-        children: [
-          ProviderGlyph(provider: provider, size: 30),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${owner.name}/',
-                        style: TextStyle(
-                          color: AppColors.inkFaint,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      TextSpan(text: repo.name),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppType.label,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    if (repo.langColor != null) ...[
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _hexColor(repo.langColor!),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                    ],
-                    Flexible(
-                      child: Text(
-                        [
-                          if (repo.lang != null) repo.lang!,
-                          if (repo.updated != null)
-                            context.t(
-                              'git.connect.updatedAgo',
-                              variables: {'ago': '${repo.updated}'},
-                            ),
-                        ].join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: AppType.caption,
-                          color: AppColors.inkFaint,
-                        ),
-                      ),
+    final meta = [
+      if (repo.lang != null) repo.lang!,
+      if (repo.updated != null)
+        context.t(
+          'git.connect.updatedAgo',
+          variables: {'ago': '${repo.updated}'},
+        ),
+    ].join(' · ');
+    return Semantics(
+      button: !connected,
+      checked: connected ? null : selected,
+      enabled: onTap != null,
+      child: Material(
+        color: selected ? AppColors.accentSoft : Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 50),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Icon(
+                      connected
+                          ? LucideIcons.link
+                          : selected
+                          ? LucideIcons.circleCheck
+                          : LucideIcons.circle,
+                      size: 20,
+                      color: connected
+                          ? AppColors.inkFaint
+                          : selected
+                          ? AppColors.accentInk
+                          : AppColors.hairline,
                     ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-              border: Border.all(color: AppColors.hairline),
-            ),
-            child: Text(
-              repo.isPrivate
-                  ? context.t('git.connect.private')
-                  : context.t('git.connect.public'),
-              style: TextStyle(
-                fontSize: AppType.caption,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: AppColors.inkFaint,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${owner.name}/',
+                                style: TextStyle(
+                                  color: AppColors.inkFaint,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              TextSpan(text: repo.name),
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppType.label,
+                            fontWeight: FontWeight.w600,
+                            color: connected
+                                ? AppColors.inkSoft
+                                : AppColors.ink,
+                          ),
+                        ),
+                        if (meta.isNotEmpty)
+                          Row(
+                            children: [
+                              if (repo.langColor != null) ...[
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: _hexColor(repo.langColor!),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  meta,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: AppType.caption,
+                                    color: AppColors.inkFaint,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    connected
+                        ? context.t('git.connect.alreadyConnected')
+                        : repo.isPrivate
+                        ? context.t('git.connect.private')
+                        : context.t('git.connect.public'),
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.inkFaint,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          if (selected) ...[
-            const SizedBox(width: 8),
-            Icon(
-              LucideIcons.circleCheckBig,
-              size: 18,
-              color: AppColors.accentInk,
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -296,7 +318,7 @@ class _PrimaryAction extends StatelessWidget {
               ),
             )
           : Icon(icon, size: 15),
-      label: Text(label),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }

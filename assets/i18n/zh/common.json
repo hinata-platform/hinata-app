@@ -5107,7 +5107,6 @@
       "searchHint": "搜索{{unit}}…",
       "noMatches": "没有与“{{query}}”匹配的{{unit}}。",
       "tokenIntro": "适用于自建的 GitLab / GitHub Enterprise / Bitbucket Data Center。请创建一个带 api / repo 权限的个人访问令牌并粘贴到下方。令牌会加密存储，且仅在服务端使用。",
-      "repoUrlLabel": "仓库 URL",
       "accessTokenLabel": "访问令牌",
       "useOauthInstead": "改用 OAuth",
       "useUrlToken": "使用 URL 与令牌",
@@ -5147,7 +5146,13 @@
         "bbRepoDesc": "分支、提交与拉取请求",
         "bbPrDesc": "关联并更新拉取请求",
         "bbHookDesc": "接收仓库事件"
-      }
+      },
+      "pickHint": "选择一个或多个仓库。",
+      "selectedCount": "已选 {{count}} 个",
+      "connectCount": "连接（{{count}}）",
+      "alreadyConnected": "已连接",
+      "repoUrlsLabel": "仓库 URL",
+      "repoUrlsHelp": "每行一个 URL。所有 URL 必须在同一主机上，因为令牌只在那里有效。"
     },
     "recently": "最近",
     "stateOpen": "开放",
@@ -5161,6 +5166,7 @@
     "title": "Git 集成",
     "repoConnected": "仓库已连接",
     "connected": "已连接 {{repo}}",
+    "connectedMany": "已连接 {{count}} 个仓库",
     "disconnectTitle": "断开 {{repo}}？",
     "disconnectMessage": "来自该仓库的开发信息和自动化将停止更新。你随时可以重新连接。",
     "disconnect": "断开连接",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "该授权链接已过期",
       "message": "出于安全考虑，该链接仅在短时间内有效。请在你的 AI 客户端中重新发起连接。"
-    }
+    },
+    "groupRead": "读取",
+    "groupChange": "创建和修改"
   },
   "pat": {
     "createButton": "新建令牌",

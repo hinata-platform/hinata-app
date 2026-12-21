@@ -5107,7 +5107,6 @@
       "searchHint": "Search {{unit}}…",
       "noMatches": "No {{unit}} match “{{query}}”.",
       "tokenIntro": "For self-managed GitLab / GitHub Enterprise / Bitbucket Data Center. Generate a personal access token with api / repo scope and paste it below. The token is stored encrypted and used server-side only.",
-      "repoUrlLabel": "Repository URL",
       "accessTokenLabel": "Access token",
       "useOauthInstead": "Use OAuth instead",
       "useUrlToken": "Use URL & token",
@@ -5147,7 +5146,13 @@
         "bbRepoDesc": "Branches, commits & pull requests",
         "bbPrDesc": "Link and update pull requests",
         "bbHookDesc": "Receive repository events"
-      }
+      },
+      "pickHint": "Pick one or more repositories.",
+      "selectedCount": "{{count}} selected",
+      "connectCount": "Connect ({{count}})",
+      "alreadyConnected": "Connected",
+      "repoUrlsLabel": "Repository URLs",
+      "repoUrlsHelp": "One URL per line. All URLs must be on the same host, since the token only works there."
     },
     "recently": "recently",
     "stateOpen": "Open",
@@ -5161,6 +5166,7 @@
     "title": "Git integration",
     "repoConnected": "Repository connected",
     "connected": "Connected {{repo}}",
+    "connectedMany": "Connected {{count}} repositories",
     "disconnectTitle": "Disconnect {{repo}}?",
     "disconnectMessage": "Development information and automation from this repository will stop updating. You can reconnect at any time.",
     "disconnect": "Disconnect",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "This authorization link has expired",
       "message": "For your security this link is only valid for a short time. Please start the connection again from your AI client."
-    }
+    },
+    "groupRead": "Read",
+    "groupChange": "Create and change"
   },
   "pat": {
     "createButton": "New token",

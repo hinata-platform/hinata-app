@@ -471,6 +471,21 @@ class ApiClient {
   Future<dynamic> post(String path, {Object? body}) =>
       _run(() => _dio.post<dynamic>(_url(path), data: body));
 
+  /// [post] for a call the server answers only after slow work of its own,
+  /// such as round trips to another service; [receiveTimeout] replaces the
+  /// default 20 s window for this one request.
+  Future<dynamic> postSlow(
+    String path, {
+    Object? body,
+    required Duration receiveTimeout,
+  }) => _run(
+    () => _dio.post<dynamic>(
+      _url(path),
+      data: body,
+      options: Options(receiveTimeout: receiveTimeout),
+    ),
+  );
+
   Future<dynamic> patch(String path, {Object? body}) =>
       _run(() => _dio.patch<dynamic>(_url(path), data: body));
 

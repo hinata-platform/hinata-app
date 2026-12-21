@@ -5107,7 +5107,6 @@
       "searchHint": "{{unit}}を検索…",
       "noMatches": "「{{query}}」に一致する{{unit}}はありません。",
       "tokenIntro": "セルフマネージドの GitLab / GitHub Enterprise / Bitbucket Data Center 向けです。api または repo スコープを持つ個人用アクセストークンを作成し、下に貼り付けてください。トークンは暗号化して保存され、サーバー側でのみ使用されます。",
-      "repoUrlLabel": "リポジトリの URL",
       "accessTokenLabel": "アクセストークン",
       "useOauthInstead": "OAuth を使う",
       "useUrlToken": "URL とトークンを使う",
@@ -5147,7 +5146,13 @@
         "bbRepoDesc": "ブランチ、コミット、プルリクエスト",
         "bbPrDesc": "プルリクエストの紐づけと更新",
         "bbHookDesc": "リポジトリのイベントを受信"
-      }
+      },
+      "pickHint": "リポジトリを 1 つ以上選んでください。",
+      "selectedCount": "{{count}} 件選択中",
+      "connectCount": "接続（{{count}}）",
+      "alreadyConnected": "接続済み",
+      "repoUrlsLabel": "リポジトリ URL",
+      "repoUrlsHelp": "1 行に 1 つの URL。トークンは 1 つのホストでのみ有効なため、すべて同じホストにしてください。"
     },
     "recently": "最近",
     "stateOpen": "オープン",
@@ -5161,6 +5166,7 @@
     "title": "Git 連携",
     "repoConnected": "リポジトリを接続しました",
     "connected": "{{repo}} を接続しました",
+    "connectedMany": "{{count}} 個のリポジトリを接続しました",
     "disconnectTitle": "{{repo}} の接続を解除しますか?",
     "disconnectMessage": "このリポジトリからの開発情報と自動化は更新されなくなります。いつでも接続し直せます。",
     "disconnect": "接続を解除",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "この認可リンクは有効期限が切れています",
       "message": "安全のため、このリンクは短時間しか有効ではありません。AI クライアントから接続をやり直してください。"
-    }
+    },
+    "groupRead": "読み取り",
+    "groupChange": "作成と変更"
   },
   "pat": {
     "createButton": "トークンを作成",

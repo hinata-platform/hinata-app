@@ -5107,7 +5107,6 @@
       "searchHint": "{{unit}} durchsuchen…",
       "noMatches": "Keine {{unit}} passen zu „{{query}}“.",
       "tokenIntro": "Für selbstgehostetes GitLab / GitHub Enterprise / Bitbucket Data Center. Erstelle einen Personal Access Token mit api-/repo-Scope und füge ihn unten ein. Der Token wird verschlüsselt gespeichert und nur serverseitig verwendet.",
-      "repoUrlLabel": "Repository-URL",
       "accessTokenLabel": "Access-Token",
       "useOauthInstead": "Stattdessen OAuth verwenden",
       "useUrlToken": "URL & Token verwenden",
@@ -5147,7 +5146,13 @@
         "bbRepoDesc": "Branches, Commits & Pull Requests",
         "bbPrDesc": "Pull Requests verknüpfen und aktualisieren",
         "bbHookDesc": "Repository-Ereignisse empfangen"
-      }
+      },
+      "pickHint": "Wähle ein oder mehrere Repositories aus.",
+      "selectedCount": "{{count}} ausgewählt",
+      "connectCount": "Verbinden ({{count}})",
+      "alreadyConnected": "Verbunden",
+      "repoUrlsLabel": "Repository-URLs",
+      "repoUrlsHelp": "Eine URL pro Zeile. Alle URLs müssen auf demselben Host liegen, denn der Token gilt nur dort."
     },
     "recently": "kürzlich",
     "stateOpen": "Offen",
@@ -5161,6 +5166,7 @@
     "title": "Git-Integration",
     "repoConnected": "Repository verbunden",
     "connected": "{{repo}} verbunden",
+    "connectedMany": "{{count}} Repositories verbunden",
     "disconnectTitle": "{{repo}} trennen?",
     "disconnectMessage": "Entwicklungsinfos und Automation aus diesem Repository werden nicht mehr aktualisiert. Du kannst es jederzeit wieder verbinden.",
     "disconnect": "Trennen",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "Dieser Autorisierungslink ist abgelaufen",
       "message": "Zu deiner Sicherheit ist dieser Link nur kurz gültig. Bitte starte die Verbindung erneut über deinen KI-Client."
-    }
+    },
+    "groupRead": "Lesen",
+    "groupChange": "Anlegen und ändern"
   },
   "pat": {
     "createButton": "Neues Token",

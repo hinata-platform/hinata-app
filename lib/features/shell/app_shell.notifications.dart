@@ -8,14 +8,21 @@ class _NotificationBell extends StatelessWidget {
   const _NotificationBell({
     required this.active,
     this.dark = false,
-    this.frosted = false,
+    this.onSettings,
+    this.settingsActive = false,
   });
 
-  final bool frosted;
   final bool active;
 
-  /// When true the trigger is a standalone iOS-26 [_FrostedCircleButton]
-  /// (mobile top bar); otherwise the desktop ghost [_TopIconButton].
+  /// When set, the bell shares one glass capsule with a settings button that
+  /// calls this (the compact top bar): two related bar actions in one group,
+  /// as iOS 26 groups bar buttons, instead of two separate circles.
+  final VoidCallback? onSettings;
+
+  /// Whether the settings page is the current one (tints its glyph).
+  final bool settingsActive;
+
+  /// Whether the bar behind the trigger is dark (tints the glass and glyphs).
   final bool dark;
 
   /// The bell preview is capped at 5 entries — full history lives on the
@@ -28,7 +35,12 @@ class _NotificationBell extends StatelessWidget {
       context.read<NotificationRepository>(),
       size: _previewCount,
     )..load(),
-    child: _NotificationBellBody(active: active, dark: dark, frosted: frosted),
+    child: _NotificationBellBody(
+      active: active,
+      dark: dark,
+      onSettings: onSettings,
+      settingsActive: settingsActive,
+    ),
   );
 }
 
@@ -36,12 +48,14 @@ class _NotificationBellBody extends StatefulWidget {
   const _NotificationBellBody({
     required this.active,
     required this.dark,
-    required this.frosted,
+    required this.onSettings,
+    required this.settingsActive,
   });
 
-  final bool frosted;
   final bool active;
   final bool dark;
+  final VoidCallback? onSettings;
+  final bool settingsActive;
 
   @override
   State<_NotificationBellBody> createState() => _NotificationBellState();
@@ -122,50 +136,82 @@ class _NotificationBellState extends State<_NotificationBellBody> {
         final glassFill = tokens.glassFill.withValues(
           alpha: (tokens.glassFill.a + 0.22).clamp(0.0, 0.92),
         );
-        Widget buildTrigger(VoidCallback toggle) => widget.frosted
-            ? _FrostedCircleButton(
+        Widget buildTrigger(VoidCallback toggle) => _TopIconButton(
+          icon: LucideIcons.bell,
+          tooltip: context.t('nav.notifications'),
+          active: widget.active || _open,
+          onTap: toggle,
+          child: showDot
+              ? const Positioned(top: 7, right: 8, child: _UnreadDot())
+              : null,
+        );
+        // Bell + settings as one capsule. The whole capsule is the popover's
+        // trigger shape, so the panel grows out of the group (as a grouped
+        // bar button's menu does on iOS 26); only the bell slot opens it.
+        final onSettings = widget.onSettings;
+        Widget buildGroupedTrigger(VoidCallback toggle) {
+          final bellActive = widget.active || _open;
+          if (isNativeApp) {
+            Color tint(bool on) => on
+                ? (widget.dark ? AppColors.accent : AppColors.accentStrong)
+                : (widget.dark ? AppColors.inkDark : AppColors.ink);
+            return GlassButtonGroup.icons(
+              key: const ValueKey('shell.topActions.group'),
+              settings: navGlass(widget.dark),
+              useOwnLayer: true,
+              iconSize: 18,
+              borderRadius: 21,
+              itemPadding: const EdgeInsets.all(12),
+              items: [
+                GlassButtonGroupItem(
+                  label: context.t('nav.notifications'),
+                  onTap: toggle,
+                  icon: Tooltip(
+                    message: context.t('nav.notifications'),
+                    child: Badge(
+                      backgroundColor: AppColors.accent,
+                      smallSize: 8,
+                      isLabelVisible: showDot,
+                      child: Icon(LucideIcons.bell, color: tint(bellActive)),
+                    ),
+                  ),
+                ),
+                GlassButtonGroupItem(
+                  label: context.t('nav.settings'),
+                  onTap: onSettings!,
+                  icon: Tooltip(
+                    message: context.t('nav.settings'),
+                    child: Icon(
+                      LucideIcons.settings2,
+                      color: tint(widget.settingsActive),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+          return _FrostedCapsule(
+            key: const ValueKey('shell.topActions.group'),
+            slots: [
+              _FrostedCapsuleSlot(
                 icon: LucideIcons.bell,
                 tooltip: context.t('nav.notifications'),
-                active: widget.active || _open,
+                active: bellActive,
                 onTap: toggle,
                 overlay: showDot
                     ? const Positioned(top: 8, right: 9, child: _UnreadDot())
                     : null,
-              )
-            : _TopIconButton(
-                icon: LucideIcons.bell,
-                tooltip: context.t('nav.notifications'),
-                active: widget.active || _open,
-                onTap: toggle,
-                child: showDot
-                    ? const Positioned(top: 7, right: 8, child: _UnreadDot())
-                    : null,
-              );
-        Widget buildNativeButton(VoidCallback toggle) => GlassButton(
-          icon: const Icon(LucideIcons.bell),
-          label: context.t('nav.notifications'),
-          onTap: toggle,
-          width: 42,
-          height: 42,
-          iconSize: 18,
-          useOwnLayer: true,
-          settings: navGlass(widget.dark),
-          iconColor: widget.dark ? AppColors.inkDark : AppColors.ink,
-          glowColor: AppColors.accent,
+              ),
+              _FrostedCapsuleSlot(
+                icon: LucideIcons.settings2,
+                tooltip: context.t('nav.settings'),
+                active: widget.settingsActive,
+                onTap: onSettings!,
+              ),
+            ],
+          );
+        }
 
-          // Keep the tactile press-scale but damp the liquid drag-follow so the
-          // isolated button doesn't over-stretch on tap.
-          stretch: 0.15,
-        );
-        Widget buildMobileTrigger(VoidCallback toggle) => Tooltip(
-          message: context.t('nav.notifications'),
-          child: Badge(
-            backgroundColor: AppColors.accent,
-            smallSize: 10.5,
-            isLabelVisible: showDot,
-            child: buildNativeButton(toggle),
-          ),
-        );
         // iOS-26 liquid morph: the popover grows out of the bell trigger
         // (same dual-blob metaball pattern as the comment sort button).
         // GlassPopover ramps the backdrop blur in over the morph
@@ -193,8 +239,8 @@ class _NotificationBellState extends State<_NotificationBellBody> {
           // desktop window the header is opaque already, so the same pill
           // reads as a milky disc around an icon that needs no disc — the
           // wide shell's plain icon button is what belongs there.
-          triggerBuilder: (context, toggle) => isNativeApp && context.isCompact
-              ? buildMobileTrigger(toggle)
+          triggerBuilder: (context, toggle) => onSettings != null
+              ? buildGroupedTrigger(toggle)
               : buildTrigger(toggle),
           contentBuilder: (context, close) => _NotifPopoverCard(
             items: items,

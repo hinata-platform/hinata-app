@@ -73,13 +73,13 @@ void main() {
         'p1',
         provider: 'github',
         owner: 'o1',
-        repo: 'r1',
+        repos: ['r1', 'r2'],
         state: 's1',
       ),
       same(project),
     );
     expect(
-      await cubit.connectToken('p1', repoUrl: 'u', token: 't'),
+      await cubit.connectToken('p1', repoUrls: ['u'], token: 't'),
       same(project),
     );
     expect(await cubit.disconnect('p1', repoId: 'r1'), same(project));
@@ -98,10 +98,13 @@ void main() {
     expect(git.calls[0].namedArguments, {
       #provider: 'github',
       #owner: 'o1',
-      #repo: 'r1',
+      #repos: ['r1', 'r2'],
       #state: 's1',
     });
-    expect(git.calls[1].namedArguments, {#repoUrl: 'u', #token: 't'});
+    expect(git.calls[1].namedArguments, {
+      #repoUrls: ['u'],
+      #token: 't',
+    });
     expect(git.calls[2].namedArguments, {#repoId: 'r1'});
     expect(git.calls[3].namedArguments, {#repoId: 'r1'});
     expect(git.calls[4].positionalArguments, ['p1', same(automation)]);

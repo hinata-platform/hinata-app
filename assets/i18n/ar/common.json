@@ -5107,7 +5107,6 @@
       "searchHint": "ابحث في {{unit}}…",
       "noMatches": "لا يطابق أي {{unit}} «{{query}}».",
       "tokenIntro": "لـ GitLab المُدار ذاتيًا وGitHub Enterprise وBitbucket Data Center. ولّد رمز وصول شخصيًا بنطاق api أو repo والصقه أدناه. يُخزَّن الرمز مشفّرًا ويُستخدم على الخادم فقط.",
-      "repoUrlLabel": "عنوان المستودع",
       "accessTokenLabel": "رمز الوصول",
       "useOauthInstead": "استخدم OAuth بدلًا من ذلك",
       "useUrlToken": "استخدم العنوان والرمز",
@@ -5147,7 +5146,13 @@
         "bbRepoDesc": "الفروع والإيداعات وطلبات السحب",
         "bbPrDesc": "ربط طلبات السحب وتحديثها",
         "bbHookDesc": "استقبال أحداث المستودع"
-      }
+      },
+      "pickHint": "اختر مستودعًا واحدًا أو أكثر.",
+      "selectedCount": "تم تحديد {{count}}",
+      "connectCount": "ربط ({{count}})",
+      "alreadyConnected": "مرتبط",
+      "repoUrlsLabel": "روابط المستودعات",
+      "repoUrlsHelp": "رابط واحد في كل سطر. يجب أن تكون كل الروابط على المضيف نفسه، لأن الرمز يعمل هناك فقط."
     },
     "recently": "مؤخرًا",
     "stateOpen": "مفتوح",
@@ -5161,6 +5166,7 @@
     "title": "تكامل Git",
     "repoConnected": "تم ربط المستودع",
     "connected": "تم ربط {{repo}}",
+    "connectedMany": "تم ربط المستودعات: {{count}}",
     "disconnectTitle": "قطع الاتصال بـ {{repo}}؟",
     "disconnectMessage": "ستتوقف معلومات التطوير والأتمتة من هذا المستودع عن التحديث. ويمكنك إعادة الربط في أي وقت.",
     "disconnect": "قطع الاتصال",
@@ -5294,7 +5300,9 @@
     "expired": {
       "title": "انتهت صلاحية رابط التفويض هذا",
       "message": "لأمانك، هذا الرابط صالح لفترة قصيرة فقط. ابدأ الاتصال من جديد من عميل الذكاء الاصطناعي لديك."
-    }
+    },
+    "groupRead": "القراءة",
+    "groupChange": "الإنشاء والتعديل"
   },
   "pat": {
     "createButton": "رمز جديد",
