@@ -68,10 +68,16 @@ GitProvider? gitProviderFrom(String? id) => switch (id) {
 
 /// Browser URL for a branch on [provider], scoped to the `owner/repo` [slug].
 /// Returns null when the slug or branch is missing. Slashes in the branch name
-/// stay as path segments (providers resolve `feat/x` correctly).
-String? gitBranchUrl(GitProvider provider, String slug, String branch) {
+/// stay as path segments (providers resolve `feat/x` correctly). [host] is a
+/// self-hosted server's host; without it the provider's public site is used.
+String? gitBranchUrl(
+  GitProvider provider,
+  String slug,
+  String branch, {
+  String? host,
+}) {
   if (slug.isEmpty || branch.isEmpty) return null;
-  final host = provider.host;
+  host ??= provider.host;
   return switch (provider) {
     GitProvider.gitlab => 'https://$host/$slug/-/tree/$branch',
     GitProvider.bitbucket => 'https://$host/$slug/branch/$branch',
@@ -79,10 +85,16 @@ String? gitBranchUrl(GitProvider provider, String slug, String branch) {
   };
 }
 
-/// Browser URL for a single commit by [sha] on [provider]/[slug].
-String? gitCommitUrl(GitProvider provider, String slug, String sha) {
+/// Browser URL for a single commit by [sha] on [provider]/[slug], on [host]
+/// when the repo is on a self-hosted server.
+String? gitCommitUrl(
+  GitProvider provider,
+  String slug,
+  String sha, {
+  String? host,
+}) {
   if (slug.isEmpty || sha.isEmpty) return null;
-  final host = provider.host;
+  host ??= provider.host;
   return switch (provider) {
     GitProvider.gitlab => 'https://$host/$slug/-/commit/$sha',
     GitProvider.bitbucket => 'https://$host/$slug/commits/$sha',
@@ -90,10 +102,16 @@ String? gitCommitUrl(GitProvider provider, String slug, String sha) {
   };
 }
 
-/// Browser URL for a pull/merge request [number] on [provider]/[slug].
-String? gitPrUrl(GitProvider provider, String slug, int number) {
+/// Browser URL for a pull/merge request [number] on [provider]/[slug], on
+/// [host] when the repo is on a self-hosted server.
+String? gitPrUrl(
+  GitProvider provider,
+  String slug,
+  int number, {
+  String? host,
+}) {
   if (slug.isEmpty || number <= 0) return null;
-  final host = provider.host;
+  host ??= provider.host;
   return switch (provider) {
     GitProvider.gitlab => 'https://$host/$slug/-/merge_requests/$number',
     GitProvider.bitbucket => 'https://$host/$slug/pull-requests/$number',

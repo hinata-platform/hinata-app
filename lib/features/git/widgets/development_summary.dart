@@ -326,8 +326,22 @@ class _DevelopmentSummaryState extends State<_DevelopmentSummaryBody> {
     );
   }
 
+  /// The self-hosted server a repo of this project lives on; null when it is on
+  /// the provider's public site.
+  String? _hostOf(_RepoGroup g) {
+    final slug = g.repo.toLowerCase();
+    for (final c in widget.project.allRepos) {
+      if (c.provider == g.provider.id &&
+          '${c.owner}/${c.repo}'.toLowerCase() == slug) {
+        return c.apiHost;
+      }
+    }
+    return null;
+  }
+
   List<Widget> _categories(_RepoGroup g) {
     final prov = g.provider;
+    final host = _hostOf(g);
     final cats = <Widget>[];
     void add(
       String key,
@@ -369,7 +383,7 @@ class _DevelopmentSummaryState extends State<_DevelopmentSummaryBody> {
             branch: b,
             names: widget.names,
             avatars: widget.avatars,
-            onOpen: () => _open(gitBranchUrl(prov, g.repo, b.name)),
+            onOpen: () => _open(gitBranchUrl(prov, g.repo, b.name, host: host)),
           ),
       ],
     );
@@ -397,7 +411,7 @@ class _DevelopmentSummaryState extends State<_DevelopmentSummaryBody> {
             commit: c,
             names: widget.names,
             avatars: widget.avatars,
-            onOpen: () => _open(gitCommitUrl(prov, g.repo, c.sha)),
+            onOpen: () => _open(gitCommitUrl(prov, g.repo, c.sha, host: host)),
           ),
       ],
     );
@@ -417,7 +431,7 @@ class _DevelopmentSummaryState extends State<_DevelopmentSummaryBody> {
             busy: _busy,
             onMerge: () => _merge(pr),
             onReady: () => _ready(pr),
-            onOpen: () => _open(gitPrUrl(prov, g.repo, pr.number)),
+            onOpen: () => _open(gitPrUrl(prov, g.repo, pr.number, host: host)),
           ),
       ],
     );
