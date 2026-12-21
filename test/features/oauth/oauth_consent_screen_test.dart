@@ -79,6 +79,20 @@ void main() {
     expect(id.top, greaterThanOrEqualTo(label.bottom));
   });
 
+  testWidgets('a tall window keeps the card compact', (tester) async {
+    await pumpAt(tester, const Size(1280, 1600));
+
+    final list = find.byKey(const ValueKey('oauthConsent.scopeList'));
+    expect(tester.getSize(list).height, lessThanOrEqualTo(340));
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)),
+        )
+        .position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('reads and changes are listed in their own sections', (
     tester,
   ) async {

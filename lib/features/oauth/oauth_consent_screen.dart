@@ -216,6 +216,9 @@ class _ConsentCard extends StatelessWidget {
   /// the fixed parts alone take about 420 points.
   static const double minFittingHeight = 560;
 
+  /// The scope list never grows past this, about six rows.
+  static const double maxListHeight = 340;
+
   final OAuthConsentInfo info;
   final bool scrollList;
   final bool busy;
@@ -296,7 +299,14 @@ class _ConsentCard extends StatelessWidget {
               ),
             )
           else if (scrollList)
-            Flexible(child: list)
+            // Capped as well, so a tall window keeps a compact card and the
+            // list scrolls inside it.
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: maxListHeight),
+                child: list,
+              ),
+            )
           else
             list,
           const SizedBox(height: 14),
