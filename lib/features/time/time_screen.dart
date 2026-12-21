@@ -439,12 +439,6 @@ class _TimeViewState extends State<_TimeView> {
       // too: a phone's app bar has room for one trailing action, and that one
       // is "new entry".
       onTitleTap: compact ? _openModuleMenu : null,
-      // Left, like the calendar's and the timesheet's. The module's three
-      // pages are one place seen three ways, and a title that jumps from the
-      // centre to the edge as you step between them reads as three places. It
-      // is also the edge the chevron belongs on: a centred title with a
-      // control after it is a control nobody finds twice in the same spot.
-      titleLeading: true,
       // Compact only: this is a nav destination, so a wide window builds no
       // sub-page bar and would drop the action on the floor. A wide window
       // offers the two ways of adding time separately — the entry button in

@@ -232,7 +232,6 @@ class _ApprovalsViewState extends State<_ApprovalsView> {
               ),
             )
           : null,
-      titleLeading: true,
       bottom: compact ? _dockedScopes() : null,
       bottomHeight: compact ? kGlassDockRow : 0,
       child: compact

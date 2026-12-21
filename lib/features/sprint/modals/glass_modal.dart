@@ -26,6 +26,7 @@ import '../../../core/util/time_input.dart';
 import '../../../core/widgets/glass_panel.dart';
 import '../../../core/widgets/hive_widgets.dart';
 import '../../../core/widgets/hover_builder.dart';
+import '../../../core/widgets/keyboard_swipe_dismiss.dart';
 import '../../search/search_tokens.dart';
 import '../../../core/theme/app_type.dart';
 
@@ -98,10 +99,7 @@ Future<T?> showGlassModal<T>(
       // underneath it — which puts it directly on top of every one of these
       // headers' close buttons. Dragging the sheet still works; `enableDrag` is
       // a separate thing.
-      modalTypeBuilder: (_) => const WoltBottomSheetType(
-        showDragHandle: false,
-        shapeBorder: glassWoltSheetShape,
-      ),
+      modalTypeBuilder: (_) => const GlassSheetType(showDragHandle: false),
       pageListBuilder: (modalContext) => [
         WoltModalSheetPage(
           backgroundColor: Colors.transparent,
@@ -289,6 +287,24 @@ const ShapeBorder glassWoltSheetShape = RoundedRectangleBorder(
   ),
 );
 
+/// The app's bottom sheet: the glass corners, and a sheet that stays put while
+/// a swipe closes the keyboard (see [KeyboardHoldsSheet]).
+class GlassSheetType extends WoltBottomSheetType {
+  const GlassSheetType({super.showDragHandle})
+    : super(shapeBorder: glassWoltSheetShape);
+
+  @override
+  Widget decoratePageContent(
+    BuildContext context,
+    Widget child,
+    bool useSafeArea,
+  ) => super.decoratePageContent(
+    context,
+    KeyboardHoldsSheet(child: child),
+    useSafeArea,
+  );
+}
+
 /// Opens a Liquid-Glass bottom sheet — the shared replacement for Material's
 /// [showModalBottomSheet]. Renders [builder]'s content on the app's signature
 /// glass panel (transparent transport, blurred glassFill, grab handle), riding
@@ -396,7 +412,10 @@ class _GlassBottomSheet extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(10, 0, 10, 10 + keyboard),
           child: Align(
             alignment: Alignment.bottomCenter,
-            child: GestureDetector(onTap: () {}, child: panel),
+            child: GestureDetector(
+              onTap: () {},
+              child: KeyboardHoldsSheet(child: panel),
+            ),
           ),
         ),
       ),

@@ -173,7 +173,7 @@ void main() {
   });
 
   group('a title that is also a control', () {
-    test('the tap and the alignment travel with the rest of the chrome', () {
+    test('the tap travels with the rest of the chrome', () {
       void open(Rect? _) {}
 
       controller.publish(
@@ -182,16 +182,13 @@ void main() {
           location: '/time/calendar',
           title: 'September',
           onTitleTap: open,
-          titleLeading: true,
         ),
       );
 
       expect(controller.titleFor('/time/calendar'), 'September');
       expect(controller.onTitleTapFor('/time/calendar'), isNotNull);
-      expect(controller.titleLeadingFor('/time/calendar'), isTrue);
       // And nothing leaks to the page beside it.
       expect(controller.onTitleTapFor('/time'), isNull);
-      expect(controller.titleLeadingFor('/time'), isFalse);
     });
 
     test('re-publishing the same method tear-off is not a change', () {
@@ -284,7 +281,6 @@ class _Page {
     location: '/time/calendar',
     title: 'September',
     onTitleTap: openMenu,
-    titleLeading: true,
     actions: [
       PageAction(
         icon: Icons.add,

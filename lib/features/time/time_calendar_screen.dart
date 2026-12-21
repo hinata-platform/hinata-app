@@ -1076,9 +1076,6 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
       child: PageChrome(
         title: _title(),
         onTitleTap: compact ? _openModuleMenu : null,
-        // On the leading edge, because the title is a month name that changes as
-        // the calendar scrolls and a centred one on a phone reads "Septem…".
-        titleLeading: true,
         // Compact only, and that is not a style choice: the module's pages are
         // nav destinations, so a wide window builds no sub-page bar and would
         // drop these on the floor. A wide window has room for both ways of

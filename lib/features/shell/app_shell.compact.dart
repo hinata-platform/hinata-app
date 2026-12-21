@@ -5,21 +5,6 @@ part of 'app_shell.dart';
 /// Content height of the compact glass app bar (excludes the status-bar inset).
 const double _kCompactBarHeight = 52;
 
-/// Whether the compact bar writes its title on the leading edge.
-///
-/// A centred title is laid out in what the *wider* of the two sides leaves on
-/// both, so every button a page publishes costs the title twice the room that
-/// button takes — three circles on the right turned "Zeiterfassung" into
-/// "Zeiterfass…" with half the bar standing empty on the left. So a bar that
-/// carries any page action writes its title on the leading edge, where the
-/// title keeps everything the buttons do not take.
-///
-/// [asked] is a page that wants a leading title anyway: the calendar's month,
-/// the board's name — titles that change and are read as words, not as labels.
-@visibleForTesting
-bool compactTitleLeads({required bool asked, required bool hasActions}) =>
-    asked || hasActions;
-
 class _CompactShell extends StatefulWidget {
   const _CompactShell({
     required this.location,
@@ -447,10 +432,6 @@ class _GlassTopBar extends StatelessWidget {
       titleText = chrome.titleFor(location) ?? context.t(current.labelKey);
     }
     final onTitleTap = chrome.onTitleTapFor(location);
-    final titleLeading = compactTitleLeads(
-      asked: chrome.titleLeadingFor(location),
-      hasActions: chrome.actionsFor(location).isNotEmpty,
-    );
     // The docked toolbar (if any) extends the bar below the title row, and
     // [_TopBarBackdrop] blurs the same height under both.
     final chromeZone = topInset + _kCompactBarHeight;
@@ -478,7 +459,7 @@ class _GlassTopBar extends StatelessWidget {
             child: const AbsorbPointer(),
           ),
           // Title row + optional docked toolbar, stacked. The GlassAppBar is a
-          // transparent layout container (leading · centered title · actions)
+          // transparent layout container (leading · title · actions)
           // that handles its own status-bar SafeArea; its children are
           // translucent frosted surfaces that let the one progressive blur show
           // through (no nested BackdropFilter). The docked toolbar sits directly
@@ -487,10 +468,6 @@ class _GlassTopBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               CompactBarRow(
-                // Leading-aligned where the page asked for it: a centred title
-                // is laid out in what the *wider* of the two sides leaves on
-                // both, and a month name does not survive that on a phone.
-                centerTitle: !titleLeading,
                 leading: onBack != null
                     ? Tooltip(
                         message: MaterialLocalizations.of(
@@ -528,12 +505,8 @@ class _GlassTopBar extends StatelessWidget {
                           button: true,
                           child: _PressFade(
                             onTap: () => context.go('/dashboard'),
-                            // Bounded to match the actions side. GlassAppBar lays
-                            // the leading slot out loose and then centres the
-                            // title in `width - 2 * max(leading, actions)`, so a
-                            // leading wider than the actions steals from the
-                            // title twice over — and a logo that grew past it
-                            // would shove the title off its own centre.
+                            // Bounded, because the title starts where the logo
+                            // ends: a wide logo would push it across the bar.
                             // Nothing on the leading side: the bar's padding
                             // already sets the logo on the page's gutter.
                             child: Padding(
@@ -552,11 +525,7 @@ class _GlassTopBar extends StatelessWidget {
                           ),
                         ),
                       ),
-                title: _BarTitle(
-                  text: titleText,
-                  leading: titleLeading,
-                  onTap: onTitleTap,
-                ),
+                title: _BarTitle(text: titleText, onTap: onTitleTap),
                 actions: [ShellTopActions(location: location, dark: dark)],
               ),
               if (bottom != null)
@@ -648,6 +617,11 @@ class _TopBarBackdrop extends StatelessWidget {
 
 /// The compact shell's title row: leading control, title and actions, laid
 /// out by the package's [GlassAppBar] over the shell's own progressive blur.
+///
+/// The title always stands on the leading edge, right after the logo or the
+/// back button, on every page alike. A centred one would also be laid out in
+/// what the *wider* of the two sides leaves on both, so each button on the
+/// right would cost it twice the room that button takes.
 @visibleForTesting
 class CompactBarRow extends StatelessWidget {
   const CompactBarRow({
@@ -655,13 +629,11 @@ class CompactBarRow extends StatelessWidget {
     required this.title,
     this.leading,
     this.actions = const [],
-    this.centerTitle = true,
   });
 
   final Widget title;
   final Widget? leading;
   final List<Widget> actions;
-  final bool centerTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -672,7 +644,7 @@ class CompactBarRow extends StatelessWidget {
       // surface of its own once content scrolls under the bar: a second blur
       // stacked on the first, with a hairline under it.
       surfaceStyle: GlassAppBarSurfaceStyle.transparent,
-      centerTitle: centerTitle,
+      centerTitle: false,
       toolbarHeight: _kCompactBarHeight,
       // The page's own gutter, so the back button, the logo and the round
       // buttons on the right stand exactly as far from the edge as the docked
@@ -693,10 +665,9 @@ class CompactBarRow extends StatelessWidget {
 /// and outside the ellipsis, so a title too long for the bar still shows the
 /// affordance rather than truncating it away.
 class _BarTitle extends StatelessWidget {
-  const _BarTitle({required this.text, required this.leading, this.onTap});
+  const _BarTitle({required this.text, this.onTap});
 
   final String text;
-  final bool leading;
   final void Function(Rect? anchor)? onTap;
 
   @override
@@ -705,7 +676,6 @@ class _BarTitle extends StatelessWidget {
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      textAlign: leading ? TextAlign.start : TextAlign.center,
       style: TextStyle(
         fontFamily: AppTheme.fontBrand,
         fontSize: AppType.title,

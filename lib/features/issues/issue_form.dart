@@ -14,7 +14,7 @@ import '../../core/theme/app_theme.dart';
 import '../sprint/modals/glass_modal.dart'
     show
         glassWoltDialogShape,
-        glassWoltSheetShape,
+        GlassSheetType,
         glassWoltSurface,
         showGlassConfirm;
 import '../../core/repositories/issue_repository.dart';
@@ -95,7 +95,7 @@ Future<Issue?> showIssueForm(
     pageContentDecorator: glassWoltSurface,
     modalTypeBuilder: (ctx) => MediaQuery.sizeOf(ctx).width >= 760
         ? const _CreateDialogType()
-        : const WoltBottomSheetType(shapeBorder: glassWoltSheetShape),
+        : const GlassSheetType(),
     pageListBuilder: (modalContext) => [
       WoltModalSheetPage(
         backgroundColor: Colors.transparent,

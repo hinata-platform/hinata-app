@@ -21,7 +21,7 @@ import '../../sprint/modals/glass_modal.dart'
     show
         GlassToastKind,
         glassWoltDialogShape,
-        glassWoltSheetShape,
+        GlassSheetType,
         glassWoltSurface,
         showGlassErrorToast,
         showGlassToast;
@@ -65,7 +65,7 @@ Future<void> showEmailReplySheet(
     pageContentDecorator: glassWoltSurface,
     modalTypeBuilder: (ctx) => MediaQuery.sizeOf(ctx).width >= 760
         ? const _EmailWideDialogType()
-        : const WoltBottomSheetType(shapeBorder: glassWoltSheetShape),
+        : const GlassSheetType(),
     pageListBuilder: (modalContext) => [
       WoltModalSheetPage(
         backgroundColor: Colors.transparent,

@@ -1004,7 +1004,6 @@ class _ShiftCalendarViewState extends State<ShiftCalendarView> {
         // only the week strip docked under it. The rows of pills and arrows
         // that stood above the hours gave the canvas a third of the screen.
         title: compact ? _monthTitle(state) : null,
-        titleLeading: compact,
         onTitleTap: compact
             ? (anchor) => unawaited(_calendarMenu(anchor))
             : null,

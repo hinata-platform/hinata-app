@@ -638,7 +638,6 @@ class _ScrumBoardViewState extends State<ScrumBoardView>
     final compact = context.isCompact;
     return PageChrome(
       title: widget.board.name,
-      titleLeading: true,
       contentMax: widget.fullWidth ? double.infinity : Breakpoints.readingWidth,
       // Sprints are made while planning. On a phone this is the bar's one page
       // action, on a wide window a labelled button in the sub-page bar.

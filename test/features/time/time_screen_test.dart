@@ -998,18 +998,6 @@ void main() {
         );
       });
     });
-
-    testWidgets('the module title sits on the leading edge', (tester) async {
-      // The module's three pages are one place seen three ways; a title that
-      // moves between the centre and the edge as you step between them reads
-      // as three places.
-      await tester.pumpWidget(
-        host(time: _FakeTimeRepository(const []), size: phone),
-      );
-      await tester.pumpAndSettle();
-
-      expect(chrome.titleLeadingFor('/'), isTrue);
-    });
   });
 }
 
