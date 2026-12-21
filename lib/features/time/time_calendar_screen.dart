@@ -1916,11 +1916,9 @@ class _TimeCalendarViewState extends State<_TimeCalendarView> {
   /// under the finger; in a week it is where the day you are reading lives, and
   /// the day itself is written out in full under the strip.
   ///
-  /// The month alone, because the bar centres its title in what the leading and
-  /// trailing items leave it — about a hundred points on a phone — and
-  /// "September 2026" came out as "Septem…". The year is only written when it
-  /// is not the current one, which is the only time it tells the reader
-  /// anything.
+  /// The month alone, because a phone's bar has little room beside its buttons.
+  /// The year is only written when it is not the current one, which is the only
+  /// time it tells the reader anything.
   String _title() {
     final month = _span == _Span.month ? _visibleMonth : _focused;
     final locale = Localizations.localeOf(context).toLanguageTag();

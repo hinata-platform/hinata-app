@@ -1,14 +1,36 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
+import 'package:lexical_editor_flutter/lexical_editor_flutter.dart'
+    show BaseSelection, LexicalEditableState;
 
 /// Height of the on-screen keyboard in logical pixels, 0 while it is down.
 ///
 /// Read from the [View], not from `MediaQuery.viewInsetsOf`: a `Scaffold` that
 /// resizes for the keyboard strips the inset from everything below it.
+///
+/// The bar an iPad shows along the bottom edge while a hardware keyboard is
+/// connected is an inset too, but there is no keyboard to put away, and
+/// people scroll across it. It counts as none.
 double _keyboardHeight(BuildContext context) {
   final view = View.of(context);
-  return view.viewInsets.bottom / view.devicePixelRatio;
+  final inset = view.viewInsets.bottom / view.devicePixelRatio;
+  return inset < _kShortcutBar ? 0 : inset;
 }
+
+BuildContext? get _fieldContext => FocusManager.instance.primaryFocus?.context;
+
+/// Whether [position] is on the focused field or at most [around] beside it,
+/// which is where the handles of a selection hang.
+bool _isOnField(Offset position, {double around = 0}) {
+  final box = _fieldContext?.findRenderObject();
+  if (box is! RenderBox || !box.attached || !box.hasSize) return false;
+  return (box.localToGlobal(Offset.zero) & box.size)
+      .inflate(around)
+      .contains(position);
+}
+
+/// Above any shortcut bar (about 70), below any keyboard (160 and more).
+const double _kShortcutBar = 110;
 
 /// Closes the on-screen keyboard when a finger swipes down across its top edge,
 /// the way message apps do on a phone.
@@ -20,8 +42,8 @@ double _keyboardHeight(BuildContext context) {
 /// writing an answer is what the keyboard is up for.
 ///
 /// Left out on purpose: a finger that rested before it moved (a long press
-/// moves the cursor or picks something up) and one that is stretching a text
-/// selection.
+/// moves the cursor or picks something up) and one that is at work on the text,
+/// dragging the cursor or a selection handle.
 class KeyboardSwipeDismiss extends StatefulWidget {
   const KeyboardSwipeDismiss({super.key, required this.child});
 
@@ -32,6 +54,9 @@ class KeyboardSwipeDismiss extends StatefulWidget {
 }
 
 class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
+  /// The fingers put down since the keyboard is up; a second one makes it a
+  /// pinch, not a swipe.
+  final _down = <int>{};
   int? _pointer;
   Offset _start = Offset.zero;
   Duration _downAt = Duration.zero;
@@ -40,20 +65,24 @@ class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
   /// The highest point of the swipe so far. A finger may scroll up first and
   /// turn around; what counts is the way down from there.
   Offset _peak = Offset.zero;
-  TextSelection? _selection;
+
+  /// The [_selectionNow] the swipe began with.
+  Object? _selection;
 
   void _onDown(PointerDownEvent event) {
-    // A second finger makes it a pinch, not a swipe.
-    if (_pointer != null || event.kind != PointerDeviceKind.touch) {
-      _pointer = null;
+    _pointer = null;
+    if (_keyboardHeight(context) <= 0) {
+      _down.clear();
       return;
     }
-    if (_keyboardHeight(context) <= 0) return;
+    _down.add(event.pointer);
+    if (_down.length > 1 || event.kind != PointerDeviceKind.touch) return;
+    if (_hasRange && _isOnField(event.position, around: 48)) return;
     _pointer = event.pointer;
     _start = _peak = event.position;
     _downAt = event.timeStamp;
     _moved = false;
-    _selection = _focusedSelection();
+    _selection = _selectionNow;
   }
 
   void _onMove(PointerMoveEvent event) {
@@ -79,23 +108,37 @@ class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
       return;
     }
     _pointer = null;
-    final selection = _focusedSelection();
-    final stretching =
-        selection != null && !selection.isCollapsed && selection != _selection;
-    if (!stretching) FocusManager.instance.primaryFocus?.unfocus();
+    if (_isSame(_selection, _selectionNow)) {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
   }
 
   void _onEnd(PointerEvent event) {
+    _down.remove(event.pointer);
     if (event.pointer == _pointer) _pointer = null;
   }
 
-  TextSelection? _focusedSelection() => FocusManager
-      .instance
-      .primaryFocus
-      ?.context
-      ?.findAncestorStateOfType<EditableTextState>()
-      ?.textEditingValue
-      .selection;
+  LexicalEditableState? get _rich =>
+      _fieldContext?.findAncestorStateOfType<LexicalEditableState>();
+
+  /// Where the cursor is, or what is selected, in the focused field: a
+  /// [TextSelection] in a plain one, a [BaseSelection] in the rich editor.
+  Object? get _selectionNow =>
+      _fieldContext
+          ?.findAncestorStateOfType<EditableTextState>()
+          ?.textEditingValue
+          .selection ??
+      _rich?.widget.editor.editorState.selection;
+
+  static bool _isSame(Object? a, Object? b) =>
+      a is BaseSelection && b is BaseSelection ? a.isSameAs(b) : a == b;
+
+  /// Whether some text is selected.
+  bool get _hasRange => switch (_selectionNow) {
+    final TextSelection plain => plain.isValid && !plain.isCollapsed,
+    null => false,
+    _ => _rich?.selectionRects.isNotEmpty ?? false,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -115,14 +158,18 @@ class _KeyboardSwipeDismissState extends State<KeyboardSwipeDismiss> {
 /// is how [KeyboardSwipeDismiss] closes the keyboard, and it must not take the
 /// sheet, and the text being written in it, along. So while the keyboard is up
 /// the first swipe belongs to the keyboard, and the next one to the sheet. The
-/// sheet's head stays a handle throughout.
+/// sheet's head stays a handle throughout, except for a field in it.
 ///
 /// Goes between the sheet's drag detector and its content.
 class KeyboardHoldsSheet extends StatefulWidget {
-  const KeyboardHoldsSheet({super.key, required this.child});
+  const KeyboardHoldsSheet({
+    super.key,
+    this.headHeight = 72,
+    required this.child,
+  });
 
   /// The part of the sheet that always moves it: grabber and top bar.
-  static const double headHeight = 64;
+  final double headHeight;
 
   final Widget child;
 
@@ -131,27 +178,32 @@ class KeyboardHoldsSheet extends StatefulWidget {
 }
 
 class _KeyboardHoldsSheetState extends State<KeyboardHoldsSheet> {
-  /// Whether the scroll drag under way began with the keyboard up. Latched, so
-  /// the rest of the drag that closed the keyboard does not move the sheet.
-  bool _held = false;
+  /// The scrollable whose drag began with the keyboard up. Remembered until
+  /// that drag ends, so the rest of the one that closed the keyboard does not
+  /// move the sheet, whatever other lists in the sheet do meanwhile.
+  BuildContext? _held;
 
   bool _onScroll(ScrollNotification notification) {
-    if (notification is ScrollStartNotification) {
-      _held = notification.dragDetails != null && _keyboardHeight(context) > 0;
+    final from = notification.context;
+    if (notification is ScrollStartNotification &&
+        notification.dragDetails != null) {
+      _held = _keyboardHeight(context) > 0 ? from : null;
     }
-    final held = _held;
-    if (notification is ScrollEndNotification) _held = false;
+    if (_held == null || !identical(from, _held)) return false;
+    if (notification is ScrollEndNotification) {
+      _held = null;
+      return true;
+    }
     // Swallowed on the way up to the sheet's detector.
-    return held &&
-        (notification is OverscrollNotification ||
-            notification is ScrollEndNotification);
+    return notification is OverscrollNotification;
   }
 
   bool _claims(PointerEvent event) {
     if (_keyboardHeight(context) <= 0) return false;
+    if (_isOnField(event.position)) return true;
     final box = context.findRenderObject();
     return box is RenderBox &&
-        box.globalToLocal(event.position).dy > KeyboardHoldsSheet.headHeight;
+        box.globalToLocal(event.position).dy > widget.headHeight;
   }
 
   @override
@@ -164,8 +216,15 @@ class _KeyboardHoldsSheetState extends State<KeyboardHoldsSheet> {
           _HoldRecognizer:
               GestureRecognizerFactoryWithHandlers<_HoldRecognizer>(
                 () => _HoldRecognizer(_claims),
-                // A drag recognizer without a callback takes no pointer.
-                (recognizer) => recognizer.onUpdate = (_) {},
+                (recognizer) => recognizer
+                  // Without a callback a drag recognizer takes no pointer.
+                  ..onUpdate = ((_) {})
+                  // The device's own touch slop, which Android sets finer
+                  // than the default. The sheet's detector uses it, and with
+                  // a coarser one here it would always win.
+                  ..gestureSettings = MediaQuery.maybeGestureSettingsOf(
+                    context,
+                  ),
               ),
         },
         child: widget.child,
@@ -184,4 +243,8 @@ class _HoldRecognizer extends VerticalDragGestureRecognizer {
   @override
   bool isPointerAllowed(PointerEvent event) =>
       claims(event) && super.isPointerAllowed(event);
+
+  /// A trackpad raises no keyboard, so it is never held.
+  @override
+  bool isPointerPanZoomAllowed(PointerPanZoomStartEvent event) => false;
 }

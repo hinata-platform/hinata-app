@@ -1690,8 +1690,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
         );
         return PageChrome(
           title: projectName ?? context.t('nav.issues'),
-          // The bar's own "+": with an action in it the title moves to the
-          // leading edge, where a project's name has the room to be read.
+          // The bar's own "+".
           actions: compact
               ? [
                   PageAction(

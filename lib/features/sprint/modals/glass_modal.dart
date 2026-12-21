@@ -414,7 +414,7 @@ class _GlassBottomSheet extends StatelessWidget {
             alignment: Alignment.bottomCenter,
             child: GestureDetector(
               onTap: () {},
-              child: KeyboardHoldsSheet(child: panel),
+              child: KeyboardHoldsSheet(headHeight: 24, child: panel),
             ),
           ),
         ),

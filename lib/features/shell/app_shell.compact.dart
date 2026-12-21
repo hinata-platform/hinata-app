@@ -376,9 +376,9 @@ class CompactNavPill extends StatelessWidget {
 
 /// Transparent liquid-glass app bar for the compact (mobile) shell. Its blur
 /// and top-down black scrim, which keep the status bar and title legible over
-/// content, are painted under it by [_TopBarBackdrop]. Centered page title, brand mark on the
-/// left, the always-visible action icons (search · notifications · settings)
-/// grouped in a glass capsule on the right.
+/// content, are painted under it by [_TopBarBackdrop]. Brand mark or back button,
+/// then the page title right after it, and the always-visible action icons
+/// (notifications · settings) grouped in a glass capsule at the far end.
 class _GlassTopBar extends StatelessWidget {
   const _GlassTopBar({
     required this.location,

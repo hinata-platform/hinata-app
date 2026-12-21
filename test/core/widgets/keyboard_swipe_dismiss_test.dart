@@ -1,7 +1,12 @@
+import 'dart:ui' show GestureSettings;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hinata/core/lexical/hinata_editor.dart';
+import 'package:hinata/core/lexical/hinata_editor_controller.dart';
 import 'package:hinata/core/widgets/keyboard_swipe_dismiss.dart';
 import 'package:hinata/features/sprint/modals/glass_modal.dart';
+import 'package:lexical_editor_flutter/lexical_editor_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
@@ -152,6 +157,17 @@ void main() {
       expect(focus.hasFocus, isTrue);
     });
 
+    testWidgets('two fingers', (tester) async {
+      await pumpThread(tester);
+      final other = await tester.startGesture(const Offset(100, 200));
+      await swipe(tester, const [Offset(200, 300), Offset(200, _edge + 60)]);
+      expect(focus.hasFocus, isTrue);
+      await other.up();
+      await tester.pumpAndSettle();
+      await swipe(tester, const [Offset(200, 300), Offset(200, _edge + 60)]);
+      expect(focus.hasFocus, isFalse, reason: 'the next single one counts');
+    });
+
     testWidgets('a mouse', (tester) async {
       await pumpThread(tester);
       // From inside the field: a click outside one always takes the focus.
@@ -164,8 +180,135 @@ void main() {
     });
   });
 
+  group('the keyboard stays while the finger works on the text:', () {
+    /// The field alone, right above the keyboard, with [value] in it.
+    Future<EditableTextState> pumpField(
+      WidgetTester tester,
+      String value,
+    ) async {
+      phone(tester);
+      keyboard(tester, up: true);
+      text.text = value;
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: Column(
+              children: [
+                const Spacer(),
+                TextField(controller: text, focusNode: focus, maxLines: 3),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ),
+      );
+      return tester.state<EditableTextState>(find.byType(EditableText));
+    }
+
+    Offset under(EditableTextState field, int offset) {
+      final render = field.renderEditable;
+      return render.localToGlobal(
+        render.getLocalRectForCaret(TextPosition(offset: offset)).bottomCenter,
+      );
+    }
+
+    testWidgets('dragging the cursor', (tester) async {
+      final field = await pumpField(tester, 'eins zwei\ndrei vier\nfünf sechs');
+      await tester.tapAt(under(field, 4) - const Offset(0, 8));
+      await tester.pumpAndSettle();
+      final before = text.selection;
+      final caret = under(field, before.extentOffset);
+      await swipe(tester, [
+        caret + const Offset(0, 10),
+        Offset(caret.dx, _edge + 40),
+      ]);
+      expect(text.selection, isNot(before), reason: 'the cursor moved');
+      expect(focus.hasFocus, isTrue);
+    });
+
+    testWidgets('dragging the cursor of the rich editor', (tester) async {
+      phone(tester);
+      keyboard(tester, up: true);
+      final doc = HinataEditorController();
+      addTearDown(doc.dispose);
+      await tester.pumpWidget(
+        app(
+          Scaffold(
+            body: Column(
+              children: [
+                const Spacer(),
+                SizedBox(
+                  height: 180,
+                  child: HinataEditor(
+                    controller: doc,
+                    autofocus: true,
+                    showToolbar: false,
+                    framed: false,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final node = FocusManager.instance.primaryFocus!;
+      doc.editor.update(() {
+        $getRoot().clear();
+        for (final line in ['eins zwei drei', 'vier fünf sechs', 'sieben']) {
+          $getRoot().append(
+            $createParagraphNode()..append($createTextNode(line)),
+          );
+        }
+      });
+      await tester.pumpAndSettle();
+      final editable = tester.state<LexicalEditableState>(
+        find.byType(LexicalEditable),
+      );
+      await tester.tapAt(
+        editable.editableBounds!.topLeft + const Offset(40, 12),
+      );
+      await tester.pumpAndSettle();
+      final caret = editable.caretRect!;
+      await swipe(tester, [
+        caret.bottomCenter + const Offset(0, 10),
+        Offset(caret.center.dx + 20, _edge + 30),
+      ]);
+      expect(editable.caretRect!.top, greaterThan(caret.top));
+      expect(node.hasFocus, isTrue);
+    });
+
+    testWidgets('pulling the end of a selection', (tester) async {
+      final field = await pumpField(tester, 'eins zwei');
+      await tester.longPressAt(under(field, 7) - const Offset(0, 8));
+      await tester.pumpAndSettle();
+      expect(text.selection.isCollapsed, isFalse);
+      final end = under(field, text.selection.end);
+      await swipe(tester, [
+        end + const Offset(4, 8),
+        Offset(end.dx, _edge + 40),
+      ]);
+      expect(focus.hasFocus, isTrue);
+    });
+  });
+
+  testWidgets('the shortcut bar of a hardware keyboard is no keyboard', (
+    tester,
+  ) async {
+    await pumpThread(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 60);
+    await tester.pump();
+    await swipe(tester, const [Offset(200, 500), Offset(200, 820)]);
+    expect(focus.hasFocus, isTrue);
+  });
+
   group('in a bottom sheet', () {
-    Future<void> open(WidgetTester tester, WoltModalType type) async {
+    Future<void> open(
+      WidgetTester tester,
+      WoltModalType type, {
+      int rows = 60,
+    }) async {
       phone(tester);
       await tester.pumpWidget(
         app(
@@ -184,7 +327,7 @@ void main() {
                     ),
                     child: Column(
                       children: [
-                        for (var i = 0; i < 60; i++)
+                        for (var i = 0; i < rows; i++)
                           SizedBox(height: 48, child: Text('Row $i')),
                       ],
                     ),
@@ -223,6 +366,77 @@ void main() {
       await swipe(tester, [field, Offset(field.dx, 840)]);
       expect(focus.hasFocus, isFalse);
       expect(find.text('Row 0'), findsOneWidget);
+    });
+
+    // Android hands the app a touch slop finer than Flutter's own, and the
+    // sheet's detector goes by it. A tall sheet would only twitch and spring
+    // back, a short one closes.
+    for (final rows in [10, 60]) {
+      testWidgets('with a fine touch slop, $rows rows', (tester) async {
+        tester.view.gestureSettings = const GestureSettings(
+          physicalTouchSlop: 8,
+        );
+        await open(tester, const GlassSheetType(), rows: rows);
+        final row = find.text('Row 0');
+        final top = tester.getTopLeft(row).dy;
+        final field = tester.getCenter(find.byType(TextField));
+
+        final finger = await tester.startGesture(field);
+        for (var y = field.dy; y < 830; y += 12) {
+          await finger.moveTo(Offset(field.dx, y));
+          await tester.pump(const Duration(milliseconds: 8));
+          expect(tester.getTopLeft(row).dy, top, reason: 'finger at $y');
+        }
+        await finger.up();
+        await tester.pumpAndSettle();
+        expect(row, findsOneWidget);
+        expect(focus.hasFocus, isFalse);
+      });
+    }
+
+    testWidgets('its head stays a handle', (tester) async {
+      await open(tester, const GlassSheetType());
+      final sheet = tester.getTopLeft(find.byType(KeyboardHoldsSheet));
+      await swipe(tester, [
+        sheet + const Offset(200, 20),
+        const Offset(200, 840),
+      ]);
+      expect(find.text('Row 0'), findsNothing);
+    });
+
+    testWidgets('a picker with its search field on top stays too', (
+      tester,
+    ) async {
+      phone(tester);
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showGlassBottomSheet<void>(
+                context,
+                builder: (_) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(controller: text, focusNode: focus),
+                    const SizedBox(height: 220, child: Text('results')),
+                  ],
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      keyboard(tester, up: true);
+      focus.requestFocus();
+      await tester.pumpAndSettle();
+
+      final field = tester.getCenter(find.byType(TextField));
+      await swipe(tester, [field, Offset(field.dx, 840)]);
+      expect(focus.hasFocus, isFalse);
+      expect(find.text('results'), findsOneWidget);
     });
 
     testWidgets('with the keyboard down the same swipe closes the sheet', (
