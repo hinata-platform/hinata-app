@@ -15,7 +15,7 @@ const String _legalBaseUrl = 'https://hinata.ahmadre.com';
 /// Who provides the app, as section 1 of the terms of service names them.
 /// Only the app: every server is run by its own operator.
 const String appProviderName = 'Rebar Ahmad';
-const String appProviderEmail = 'mail@ahmadre.com';
+const String appProviderEmail = 'hinata@ahmadre.com';
 
 /// The languages the hosted legal pages are actually published in.
 ///

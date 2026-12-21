@@ -298,7 +298,12 @@ dependencies:
     path: packages/hinata_device_lock
   timezone: ^0.11.2
   sign_in_with_apple: ^8.2.0
-  google_sign_in: ^7.2.0
+  # Only the Android and iOS/macOS implementations, not the app-facing
+  # google_sign_in package: that one also pulls in google_sign_in_web, which
+  # loads Google's sign-in script from accounts.google.com on every web start.
+  # The web app signs in with Google through the browser route instead.
+  google_sign_in_android: ^7.2.20
+  google_sign_in_ios: ^6.4.1
   google_sign_in_platform_interface: ^3.1.0
   # The native app's own User-Agent names the device and system.
   device_info_plus: ^13.3.0
