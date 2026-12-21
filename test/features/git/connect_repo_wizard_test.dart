@@ -65,8 +65,12 @@ void main() {
     git.answer<Project>(#gitConnectToken, project);
   });
 
-  Future<void> open(WidgetTester tester, {bool startToken = false}) async {
-    tester.view.physicalSize = const Size(1280, 1000);
+  Future<void> open(
+    WidgetTester tester, {
+    bool startToken = false,
+    Size size = const Size(1280, 1000),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     // Above the app, as in the real tree: the wizard is its own route.
@@ -166,5 +170,46 @@ void main() {
       'https://gitlab.example.com/team/web',
     ]);
     expect(call.namedArguments[#token], 'glpat-x');
+  });
+
+  testWidgets('on a phone the primary action gets its own row', (tester) async {
+    await open(tester, size: const Size(390, 844));
+    await tester.tap(find.text('GitHub'));
+    await tester.pumpAndSettle();
+
+    final primary = find.ancestor(
+      of: find.text('git.connect.authorizeInstall'),
+      matching: find.byType(FilledButton),
+    );
+    final primaryBox = tester.getRect(primary);
+    final back = tester.getRect(find.byKey(const ValueKey('git.connect.back')));
+    final cancel = tester.getRect(
+      find.byKey(const ValueKey('git.connect.cancel')),
+    );
+    expect(primaryBox.left, greaterThanOrEqualTo(0));
+    expect(primaryBox.right, lessThanOrEqualTo(390));
+    // Full width of the footer, with back and cancel underneath.
+    expect(primaryBox.width, greaterThan(300));
+    expect(back.top, greaterThanOrEqualTo(primaryBox.bottom));
+    expect(cancel.top, greaterThanOrEqualTo(primaryBox.bottom));
+    expect(cancel.right, lessThanOrEqualTo(390));
+  });
+
+  testWidgets('on a wide window the actions share one row', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('GitHub'));
+    await tester.pumpAndSettle();
+
+    final primary = tester.getRect(
+      find.ancestor(
+        of: find.text('git.connect.authorizeInstall'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    final cancel = tester.getRect(
+      find.byKey(const ValueKey('git.connect.cancel')),
+    );
+    expect(cancel.center.dy, closeTo(primary.center.dy, 4));
+    expect(cancel.right, lessThan(primary.left));
   });
 }

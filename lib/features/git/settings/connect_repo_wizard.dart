@@ -858,12 +858,17 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        context.t('git.connect.scope.${perms[i].scopeKey}'),
-                        style: TextStyle(
-                          fontFamily: AppTheme.fontMono,
-                          fontSize: AppType.caption,
-                          color: AppColors.inkFaint,
+                      // Flexible: a long translation wraps instead of
+                      // pushing the row past the sheet on a phone.
+                      Flexible(
+                        child: Text(
+                          context.t('git.connect.scope.${perms[i].scopeKey}'),
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontFamily: AppTheme.fontMono,
+                            fontSize: AppType.caption,
+                            color: AppColors.inkFaint,
+                          ),
                         ),
                       ),
                     ],
@@ -1156,6 +1161,26 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
                 ? (_step == _Step.token ? _connectToken : _connect)
                 : null,
           );
+    final back = showBack
+        ? TextButton.icon(
+            key: const ValueKey('git.connect.back'),
+            onPressed: _busy ? null : _back,
+            icon: Icon(backArrow(context), size: 14, color: AppColors.inkSoft),
+            label: Text(
+              context.t('common.back'),
+              style: TextStyle(color: AppColors.inkSoft),
+            ),
+          )
+        : null;
+    final cancel = TextButton(
+      key: const ValueKey('git.connect.cancel'),
+      onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
+      child: Text(
+        context.t('common.cancel'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 18),
       decoration: BoxDecoration(
@@ -1163,40 +1188,45 @@ class _ConnectRepoWizardState extends State<_ConnectRepoWizard> {
           top: BorderSide(color: AppColors.hairline.withValues(alpha: 0.6)),
         ),
       ),
-      child: Row(
-        children: [
-          if (showBack)
-            TextButton.icon(
-              onPressed: _busy ? null : _back,
-              icon: Icon(
-                backArrow(context),
-                size: 14,
-                color: AppColors.inkSoft,
-              ),
-              label: Text(
-                context.t('common.back'),
-                style: TextStyle(color: AppColors.inkSoft),
-              ),
-            ),
-          const Spacer(),
-          // Flexible so a long translation shortens the labels instead of
-          // pushing the buttons out of the sheet.
-          Flexible(
-            child: TextButton(
-              onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
-              child: Text(
-                context.t('common.cancel'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(flex: 3, child: primary),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // On a phone the three actions do not fit in one row: the primary
+          // action takes the full width, back and cancel sit below it.
+          if (constraints.maxWidth < _footerRowMinWidth) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                primary,
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    ?back,
+                    const Spacer(),
+                    Flexible(child: cancel),
+                  ],
+                ),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              ?back,
+              const Spacer(),
+              // Flexible so a long translation shortens the labels instead of
+              // pushing the buttons out of the sheet.
+              Flexible(child: cancel),
+              const SizedBox(width: 8),
+              Flexible(flex: 3, child: primary),
+            ],
+          );
+        },
       ),
     );
   }
+
+  /// Below this width the footer stacks its actions.
+  static const double _footerRowMinWidth = 520;
 
   /// "Connect", "Connect web" for one pick, "Connect (3)" for several — in
   /// the repo step by selection, in the token step by the URLs typed.
