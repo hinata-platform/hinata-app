@@ -68,11 +68,15 @@ class GitRepository {
           .toList();
 
   /// Binds the chosen repo to the project; returns the updated project.
+  ///
+  /// [repos] are names under [owner]; the server connects each one that is
+  /// not connected yet. `repo` carries the first as well, so a server that
+  /// predates multi-select still connects at least that one.
   Future<Project> gitConnect(
     String projectId, {
     required String provider,
     required String owner,
-    required String repo,
+    required List<String> repos,
     String? state,
   }) async => Project.fromJson(
     await _api.post(
@@ -80,22 +84,28 @@ class GitRepository {
           body: {
             'provider': provider,
             'owner': owner,
-            'repo': repo,
+            'repo': repos.first,
+            'repos': repos,
             'state': ?state,
           },
         )
         as Map<String, dynamic>,
   );
 
-  /// Self-managed fallback — connect with a repo URL + access token.
+  /// Self-managed fallback — connect repo URLs on one host with one access
+  /// token. `repoUrl` carries the first URL for servers before multi-select.
   Future<Project> gitConnectToken(
     String projectId, {
-    required String repoUrl,
+    required List<String> repoUrls,
     required String token,
   }) async => Project.fromJson(
     await _api.post(
           '/api/v1/projects/$projectId/git/connect-token',
-          body: {'repoUrl': repoUrl, 'token': token},
+          body: {
+            'repoUrl': repoUrls.first,
+            'repoUrls': repoUrls,
+            'token': token,
+          },
         )
         as Map<String, dynamic>,
   );

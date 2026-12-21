@@ -39,21 +39,21 @@ class GitSettingsCubit extends Cubit<void> {
     String projectId, {
     required String provider,
     required String owner,
-    required String repo,
+    required List<String> repos,
     String? state,
   }) => _git.gitConnect(
     projectId,
     provider: provider,
     owner: owner,
-    repo: repo,
+    repos: repos,
     state: state,
   );
 
   Future<Project> connectToken(
     String projectId, {
-    required String repoUrl,
+    required List<String> repoUrls,
     required String token,
-  }) => _git.gitConnectToken(projectId, repoUrl: repoUrl, token: token);
+  }) => _git.gitConnectToken(projectId, repoUrls: repoUrls, token: token);
 
   Future<Project> disconnect(String projectId, {String? repoId}) =>
       _git.gitDisconnect(projectId, repoId: repoId);
