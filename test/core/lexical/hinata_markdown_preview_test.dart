@@ -169,6 +169,17 @@ void main() {
       expect(corpus.length, greaterThanOrEqualTo(17));
     });
 
+    // lexical_markdown 1.12 writes these two the way Lexical 0.54 does, and
+    // the server's MarkdownToLexical does not yet: a code block holds line
+    // break nodes instead of one text with newlines, and an item that only
+    // holds a nested list uses up no number. The text shown is the same; the
+    // node shape and the derived `value` differ. Unskip once the server
+    // converter and its fixtures follow.
+    const awaitingServer = {
+      'code-block': 'server converter still writes text with newlines',
+      'nested-list': 'server converter still numbers the nested-list holder',
+    };
+
     for (final entry in corpus.entries) {
       test('${entry.key} converts to exactly what the server writes', () {
         final fixture = File(
@@ -176,7 +187,7 @@ void main() {
         ).readAsStringSync();
 
         expect(convert(entry.value), jsonDecode(fixture));
-      });
+      }, skip: awaitingServer[entry.key]);
     }
 
     test('an image is an image, not a link behind a stray exclamation', () {
