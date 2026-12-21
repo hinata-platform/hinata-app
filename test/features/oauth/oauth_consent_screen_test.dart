@@ -93,18 +93,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('reads and changes are listed in their own sections', (
+  testWidgets('changes come first, each section says how many it holds', (
     tester,
   ) async {
     await pumpAt(tester, const Size(1280, 1000));
 
-    expect(find.text('oauthConsent.groupRead'), findsOneWidget);
-    expect(find.text('oauthConsent.groupChange'), findsOneWidget);
-    final readTop = tester.getTopLeft(find.text('oauthConsent.groupRead')).dy;
-    final changeTop = tester
-        .getTopLeft(find.text('oauthConsent.groupChange'))
-        .dy;
-    expect(readTop, lessThan(changeTop));
+    final changes = kPatScopes.where((s) => !s.endsWith(':read')).length;
+    final reads = kPatScopes.length - changes;
+    final changeLabel = find.text('oauthConsent.groupChange ($changes)');
+    final readLabel = find.text('oauthConsent.groupRead ($reads)');
+    expect(changeLabel, findsOneWidget);
+    expect(readLabel, findsOneWidget);
+    expect(
+      tester.getTopLeft(changeLabel).dy,
+      lessThan(tester.getTopLeft(readLabel).dy),
+    );
+  });
+
+  testWidgets('the rights to change are in view before anything is granted', (
+    tester,
+  ) async {
+    // Everything requested, in a tall window where the list is capped: the
+    // first right to change must be on screen without scrolling the list.
+    await pumpAt(tester, const Size(1280, 1600));
+
+    final list = find.byKey(const ValueKey('oauthConsent.scopeList'));
+    final listRect = tester.getRect(list);
+    final firstChange = kPatScopes.firstWhere((s) => !s.endsWith(':read'));
+    final row = find.descendant(of: list, matching: find.text(firstChange));
+    expect(row, findsWidgets);
+    expect(
+      tester.getRect(row.first).bottom,
+      lessThanOrEqualTo(listRect.bottom),
+    );
   });
 
   testWidgets('on a very short window the whole card scrolls instead', (

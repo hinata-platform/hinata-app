@@ -354,8 +354,10 @@ class _ConsentCard extends StatelessWidget {
   static bool _isRead(String scope) => scope.endsWith(':read');
 }
 
-/// The requested scopes as one inset list with a "read" and a "change"
-/// section. Scrolls on its own (with a visible bar) when [scroll] is set.
+/// The requested scopes as one inset list with a "change" and a "read"
+/// section. Changes come first and each section says how many it holds, so
+/// the rights that matter most are in view even when the list is capped.
+/// Scrolls on its own (with a visible bar) when [scroll] is set.
 class _ScopeList extends StatefulWidget {
   const _ScopeList({
     required this.reads,
@@ -383,13 +385,21 @@ class _ScopeListState extends State<_ScopeList> {
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[
-      if (widget.reads.isNotEmpty) ...[
-        _ScopeSection(label: context.t('oauthConsent.groupRead')),
-        for (final scope in widget.reads) _ScopeRow(scope: scope),
-      ],
       if (widget.changes.isNotEmpty) ...[
-        _ScopeSection(label: context.t('oauthConsent.groupChange')),
+        _ScopeSection(
+          label:
+              '${context.t('oauthConsent.groupChange')} '
+              '(${widget.changes.length})',
+        ),
         for (final scope in widget.changes) _ScopeRow(scope: scope),
+      ],
+      if (widget.reads.isNotEmpty) ...[
+        _ScopeSection(
+          label:
+              '${context.t('oauthConsent.groupRead')} '
+              '(${widget.reads.length})',
+        ),
+        for (final scope in widget.reads) _ScopeRow(scope: scope),
       ],
     ];
     final column = Column(mainAxisSize: MainAxisSize.min, children: rows);
