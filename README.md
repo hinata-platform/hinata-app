@@ -51,7 +51,7 @@ yet, start with the [self-hosting guide](https://hinata.ahmadre.com/en/self-host
 
 ### Prerequisites
 
-- Flutter **3.50.1** (pinned in [`.fvmrc`](.fvmrc)). With [FVM](https://fvm.app),
+- Flutter **3.50.4** (pinned in [`.fvmrc`](.fvmrc)). With [FVM](https://fvm.app),
   run `fvm install` and prefix commands with `fvm`.
 - Dart SDK `^3.11.3` (comes with Flutter)
 - The platform toolchains you want to build for (Xcode, Android SDK, Visual

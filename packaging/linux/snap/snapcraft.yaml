@@ -577,7 +577,7 @@ parts:
       # Cloning by hand also means taking over the step the plugin would have
       # run alongside its clone, since it skips them together.
       if [ ! -d "$CRAFT_PART_BUILD/flutter-distro" ]; then
-        git clone --depth 1 -b 3.50.1 \
+        git clone --depth 1 -b 3.50.4 \
           https://github.com/flutter/flutter.git "$CRAFT_PART_BUILD/flutter-distro"
         flutter precache --linux
       fi
