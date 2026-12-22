@@ -1172,13 +1172,13 @@ packages:
     source: hosted
     version: "1.12.0"
   lexical_flutter:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: lexical_flutter
-      sha256: b27ff78af9112e09c8b33915526557cc5f1cb1facd41340e3e93d48420598fa9
+      sha256: "651a5f5818232ef7d7f2ca0354b66a8e97caf728af0bd9ae06ff0b62d24e97bd"
       url: "https://pub.dev"
     source: hosted
-    version: "1.12.1"
+    version: "1.12.2"
   lexical_hashtag:
     dependency: transitive
     description:

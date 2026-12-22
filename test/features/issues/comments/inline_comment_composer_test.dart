@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hinata/core/lexical/hinata_editor.dart';
@@ -25,22 +26,28 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
-            child: InlineCommentComposer(
-              key: key,
-              meName: 'Alex Morgan',
-              editingText: editingText,
-              replyingToName: replyingToName,
-              replySeed: replySeed,
-              onSubmit:
-                  ({
-                    required String doc,
-                    required String markdown,
-                    required String plain,
-                  }) async {
-                    sent.add(plain.trim());
-                    sentMarkdown.add(markdown.trim());
-                    return answer;
-                  },
+            child: Column(
+              children: [
+                // The page around the composer, for the semantics tests.
+                const Text('Above the composer'),
+                InlineCommentComposer(
+                  key: key,
+                  meName: 'Alex Morgan',
+                  editingText: editingText,
+                  replyingToName: replyingToName,
+                  replySeed: replySeed,
+                  onSubmit:
+                      ({
+                        required String doc,
+                        required String markdown,
+                        required String plain,
+                      }) async {
+                        sent.add(plain.trim());
+                        sentMarkdown.add(markdown.trim());
+                        return answer;
+                      },
+                ),
+              ],
             ),
           ),
         ),
@@ -237,5 +244,57 @@ void main() {
       ),
     );
     expect(save.onPressed, isNull);
+  });
+
+  // On the web with semantics on (a screen reader, or the page's own
+  // accessibility switch) keys reach the editor only through its semantics
+  // node. The engine moves that node's element whenever the order of its
+  // siblings changes, and the browser drops focus from a moved element.
+  group('semantics', () {
+    testWidgets('the resting field is a button, not a text field', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel(RegExp('comments.addPlaceholder')),
+        ),
+        isSemantics(isButton: true, isTextField: false),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('the open editor sits in a node of the composer\'s own', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final key = await pump(tester);
+      await pump(tester, replyingToName: 'Lena Vogt', reuse: key);
+      expect(key.currentState!.isOpen, isTrue);
+
+      final composer = tester.getSemantics(find.byType(InlineCommentComposer));
+      // The editor, the banner and the buttons are in a node of the
+      // composer's own, and the page around it is not, so a scroll that
+      // reorders the page cannot reorder them among its nodes.
+      bool inComposer(SemanticsNode node) {
+        for (SemanticsNode? n = node; n != null; n = n.parent) {
+          if (n.id == composer.id) return true;
+        }
+        return false;
+      }
+
+      expect(
+        inComposer(tester.getSemantics(find.byType(HinataEditor))),
+        isTrue,
+      );
+      expect(inComposer(tester.getSemantics(find.text('common.save'))), isTrue);
+      expect(
+        inComposer(tester.getSemantics(find.text('Above the composer'))),
+        isFalse,
+      );
+      handle.dispose();
+    });
   });
 }

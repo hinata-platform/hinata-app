@@ -266,22 +266,31 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
         size: 32,
       ),
     );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(child: avatar),
-        const SizedBox(width: 12),
-        Expanded(
-          child: AnimatedSize(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: isOpen ? _openComposer(context) : _resting(context),
+    // One semantics node for the whole composer. Without it the composer's
+    // nodes sat loose among the issue page's, sorted with them by position,
+    // and the reveal scroll after Reply or Edit reordered them. On the web the
+    // engine then moved the editor's element in the page, the browser dropped
+    // focus from the field the keys go to, and the writer typed into nothing.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(child: avatar),
+          const SizedBox(width: 12),
+          Expanded(
+            child: AnimatedSize(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: isOpen ? _openComposer(context) : _resting(context),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -295,9 +304,11 @@ class InlineCommentComposerState extends State<InlineCommentComposer> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        // A button, not a text field: it opens the editor, it takes no text.
+        // Marked as a text field, the web gave it an input of its own, and
+        // keys typed there after tabbing to it went nowhere.
         Semantics(
           button: true,
-          textField: true,
           label: context.t('comments.addPlaceholder'),
           value: draft,
           child: MouseRegion(

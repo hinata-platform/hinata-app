@@ -103,6 +103,9 @@ dependencies:
   # and the renderer; there is no second markdown path any more. The bundle
   # brings every node type the server can emit.
   lexical_editor_flutter: ^1.12.0
+  # Not imported here: the floor for the web with semantics on, where 1.12.2
+  # is the first version whose editor takes typed text at all.
+  lexical_flutter: ^1.12.2
   lexical_markdown: ^1.12.0
 
   # Reporting / export
