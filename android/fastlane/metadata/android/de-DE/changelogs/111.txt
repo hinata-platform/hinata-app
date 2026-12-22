@@ -1,0 +1,6 @@
+• Tastatur mit einem Wisch nach unten schließen: Entwurf und offenes Ticket bleiben stehen
+• Seitentitel stehen jetzt überall links
+• Mehrere Repositories auf einmal verbinden, auch vom eigenen Git-Server
+• Kompaktere Listen und Freigabe-Ansichten
+• Benachrichtigungen und Einstellungen in einer Schaltfläche
+• Kleinere Korrekturen und Verbesserungen

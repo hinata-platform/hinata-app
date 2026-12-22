@@ -1,6 +1,6 @@
-• Try hinata without a server of your own, with a link to its privacy policy
-• Sign-in and registration feel calmer: only the card moves, the background stays
-• New comment bar for text, voice messages and formatting
-• Open tickets scroll and type more smoothly
-• Better with large text, screen readers and reduced motion
+• Swipe down to close the keyboard: your draft and the open ticket stay where they are
+• Page titles now start on the left everywhere
+• Connect several repositories at once, also from your own Git server
+• More compact lists and permission screens
+• Notifications and settings share one button
 • Smaller fixes and improvements

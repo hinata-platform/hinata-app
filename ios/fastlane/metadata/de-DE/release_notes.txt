@@ -1,6 +1,6 @@
-• hinata ohne eigenen Server ausprobieren, mit Link zur Datenschutzerklärung
-• Anmeldung und Registrierung wirken ruhiger: nur die Karte wechselt, der Hintergrund bleibt
-• Neue Kommentarleiste für Text, Sprachnachrichten und Formatierung
-• Offene Tickets scrollen und tippen sich flüssiger
-• Besser mit großer Schrift, Screenreadern und reduzierter Bewegung
+• Tastatur mit einem Wisch nach unten schließen: Entwurf und offenes Ticket bleiben stehen
+• Seitentitel stehen jetzt überall links
+• Mehrere Repositories auf einmal verbinden, auch vom eigenen Git-Server
+• Kompaktere Listen und Freigabe-Ansichten
+• Benachrichtigungen und Einstellungen in einer Schaltfläche
 • Kleinere Korrekturen und Verbesserungen

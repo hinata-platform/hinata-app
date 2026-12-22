@@ -1,0 +1,6 @@
+• Swipe down to close the keyboard: your draft and the open ticket stay where they are
+• Page titles now start on the left everywhere
+• Connect several repositories at once, also from your own Git server
+• More compact lists and permission screens
+• Notifications and settings share one button
+• Smaller fixes and improvements
